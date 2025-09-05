@@ -29,3 +29,10 @@ obj/
 *.swp
 *.db
 *.jfm
+
+# Build & cache folders
+bin/
+obj/
+.vs/
+*.db
+*.sqlite
