@@ -1,5 +1,6 @@
 using System;                       // Base types
 using System.IO;                    // File and directory handling
+using System.IO.Compression;        // Zip file handling
 using System.Text;                  // Encoding
 using System.Windows.Controls;      // WPF Page
 using System.Windows;               // WPF MessageBox
@@ -23,17 +24,21 @@ namespace DarkWebWebpageGenerator
         {
             // ASCII cartoon character (lightning)
             string asciiArt = @"
-      /\
-     /  \
-    / /\ \
-   / /  \ \
-  /_/____\_\
-    (    )
-     (  )
-      ||
-      ||
-      ||
-     /__\
+                       _____________________
+    /  .       .      (<$$$$$$>#####<::::::>)
+   .      .     .  _/~~~~~~~~~~~~~~~~~~~~~~~~~\_   .       .   .   \
+.(          . .  /~                             ~\ . .   .
+  ( . .        .~                                 ~.      .         )
+           ()\/_____                           _____\/()   .    .  ).
+(         .-''      ~~~~~~~~~~~~~~~~~~~~~~~~~~~     ``-.  ...
+.  . . .-~              __________________              ~-.  .    /
+ .   ..`~~/~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~\~~'    . ) .
+    . .| | | #### #### || | | | [] | | | || #### #### | | | .
+   (   ;__\|___________|++++++++++++++++++|___________|/__;.   .
+     .  (~~====___________________________________====~~~)
+ ( .  .. \------_____________[ POLICE ]__________-------/ ..  .     )
+         .  |      ||         ~~~~~~~~       ||      |
+             \_____/                          \_____/
 ";
 
             // HTML content with linked CSS
