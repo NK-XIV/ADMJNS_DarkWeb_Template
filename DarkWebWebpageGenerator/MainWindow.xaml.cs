@@ -38,6 +38,8 @@ namespace DarkWebWebpageGenerator
             MainFrame.Navigate(new AdvisoryPage());
         }
 
+        /*this point onward is my part
+
         private void GeneratePage(string type)
         {
             try
@@ -53,9 +55,11 @@ namespace DarkWebWebpageGenerator
                 MessageBox.Show("Generation failed:\n" + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+        */
 
         private string BuildHtml(string type)
         {
+            //placeholder until we finalise the Templates and their pages
             string bodyCore;
             switch (type)
             {
@@ -81,15 +85,5 @@ namespace DarkWebWebpageGenerator
                    bodyCore +
                    "</body></html>";
         }
-
-        private void OpenFolderButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (Directory.Exists(_outputDir))
-                System.Diagnostics.Process.Start("explorer.exe", _outputDir);
-            else
-                MessageBox.Show("Output folder not found.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void ExitButton_Click(object sender, RoutedEventArgs e) => Close();
     }
 }
