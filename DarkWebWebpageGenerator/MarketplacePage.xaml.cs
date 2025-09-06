@@ -11,5 +11,14 @@ namespace DarkWebWebpageGenerator
         {
             InitializeComponent();
         }
+
+
+        public void exportPage()
+        {
+            //placeholder is lightning ascii art
+            //getExportType(); - html or zip
+            //asks user where to save the file
+
+        }
     }
 }
