@@ -94,5 +94,12 @@ namespace DarkWebWebpageGenerator
 
             System.Windows.MessageBox.Show("Exported successfully!", "Export", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
+
+        // Click handler for the Export button in Advisory.
+        // This intentionally delegates to the existing ForumPage.exportPage method to reuse logic.
+        private void ExportButton_Click(object sender, RoutedEventArgs e)
+        {
+            new ForumPage().exportPage();
+        }
     }
 }

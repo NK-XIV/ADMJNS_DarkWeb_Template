@@ -91,5 +91,13 @@ namespace DarkWebWebpageGenerator
 
             System.Windows.MessageBox.Show("Exported successfully!", "Export", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
+
+        // Click handler for the Export button in Marketplace.
+        // This intentionally delegates to the existing ForumPage.exportPage method.
+        private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
+        {
+            // Use the existing export logic defined in ForumPage
+            new ForumPage().exportPage();
+        }
     }
 }

@@ -10,6 +10,15 @@
                    HorizontalAlignment="Center"
                    VerticalAlignment="Top"
                    Margin="0,40,0,0"/>
+
+        <!-- Export button that uses ForumPage.exportPage -->
+        <Button Content="Export"
+                Width="100"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,40,20,0"
+                Click="ExportButton_Click"/>
+
         <TextBlock Text="Simulated discussion content."
                    Foreground="#ddd"
                    FontSize="18"
