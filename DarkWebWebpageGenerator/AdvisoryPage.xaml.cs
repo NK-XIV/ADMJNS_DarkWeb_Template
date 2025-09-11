@@ -22,7 +22,7 @@ namespace DarkWebWebpageGenerator
 
         public void exportPage()
         {
-            // ASCII cartoon character (lightning)
+            // Define ASCII art for the advisory page (Lightning McQueen police car)
             string asciiArt = @"
                        _____________________
     /  .       .      (<$$$$$$>#####<::::::>)

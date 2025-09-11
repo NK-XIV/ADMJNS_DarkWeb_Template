@@ -17,9 +17,12 @@ namespace DarkWebWebpageGenerator
             InitializeComponent();
         }
 
+        /// <summary>
+        /// Exports the forum page content as an HTML file with ASCII art in a password-protected ZIP archive
+        /// </summary>
         public void exportPage()
         {
-            // ASCII art specific to Forum export
+            // Define ASCII art for the forum page - represents a computer/server rack
             string asciiArt = @"
    ---------------------------.
  `/""""/""""/|""|'|""||""|   ' \.
@@ -32,6 +35,7 @@ namespace DarkWebWebpageGenerator
  \_\_/__..  \_\_/_ \_\_/ \_\_/__.__.
 ";
 
+            // Create HTML document with embedded ASCII art and CSS link
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
@@ -44,6 +48,7 @@ namespace DarkWebWebpageGenerator
 </body>
 </html>";
 
+            // Configure and show save dialog for the ZIP file
             var dialog = new SaveFileDialog
             {
                 Title = "Export Forum Page",
@@ -51,35 +56,44 @@ namespace DarkWebWebpageGenerator
                 FileName = "ForumExport.zip"
             };
 
+            // Exit if user cancels the save dialog
             if (dialog.ShowDialog() != DialogResult.OK)
                 return;
 
+            // Create temporary directory for files before zipping
             string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(tempDir);
 
+            // Define paths for temporary HTML and CSS files
             string htmlPath = Path.Combine(tempDir, "forum.html");
             string cssPath = Path.Combine(tempDir, "style.css");
 
+            // Write HTML content and empty CSS file
             File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
             File.WriteAllText(cssPath, string.Empty, Encoding.UTF8);
 
+            // Prompt user for ZIP password
             string password = Microsoft.VisualBasic.Interaction.InputBox(
                 "Enter a password for the ZIP file:", "ZIP Password", "");
 
+            // Create password-protected ZIP file with AES-256 encryption
             using (var zip = new ZipFile())
             {
                 zip.Password = password;
                 zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                zip.AddFile(htmlPath, "");
+                zip.AddFile(htmlPath, ""); // Add files to ZIP root directory
                 zip.AddFile(cssPath, "");
                 zip.Save(dialog.FileName);
             }
 
+            // Clean up temporary files and directory
             File.Delete(htmlPath);
             File.Delete(cssPath);
             Directory.Delete(tempDir);
 
-            System.Windows.MessageBox.Show("Exported successfully!", "Export", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            // Show success message
+            System.Windows.MessageBox.Show("Exported successfully!", "Export", 
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 
         private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
