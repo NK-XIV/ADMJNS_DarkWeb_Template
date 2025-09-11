@@ -18,7 +18,9 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Exports the forum page content as an HTML file with ASCII art in a password-protected ZIP archive
+        /// Exports the forum page content as HTML, CSS, and JavaScript files inside a password-protected ZIP archive.
+        /// The HTML file contains forum ASCII art, links to a CSS file that makes all text bold,
+        /// and includes a JavaScript file that shows an alert when the page loads.
         /// </summary>
         public void exportPage()
         {
@@ -35,18 +37,29 @@ namespace DarkWebWebpageGenerator
  \_\_/__..  \_\_/_ \_\_/ \_\_/__.__.
 ";
 
-            // Create HTML document with embedded ASCII art and CSS link
+            // Create HTML document with embedded ASCII art, CSS link, and JS include
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
     <meta charset='utf-8'>
     <title>Forum ASCII Art</title>
-    <link rel='stylesheet' type='text/css' href='style.css'>        
+    <link rel='stylesheet' type='text/css' href='style.css'>
+    <script src='script.js'></script>
 </head>
 <body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
 <pre>" + asciiArt + @"</pre>
 </body>
 </html>";
+
+            // CSS content to make all text bold
+            string cssContent = @"body, pre {
+    font-weight: bold;
+}";
+
+            // JavaScript content: show an alert when the page loads
+            string jsContent = @"window.onload = function() {
+    alert('Welcome to the Forum ASCII Art page!');
+};";
 
             // Configure and show save dialog for the ZIP file
             var dialog = new SaveFileDialog
@@ -64,13 +77,15 @@ namespace DarkWebWebpageGenerator
             string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(tempDir);
 
-            // Define paths for temporary HTML and CSS files
+            // Define paths for temporary HTML, CSS, and JS files
             string htmlPath = Path.Combine(tempDir, "forum.html");
             string cssPath = Path.Combine(tempDir, "style.css");
+            string jsPath = Path.Combine(tempDir, "script.js");
 
-            // Write HTML content and empty CSS file
+            // Write HTML, CSS, and JS files
             File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
-            File.WriteAllText(cssPath, string.Empty, Encoding.UTF8);
+            File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
+            File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
 
             // Prompt user for ZIP password
             string password = Microsoft.VisualBasic.Interaction.InputBox(
@@ -83,12 +98,14 @@ namespace DarkWebWebpageGenerator
                 zip.Encryption = EncryptionAlgorithm.WinZipAes256;
                 zip.AddFile(htmlPath, ""); // Add files to ZIP root directory
                 zip.AddFile(cssPath, "");
+                zip.AddFile(jsPath, "");
                 zip.Save(dialog.FileName);
             }
 
             // Clean up temporary files and directory
             File.Delete(htmlPath);
             File.Delete(cssPath);
+            File.Delete(jsPath);
             Directory.Delete(tempDir);
 
             // Show success message
