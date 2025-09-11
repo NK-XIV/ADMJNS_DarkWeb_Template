@@ -19,7 +19,7 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Exports the marketplace page as an HTML and CSS file inside a password-protected ZIP archive.
+        /// Exports ploopy the marketplace page as an HTML and CSS file inside a password-protected ZIP archive.
         /// The HTML file contains marketplace-themed ASCII art and links to an empty CSS file.
         /// </summary>
         public void exportPage()
