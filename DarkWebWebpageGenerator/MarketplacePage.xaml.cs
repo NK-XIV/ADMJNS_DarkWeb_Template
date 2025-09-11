@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Controls;
 using System.Windows.Forms;
+using Microsoft.VisualBasic; // For Interaction.InputBox
 
 namespace DarkWebWebpageGenerator
 {
@@ -17,10 +18,9 @@ namespace DarkWebWebpageGenerator
             InitializeComponent();
         }
 
-
         public void exportPage()
         {
-            // ASCII cartoon character (lightning)
+            // ASCII art (marketplace themed)
             string asciiArt = @"
                   _________________
               _.-'_____  _________ _`.
@@ -38,12 +38,11 @@ namespace DarkWebWebpageGenerator
   LGB    '-.m.-'                               '-.m.-'
 ";
 
-            // HTML content with linked CSS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
     <meta charset='utf-8'>
-    <title>Advisory ASCII Art</title>
+    <title>Marketplace ASCII Art</title>
     <link rel='stylesheet' type='text/css' href='style.css'>
 </head>
 <body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
@@ -51,12 +50,11 @@ namespace DarkWebWebpageGenerator
 </body>
 </html>";
 
-            // Ask user for export location
             var dialog = new SaveFileDialog
             {
-                Title = "Export Advisory Page",
+                Title = "Export Marketplace Page",
                 Filter = "Zip Archive (*.zip)|*.zip",
-                FileName = "AdvisoryExport.zip"
+                FileName = "MarketplaceExport.zip"
             };
 
             if (dialog.ShowDialog() != DialogResult.OK)
@@ -65,14 +63,13 @@ namespace DarkWebWebpageGenerator
             string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(tempDir);
 
-            string htmlPath = Path.Combine(tempDir, "advisory.html");
+            string htmlPath = Path.Combine(tempDir, "marketplace.html");
             string cssPath = Path.Combine(tempDir, "style.css");
 
             File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
             File.WriteAllText(cssPath, string.Empty, Encoding.UTF8);
 
-            // Ask for password
-            string password = Microsoft.VisualBasic.Interaction.InputBox(
+            string password = Interaction.InputBox(
                 "Enter a password for the ZIP file:", "ZIP Password", "");
 
             using (var zip = new ZipFile())
@@ -84,20 +81,18 @@ namespace DarkWebWebpageGenerator
                 zip.Save(dialog.FileName);
             }
 
-            // Clean up temp files
             File.Delete(htmlPath);
             File.Delete(cssPath);
             Directory.Delete(tempDir);
 
-            System.Windows.MessageBox.Show("Exported successfully!", "Export", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            System.Windows.MessageBox.Show("Exported successfully!", "Export",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 
-        // Click handler for the Export button in Marketplace.
-        // This intentionally delegates to the existing ForumPage.exportPage method.
+        // Uses this page's own export logic.
         private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            // Use the existing export logic defined in ForumPage
-            new ForumPage().exportPage();
+            exportPage();
         }
     }
 }

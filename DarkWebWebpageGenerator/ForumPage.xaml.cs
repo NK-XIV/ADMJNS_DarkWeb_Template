@@ -19,7 +19,7 @@ namespace DarkWebWebpageGenerator
 
         public void exportPage()
         {
-            // ASCII cartoon character (lightning)
+            // ASCII art specific to Forum export
             string asciiArt = @"
    ---------------------------.
  `/""""/""""/|""|'|""||""|   ' \.
@@ -32,25 +32,23 @@ namespace DarkWebWebpageGenerator
  \_\_/__..  \_\_/_ \_\_/ \_\_/__.__.
 ";
 
-            // HTML content with linked CSS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
     <meta charset='utf-8'>
-    <title>Advisory ASCII Art</title>
-    <link rel='stylesheet' type='text/css' href='style.css'>
+    <title>Forum ASCII Art</title>
+    <link rel='stylesheet' type='text/css' href='style.css'>        
 </head>
 <body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
 <pre>" + asciiArt + @"</pre>
 </body>
 </html>";
 
-            // Ask user for export location
             var dialog = new SaveFileDialog
             {
-                Title = "Export Advisory Page",
+                Title = "Export Forum Page",
                 Filter = "Zip Archive (*.zip)|*.zip",
-                FileName = "AdvisoryExport.zip"
+                FileName = "ForumExport.zip"
             };
 
             if (dialog.ShowDialog() != DialogResult.OK)
@@ -59,13 +57,12 @@ namespace DarkWebWebpageGenerator
             string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(tempDir);
 
-            string htmlPath = Path.Combine(tempDir, "advisory.html");
+            string htmlPath = Path.Combine(tempDir, "forum.html");
             string cssPath = Path.Combine(tempDir, "style.css");
 
             File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
             File.WriteAllText(cssPath, string.Empty, Encoding.UTF8);
 
-            // Ask for password
             string password = Microsoft.VisualBasic.Interaction.InputBox(
                 "Enter a password for the ZIP file:", "ZIP Password", "");
 
@@ -78,7 +75,6 @@ namespace DarkWebWebpageGenerator
                 zip.Save(dialog.FileName);
             }
 
-            // Clean up temp files
             File.Delete(htmlPath);
             File.Delete(cssPath);
             Directory.Delete(tempDir);
@@ -86,8 +82,6 @@ namespace DarkWebWebpageGenerator
             System.Windows.MessageBox.Show("Exported successfully!", "Export", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 
-        // Click handler for the Export button in Forum.
-        // Reuses this page's existing exportPage method.
         private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             exportPage();

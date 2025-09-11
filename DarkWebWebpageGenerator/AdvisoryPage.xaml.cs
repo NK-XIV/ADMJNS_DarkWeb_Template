@@ -41,7 +41,6 @@ namespace DarkWebWebpageGenerator
              \_____/                          \_____/
 ";
 
-            // HTML content with linked CSS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
@@ -54,7 +53,6 @@ namespace DarkWebWebpageGenerator
 </body>
 </html>";
 
-            // Ask user for export location
             var dialog = new SaveFileDialog
             {
                 Title = "Export Advisory Page",
@@ -74,7 +72,6 @@ namespace DarkWebWebpageGenerator
             File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
             File.WriteAllText(cssPath, string.Empty, Encoding.UTF8);
 
-            // Ask for password
             string password = Microsoft.VisualBasic.Interaction.InputBox(
                 "Enter a password for the ZIP file:", "ZIP Password", "");
 
@@ -87,19 +84,17 @@ namespace DarkWebWebpageGenerator
                 zip.Save(dialog.FileName);
             }
 
-            // Clean up temp files
             File.Delete(htmlPath);
             File.Delete(cssPath);
             Directory.Delete(tempDir);
 
-            System.Windows.MessageBox.Show("Exported successfully!", "Export", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            System.Windows.MessageBox.Show("Exported successfully!", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        // Click handler for the Export button in Advisory.
-        // This intentionally delegates to the existing ForumPage.exportPage method to reuse logic.
+        // Now uses this page's own exportPage instead of ForumPage.
         private void ExportButton_Click(object sender, RoutedEventArgs e)
         {
-            new ForumPage().exportPage();
+            exportPage();
         }
     }
 }
