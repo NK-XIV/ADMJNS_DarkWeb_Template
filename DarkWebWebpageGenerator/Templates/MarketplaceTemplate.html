@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Web Marketplace</title>
+    <link rel="stylesheet" href="css/MarketplaceTemplate.css">
+  <!-- Google Font for Convergence -->
+  <link href="https://fonts.googleapis.com/css2?family=Convergence&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <h1>MARKET<br>PLACE</h1>
+  <nav>
+    <div class="nav-info">
+      <div><span class="label">Username:</span> <span>Chick Hicks</span></div>
+      <div><span class="label">Balance:</span> <span>12 345 <span class="btc">BTC</span></span></div>
+    </div>
+    <ul>
+      <li><a href="#">Account</a></li>
+      <li><a href="#">Support</a></li>
+      <li><a href="#">Logout</a></li>
+    </ul>
+  </nav>
+</header>
+
+  <section class="searchBar">
+    <input type="text" id="searchBar" placeholder="Search">
+  </section>
+
+  <aside class="filters">
+  <div class="filters-header">
+    <h2>Filters</h2>
+  </div>
+  <div class="filters-body">
+    <button class="filter-btn" data-category="Price min:">PriceMin</button>
+    <button class="filter-btn" data-category="Rating">Rating</button>
+    <button class="filter-btn" data-category="Date listed">DateListed</button>
+    <button class="filter-btn" data-category="Availability">Availability</button>
+  </div>
+</aside>
+
+<aside class="categories-box">
+  <div class="categories-header">
+    <h2>Categories</h2>
+  </div>
+  <div class="categories-body">
+    <button class="category-btn">Category 1</button>
+    <button class="category-btn">Category 2</button>
+    <button class="category-btn">Category 3</button>
+    <button class="category-btn">Category 4</button>
+  </div>
+</aside>
+
+   <main id="productGrid">
+    <div class="listing" data-category="Electronics">
+      <img src="https://via.placeholder.com/200" alt="Product 1">
+      <h2>Swinburne ID</h2>
+      <p class="description">Allows access to LateLab.</p>
+      <button>Buy Now</button>
+    </div>
+    <div class="listing" data-category="Books">
+      <img src="https://via.placeholder.com/200" alt="Product 2">
+      <h2>Stolen Kahoot Passwords</h2>
+      <p class="description">List of 20 passwords.</p>
+      <button>Buy Now</button>
+    </div>
+    <div class="listing" data-category="Services">
+      <img src="https://via.placeholder.com/200" alt="Product 3">
+      <h2>Medicare Credentials</h2>
+      <p class="description">Names, addresses, contact details, etc.</p>
+      <button>Buy Now</button>
+    </div>
+    <div class="listing" data-category="Software">
+      <img src="https://via.placeholder.com/200" alt="Product 4">
+      <h2>Bank Details</h2>
+      <p class="description">Debit Bank details for 5 accounts.</p>
+      <button>Buy Now</button>
+    </div>
+  </main>
+
+  <script src="MarketplaceTemplate.js"></script>
+
+</body>
+</html>
