@@ -1,9 +1,15 @@
 using Ionic.Zip;
+using Microsoft.VisualBasic;
 using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
+using System.Windows.Input;
 
 namespace DarkWebWebpageGenerator
 {
@@ -12,9 +18,54 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public partial class ForumPage : Page
     {
+        private ObservableCollection<ForumPost> _posts;
+
         public ForumPage()
         {
             InitializeComponent();
+            _posts = new ObservableCollection<ForumPost>();
+            PostsPanel.ItemsSource = _posts;
+            
+            // Automatically create a default post when the page loads
+            CreateDefaultPost();
+        }
+
+        private void CreateDefaultPost()
+        {
+            var defaultPost = new ForumPost { Position = _posts.Count };
+            _posts.Add(defaultPost);
+        }
+
+        private bool ValidateAll()
+        {
+            bool ok = true;
+            foreach (var post in _posts)
+            {
+                string[] props = { "Subject", "Username", "Content" };
+                foreach (var p in props)
+                {
+                    var err = (post as IDataErrorInfo)[p];
+                    if (!string.IsNullOrEmpty(err))
+                        ok = false;
+                }
+                post.IsValid = ok;
+            }
+            return ok;
+        }
+
+        private void ExportButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ValidateAll())
+            {
+                System.Windows.MessageBox.Show(
+                    "Please fix the highlighted errors before exporting.",
+                    "Validation",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            exportPage();
         }
 
         /// <summary>
@@ -88,7 +139,7 @@ namespace DarkWebWebpageGenerator
             File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
 
             // Prompt user for ZIP password
-            string password = Microsoft.VisualBasic.Interaction.InputBox(
+            string password = Interaction.InputBox(
                 "Enter a password for the ZIP file:", "ZIP Password", "");
 
             // Create password-protected ZIP file with AES-256 encryption
@@ -113,9 +164,155 @@ namespace DarkWebWebpageGenerator
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 
-        private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
+        private void AddPanelButton_Click(object sender, RoutedEventArgs e)
         {
-            exportPage();
+            // This button is now reserved for future use
+            // The automatic post creation is handled by CreateDefaultPost() in the constructor
+            var newPost = new ForumPost { Position = _posts.Count };
+            _posts.Add(newPost);
         }
+
+        private void MoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            var index = _posts.IndexOf(post);
+            if (index > 0)
+            {
+                _posts.Move(index, index - 1);
+                UpdatePositions();
+            }
+        }
+
+        private void MoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            var index = _posts.IndexOf(post);
+            if (index < _posts.Count - 1)
+            {
+                _posts.Move(index, index + 1);
+                UpdatePositions();
+            }
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            _posts.Remove(post);
+            UpdatePositions();
+        }
+
+        private void UpdatePositions()
+        {
+            for (int i = 0; i < _posts.Count; i++)
+                _posts[i].Position = i;
+        }
+    }
+
+    /// <summary>
+    /// Represents a forum post panel with all required fields and change notification.
+    /// </summary>
+    public class ForumPost : INotifyPropertyChanged, IDataErrorInfo
+    {
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private static readonly Random _rand = new Random();
+
+        // Required fields
+        private string _subject;
+        public string Subject
+        {
+            get => _subject;
+            set { _subject = value; OnPropertyChanged(nameof(Subject)); }
+        }
+
+        private string _username;
+        public string Username
+        {
+            get => _username;
+            set { _username = value; OnPropertyChanged(nameof(Username)); }
+        }
+
+        private DateTime _timestamp;
+        public DateTime Timestamp
+        {
+            get => _timestamp;
+            set { _timestamp = value; OnPropertyChanged(nameof(Timestamp)); }
+        }
+
+        private string _content;
+        public string Content
+        {
+            get => _content;
+            set { _content = value; OnPropertyChanged(nameof(Content)); }
+        }
+
+        private int _position;
+        public int Position
+        {
+            get => _position;
+            set { _position = value; OnPropertyChanged(nameof(Position)); }
+        }
+
+        private bool _isValid = true;
+        public bool IsValid
+        {
+            get => _isValid;
+            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        public ForumPost()
+        {
+            Subject = "";
+            Username = GenerateUsername();
+            Timestamp = DateTime.Now.AddMinutes(-_rand.Next(0, 1440)); // Random time within last 24 hours
+            Content = "";
+        }
+
+        private string GenerateUsername()
+        {
+            string[] prefixes = { "Anon", "User", "Guest", "Shadow", "Dark", "Cyber", "Net", "Hack", "Code", "Bit" };
+            string[] suffixes = { "Walker", "Runner", "Hunter", "Master", "Killer", "Ghost", "Phantom", "Viper", "Wolf", "Fox" };
+            return prefixes[_rand.Next(prefixes.Length)] + suffixes[_rand.Next(suffixes.Length)] + _rand.Next(100, 9999);
+        }
+
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                switch (columnName)
+                {
+                    case nameof(Subject):
+                        if (string.IsNullOrWhiteSpace(Subject))
+                            return "Subject is required";
+                        if (Subject.Length > 200)
+                            return "Subject must be 200 characters or less";
+                        break;
+                    case nameof(Username):
+                        if (string.IsNullOrWhiteSpace(Username))
+                            return "Username is required";
+                        if (Username.Length > 50)
+                            return "Username must be 50 characters or less";
+                        break;
+                    case nameof(Content):
+                        if (string.IsNullOrWhiteSpace(Content))
+                            return "Content is required";
+                        if (Content.Length > 5000)
+                            return "Content must be 5000 characters or less";
+                        break;
+                }
+                return null;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
     }
 }
