@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
@@ -19,12 +20,15 @@ namespace DarkWebWebpageGenerator
     public partial class ForumPage : Page
     {
         private ObservableCollection<ForumPost> _posts;
+        private ObservableCollection<ForumComment> _comments;
 
         public ForumPage()
         {
             InitializeComponent();
             _posts = new ObservableCollection<ForumPost>();
+            _comments = new ObservableCollection<ForumComment>();
             PostsPanel.ItemsSource = _posts;
+            CommentsPanel.ItemsSource = _comments;
             
             // Automatically create a default post when the page loads
             CreateDefaultPost();
@@ -39,10 +43,12 @@ namespace DarkWebWebpageGenerator
         private bool ValidateAll()
         {
             bool ok = true;
+            
+            // Validate posts
             foreach (var post in _posts)
             {
-                string[] props = { "Subject", "Username", "Content" };
-                foreach (var p in props)
+                string[] postProps = { "Subject", "Username", "Content", "TimestampTime" };
+                foreach (var p in postProps)
                 {
                     var err = (post as IDataErrorInfo)[p];
                     if (!string.IsNullOrEmpty(err))
@@ -50,6 +56,20 @@ namespace DarkWebWebpageGenerator
                 }
                 post.IsValid = ok;
             }
+
+            // Validate comments
+            foreach (var comment in _comments)
+            {
+                string[] commentProps = { "Username", "Content", "TimestampTime" };
+                foreach (var p in commentProps)
+                {
+                    var err = (comment as IDataErrorInfo)[p];
+                    if (!string.IsNullOrEmpty(err))
+                        ok = false; 
+                }
+                comment.IsValid = ok;
+            }
+            
             return ok;
         }
 
@@ -164,12 +184,11 @@ namespace DarkWebWebpageGenerator
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 
-        private void AddPanelButton_Click(object sender, RoutedEventArgs e)
+        // Changed from "Create Post" to "Create Comment"
+        private void CreateCommentButton_Click(object sender, RoutedEventArgs e)
         {
-            // This button is now reserved for future use
-            // The automatic post creation is handled by CreateDefaultPost() in the constructor
-            var newPost = new ForumPost { Position = _posts.Count };
-            _posts.Add(newPost);
+            var newComment = new ForumComment { Position = _comments.Count };
+            _comments.Add(newComment);
         }
 
         private void MoveUpButton_Click(object sender, RoutedEventArgs e)
@@ -204,10 +223,48 @@ namespace DarkWebWebpageGenerator
             UpdatePositions();
         }
 
+        private void CommentMoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var comment = (ForumComment)button.DataContext;
+            var index = _comments.IndexOf(comment);
+            if (index > 0)
+            {
+                _comments.Move(index, index - 1);
+                UpdateCommentPositions();
+            }
+        }
+
+        private void CommentMoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var comment = (ForumComment)button.DataContext;
+            var index = _comments.IndexOf(comment);
+            if (index < _comments.Count - 1)
+            {
+                _comments.Move(index, index + 1);
+                UpdateCommentPositions();
+            }
+        }
+
+        private void CommentDeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var comment = (ForumComment)button.DataContext;
+            _comments.Remove(comment);
+            UpdateCommentPositions();
+        }
+
         private void UpdatePositions()
         {
             for (int i = 0; i < _posts.Count; i++)
                 _posts[i].Position = i;
+        }
+
+        private void UpdateCommentPositions()
+        {
+            for (int i = 0; i < _comments.Count; i++)
+                _comments[i].Position = i;
         }
     }
 
@@ -242,7 +299,39 @@ namespace DarkWebWebpageGenerator
         public DateTime Timestamp
         {
             get => _timestamp;
-            set { _timestamp = value; OnPropertyChanged(nameof(Timestamp)); }
+            set 
+            { 
+                _timestamp = value;
+                OnPropertyChanged(nameof(Timestamp));
+                // Update the time string when date changes
+                if (_timestampTime == null)
+                    TimestampTime = value.ToString("HH:mm");
+            }
+        }
+
+        private string _timestampTime;
+        public string TimestampTime
+        {
+            get => _timestampTime;
+            set 
+            { 
+                _timestampTime = value;
+                OnPropertyChanged(nameof(TimestampTime));
+                UpdateFullTimestamp();
+            }
+        }
+
+        private void UpdateFullTimestamp()
+        {
+            if (!string.IsNullOrEmpty(_timestampTime) && Regex.IsMatch(_timestampTime, @"^\d{2}:\d{2}$"))
+            {
+                if (TimeSpan.TryParse(_timestampTime, out var time))
+                {
+                    var date = _timestamp.Date;
+                    _timestamp = date.Add(time);
+                    OnPropertyChanged(nameof(Timestamp));
+                }
+            }
         }
 
         private string _content;
@@ -270,7 +359,9 @@ namespace DarkWebWebpageGenerator
         {
             Subject = "";
             Username = GenerateUsername();
-            Timestamp = DateTime.Now.AddMinutes(-_rand.Next(0, 1440)); // Random time within last 24 hours
+            var randomTime = DateTime.Now.AddMinutes(-_rand.Next(0, 1440)); // Random time within last 24 hours
+            Timestamp = randomTime;
+            TimestampTime = randomTime.ToString("HH:mm");
             Content = "";
         }
 
@@ -307,6 +398,150 @@ namespace DarkWebWebpageGenerator
                             return "Content is required";
                         if (Content.Length > 5000)
                             return "Content must be 5000 characters or less";
+                        break;
+                    case nameof(TimestampTime):
+                        if (string.IsNullOrWhiteSpace(TimestampTime))
+                            return "Time is required";
+                        if (!Regex.IsMatch(TimestampTime, @"^\d{2}:\d{2}$"))
+                            return "Time must be in HH:MM format";
+                        if (!TimeSpan.TryParse(TimestampTime, out var time))
+                            return "Invalid time format";
+                        if (time.Hours > 23 || time.Minutes > 59)
+                            return "Invalid time (use 24-hour format)";
+                        break;
+                }
+                return null;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    /// <summary>
+    /// Represents a forum comment with username, timestamp, and content.
+    /// </summary>
+    public class ForumComment : INotifyPropertyChanged, IDataErrorInfo
+    {
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private static readonly Random _rand = new Random();
+
+        private string _username;
+        public string Username
+        {
+            get => _username;
+            set { _username = value; OnPropertyChanged(nameof(Username)); }
+        }
+
+        private DateTime _timestamp;
+        public DateTime Timestamp
+        {
+            get => _timestamp;
+            set 
+            { 
+                _timestamp = value;
+                OnPropertyChanged(nameof(Timestamp));
+                // Update the time string when date changes
+                if (_timestampTime == null)
+                    TimestampTime = value.ToString("HH:mm");
+            }
+        }
+
+        private string _timestampTime;
+        public string TimestampTime
+        {
+            get => _timestampTime;
+            set 
+            { 
+                _timestampTime = value;
+                OnPropertyChanged(nameof(TimestampTime));
+                UpdateFullTimestamp();
+            }
+        }
+
+        private void UpdateFullTimestamp()
+        {
+            if (!string.IsNullOrEmpty(_timestampTime) && Regex.IsMatch(_timestampTime, @"^\d{2}:\d{2}$"))
+            {
+                if (TimeSpan.TryParse(_timestampTime, out var time))
+                {
+                    var date = _timestamp.Date;
+                    _timestamp = date.Add(time);
+                    OnPropertyChanged(nameof(Timestamp));
+                }
+            }
+        }
+
+        private string _content;
+        public string Content
+        {
+            get => _content;
+            set { _content = value; OnPropertyChanged(nameof(Content)); }
+        }
+
+        private int _position;
+        public int Position
+        {
+            get => _position;
+            set { _position = value; OnPropertyChanged(nameof(Position)); }
+        }
+
+        private bool _isValid = true;
+        public bool IsValid
+        {
+            get => _isValid;
+            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        public ForumComment()
+        {
+            Username = GenerateUsername();
+            var randomTime = DateTime.Now.AddMinutes(-_rand.Next(0, 1440)); // Random time within last 24 hours
+            Timestamp = randomTime;
+            TimestampTime = randomTime.ToString("HH:mm");
+            Content = "";
+        }
+
+        private string GenerateUsername()
+        {
+            string[] prefixes = { "Anon", "User", "Guest", "Shadow", "Dark", "Cyber", "Net", "Hack", "Code", "Bit" };
+            string[] suffixes = { "Walker", "Runner", "Hunter", "Master", "Killer", "Ghost", "Phantom", "Viper", "Wolf", "Fox" };
+            return prefixes[_rand.Next(prefixes.Length)] + suffixes[_rand.Next(suffixes.Length)] + _rand.Next(100, 9999);
+        }
+
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                switch (columnName)
+                {
+                    case nameof(Username):
+                        if (string.IsNullOrWhiteSpace(Username))
+                            return "Username is required";
+                        if (Username.Length > 50)
+                            return "Username must be 50 characters or less";
+                        break;
+                    case nameof(Content):
+                        if (string.IsNullOrWhiteSpace(Content))
+                            return "Content is required";
+                        if (Content.Length > 2000)
+                            return "Content must be 2000 characters or less";
+                        break;
+                    case nameof(TimestampTime):
+                        if (string.IsNullOrWhiteSpace(TimestampTime))
+                            return "Time is required";
+                        if (!Regex.IsMatch(TimestampTime, @"^\d{2}:\d{2}$"))
+                            return "Time must be in HH:MM format";
+                        if (!TimeSpan.TryParse(TimestampTime, out var time))
+                            return "Invalid time format";
+                        if (time.Hours > 23 || time.Minutes > 59)
+                            return "Invalid time (use 24-hour format)";
                         break;
                 }
                 return null;
