@@ -83,6 +83,7 @@
     <Compile Include="ForumPage.xaml.cs">
       <DependentUpon>ForumPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Listing.cs" />
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -125,8 +126,6 @@
     <Content Include=".gitignore" />
     <Resource Include="application.ico" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Images\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

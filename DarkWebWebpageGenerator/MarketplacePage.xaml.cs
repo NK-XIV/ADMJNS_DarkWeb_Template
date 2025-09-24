@@ -1,10 +1,14 @@
 using Ionic.Zip;
+using Microsoft.VisualBasic; // For Interaction.InputBox
 using System;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
-using Microsoft.VisualBasic; // For Interaction.InputBox
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace DarkWebWebpageGenerator
 {
@@ -13,9 +17,20 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public partial class MarketplacePage : Page
     {
+        private ObservableCollection<Listing> _listings;
+
+        public ICommand UploadImageCommand { get; }
+
         public MarketplacePage()
         {
             InitializeComponent();
+            _listings = new ObservableCollection<Listing>();
+            ListingsPanel.ItemsSource = _listings;
+
+            UploadImageCommand = new RelayCommand<Listing>(UploadImage);
+
+            // make this page the DataContext for bindings
+            this.DataContext = this;
         }
 
         /// <summary>
@@ -25,6 +40,16 @@ namespace DarkWebWebpageGenerator
         /// </summary>
         public void exportPage()
         {
+            
+            
+            
+            
+            //start of HTML logic
+            
+            
+            
+            
+            
             // Marketplace-themed ASCII art to be embedded in the HTML file
             string asciiArt = @"
                   _________________
@@ -66,6 +91,17 @@ namespace DarkWebWebpageGenerator
             string jsContent = @"window.onload = function() {
     alert('Welcome to the Marketplace ASCII Art page!');
 };";
+
+
+
+
+
+            //end of HTML export logic
+
+
+
+
+
 
             // Show a dialog for the user to select where to save the ZIP file
             var dialog = new SaveFileDialog
@@ -123,6 +159,80 @@ namespace DarkWebWebpageGenerator
         private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             exportPage();
+        }
+
+        private void AddPanelButton_Click(object sender, RoutedEventArgs e)
+        {
+            var newListing = new Listing
+            {
+                Position = _listings.Count
+            };
+            _listings.Add(newListing);
+        }
+
+        private void MoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var listing = (Listing)button.DataContext;
+            var index = _listings.IndexOf(listing);
+            
+            if (index > 0)
+            {
+                _listings.Move(index, index - 1);
+                UpdatePositions();
+            }
+        }
+
+        private void MoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var listing = (Listing)button.DataContext;
+            var index = _listings.IndexOf(listing);
+            
+            if (index < _listings.Count - 1)
+            {
+                _listings.Move(index, index + 1);
+                UpdatePositions();
+            }
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var listing = (Listing)button.DataContext;
+            _listings.Remove(listing);
+            UpdatePositions();
+        }
+
+        private void UpdatePositions()
+        {
+            for (int i = 0; i < _listings.Count; i++)
+            {
+                _listings[i].Position = i;
+            }
+        }
+
+        private void UploadImage(Listing listing)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select Image",
+                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            };
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                listing.Image = new BitmapImage(new Uri(dialog.FileName));
+            }
+        }
+
+        // RelayCommand implementation
+        public class RelayCommand<T> : ICommand
+        {
+            private readonly Action<T> _execute;
+            public RelayCommand(Action<T> execute) => _execute = execute;
+            public bool CanExecute(object parameter) => true;
+            public void Execute(object parameter) => _execute((T)parameter);
+            public event EventHandler CanExecuteChanged { add { } remove { } }
         }
     }
 }
