@@ -10,6 +10,35 @@
                 <AdornedElementPlaceholder/>
             </Border>
         </ControlTemplate>
+
+        <!-- Hours collection (00-23) with leading zeros -->
+        <x:Array x:Key="HoursArray" Type="sys:String" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+            <sys:String>00</sys:String><sys:String>01</sys:String><sys:String>02</sys:String><sys:String>03</sys:String>
+            <sys:String>04</sys:String><sys:String>05</sys:String><sys:String>06</sys:String><sys:String>07</sys:String>
+            <sys:String>08</sys:String><sys:String>09</sys:String><sys:String>10</sys:String><sys:String>11</sys:String>
+            <sys:String>12</sys:String><sys:String>13</sys:String><sys:String>14</sys:String><sys:String>15</sys:String>
+            <sys:String>16</sys:String><sys:String>17</sys:String><sys:String>18</sys:String><sys:String>19</sys:String>
+            <sys:String>20</sys:String><sys:String>21</sys:String><sys:String>22</sys:String><sys:String>23</sys:String>
+        </x:Array>
+
+        <!-- Minutes collection (00-59) with leading zeros -->
+        <x:Array x:Key="MinutesArray" Type="sys:String" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+            <sys:String>00</sys:String><sys:String>01</sys:String><sys:String>02</sys:String><sys:String>03</sys:String>
+            <sys:String>04</sys:String><sys:String>05</sys:String><sys:String>06</sys:String><sys:String>07</sys:String>
+            <sys:String>08</sys:String><sys:String>09</sys:String><sys:String>10</sys:String><sys:String>11</sys:String>
+            <sys:String>12</sys:String><sys:String>13</sys:String><sys:String>14</sys:String><sys:String>15</sys:String>
+            <sys:String>16</sys:String><sys:String>17</sys:String><sys:String>18</sys:String><sys:String>19</sys:String>
+            <sys:String>20</sys:String><sys:String>21</sys:String><sys:String>22</sys:String><sys:String>23</sys:String>
+            <sys:String>24</sys:String><sys:String>25</sys:String><sys:String>26</sys:String><sys:String>27</sys:String>
+            <sys:String>28</sys:String><sys:String>29</sys:String><sys:String>30</sys:String><sys:String>31</sys:String>
+            <sys:String>32</sys:String><sys:String>33</sys:String><sys:String>34</sys:String><sys:String>35</sys:String>
+            <sys:String>36</sys:String><sys:String>37</sys:String><sys:String>38</sys:String><sys:String>39</sys:String>
+            <sys:String>40</sys:String><sys:String>41</sys:String><sys:String>42</sys:String><sys:String>43</sys:String>
+            <sys:String>44</sys:String><sys:String>45</sys:String><sys:String>46</sys:String><sys:String>47</sys:String>
+            <sys:String>48</sys:String><sys:String>49</sys:String><sys:String>50</sys:String><sys:String>51</sys:String>
+            <sys:String>52</sys:String><sys:String>53</sys:String><sys:String>54</sys:String><sys:String>55</sys:String>
+            <sys:String>56</sys:String><sys:String>57</sys:String><sys:String>58</sys:String><sys:String>59</sys:String>
+        </x:Array>
     </Page.Resources>
 
     <Grid Background="#232635">
@@ -19,22 +48,13 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header and Create Comment Button -->
+        <!-- Header -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,20,20,10">
             <TextBlock Text="Forum Thread"
                        FontSize="20"
                        FontWeight="Bold"
                        Foreground="White"
                        VerticalAlignment="Center"/>
-            <Button Content="Create Comment"
-                    Click="CreateCommentButton_Click"
-                    Margin="20,0,0,0"
-                    Padding="16,6"
-                    Background="#3887E7"
-                    Foreground="White"
-                    FontWeight="Bold"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
         </StackPanel>
 
         <!-- Content Area -->
@@ -68,15 +88,20 @@
                                     <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,8" Width="200" HorizontalAlignment="Left"/>
 
-                                    <TextBlock Text="Timestamp (Date and Time):" Foreground="White"/>
+                                    <TextBlock Text="Date:" Foreground="White"/>
+                                    <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
+                                                Margin="0,2,0,8" Width="150" HorizontalAlignment="Left"/>
+
+                                    <TextBlock Text="Time:" Foreground="White"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                                        <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="150" Margin="0,0,10,0"/>
-                                        <TextBox Text="{Binding TimestampTime, UpdateSourceTrigger=PropertyChanged}"
-                                                 Width="80" 
-                                                 ToolTip="Enter time in HH:MM format (24-hour)"
-                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"/>
-                                        <TextBlock Text="(HH:MM)" Foreground="#AAA" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                        <ComboBox SelectedItem="{Binding SelectedHourString}"
+                                                  ItemsSource="{StaticResource HoursArray}"
+                                                  Width="70" Margin="0,0,5,0"/>
+                                        <TextBlock Text=":" Foreground="White" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <ComboBox SelectedItem="{Binding SelectedMinuteString}"
+                                                  ItemsSource="{StaticResource MinutesArray}"
+                                                  Width="70"/>
+                                        <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                     </StackPanel>
 
                                     <TextBlock Text="Content:" Foreground="White"/>
@@ -99,8 +124,25 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Comments Section -->
-                <TextBlock Text="Comments" FontSize="16" FontWeight="Bold" Foreground="White" Margin="12,20,0,8"/>
+                <!-- Comments Section Header with Create Comment Button -->
+                <StackPanel Orientation="Horizontal" Margin="12,20,0,8">
+                    <TextBlock Text="Comments" 
+                               FontSize="16" 
+                               FontWeight="Bold" 
+                               Foreground="White" 
+                               VerticalAlignment="Center"/>
+                    <Button Content="Create Comment"
+                            Click="CreateCommentButton_Click"
+                            Margin="20,0,0,0"
+                            Padding="12,4"
+                            Background="#3887E7"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Height="28"/>
+                </StackPanel>
+                
                 <ItemsControl x:Name="CommentsPanel">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -123,15 +165,20 @@
                                     <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"/>
 
-                                    <TextBlock Text="Timestamp (Date and Time):" Foreground="White"/>
+                                    <TextBlock Text="Date:" Foreground="White"/>
+                                    <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
+                                                Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"/>
+
+                                    <TextBlock Text="Time:" Foreground="White"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
-                                        <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="150" Margin="0,0,10,0"/>
-                                        <TextBox Text="{Binding TimestampTime, UpdateSourceTrigger=PropertyChanged}"
-                                                 Width="80" 
-                                                 ToolTip="Enter time in HH:MM format (24-hour)"
-                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"/>
-                                        <TextBlock Text="(HH:MM)" Foreground="#AAA" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                        <ComboBox SelectedItem="{Binding SelectedHourString}"
+                                                  ItemsSource="{StaticResource HoursArray}"
+                                                  Width="70" Margin="0,0,5,0"/>
+                                        <TextBlock Text=":" Foreground="White" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <ComboBox SelectedItem="{Binding SelectedMinuteString}"
+                                                  ItemsSource="{StaticResource MinutesArray}"
+                                                  Width="70"/>
+                                        <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                     </StackPanel>
 
                                     <TextBlock Text="Content:" Foreground="White"/>
