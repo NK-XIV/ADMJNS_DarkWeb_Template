@@ -15,29 +15,65 @@ using System.Windows.Input;
 namespace DarkWebWebpageGenerator
 {
     /// <summary>
+    /// Static data manager to persist forum data across page navigations
+    /// </summary>
+    public static class ForumDataManager
+    {
+        private static ObservableCollection<ForumPost> _posts;
+        private static ObservableCollection<ForumComment> _comments;
+
+        public static ObservableCollection<ForumPost> Posts
+        {
+            get
+            {
+                if (_posts == null)
+                {
+                    _posts = new ObservableCollection<ForumPost>();
+                    // Create default post on first access
+                    var defaultPost = new ForumPost { Position = 0 };
+                    _posts.Add(defaultPost);
+                }
+                return _posts;
+            }
+        }
+
+        public static ObservableCollection<ForumComment> Comments
+        {
+            get
+            {
+                if (_comments == null)
+                {
+                    _comments = new ObservableCollection<ForumComment>();
+                }
+                return _comments;
+            }
+        }
+
+        public static void UpdatePostPositions()
+        {
+            for (int i = 0; i < _posts?.Count; i++)
+                _posts[i].Position = i;
+        }
+
+        public static void UpdateCommentPositions()
+        {
+            for (int i = 0; i < _comments?.Count; i++)
+                _comments[i].Position = i;
+        }
+    }
+
+    /// <summary>
     /// Interaction logic for ForumPage.xaml
     /// </summary>
     public partial class ForumPage : Page
     {
-        private ObservableCollection<ForumPost> _posts;
-        private ObservableCollection<ForumComment> _comments;
-
         public ForumPage()
         {
             InitializeComponent();
-            _posts = new ObservableCollection<ForumPost>();
-            _comments = new ObservableCollection<ForumComment>();
-            PostsPanel.ItemsSource = _posts;
-            CommentsPanel.ItemsSource = _comments;
             
-            // Automatically create a default post when the page loads
-            CreateDefaultPost();
-        }
-
-        private void CreateDefaultPost()
-        {
-            var defaultPost = new ForumPost { Position = _posts.Count };
-            _posts.Add(defaultPost);
+            // Use the static data manager collections
+            PostsPanel.ItemsSource = ForumDataManager.Posts;
+            CommentsPanel.ItemsSource = ForumDataManager.Comments;
         }
 
         private bool ValidateAll()
@@ -45,7 +81,7 @@ namespace DarkWebWebpageGenerator
             bool ok = true;
             
             // Validate posts
-            foreach (var post in _posts)
+            foreach (var post in ForumDataManager.Posts)
             {
                 string[] postProps = { "Subject", "Username", "Content", "TimestampTime" };
                 foreach (var p in postProps)
@@ -58,7 +94,7 @@ namespace DarkWebWebpageGenerator
             }
 
             // Validate comments
-            foreach (var comment in _comments)
+            foreach (var comment in ForumDataManager.Comments)
             {
                 string[] commentProps = { "Username", "Content", "TimestampTime" };
                 foreach (var p in commentProps)
@@ -187,19 +223,19 @@ namespace DarkWebWebpageGenerator
         // Changed from "Create Post" to "Create Comment"
         private void CreateCommentButton_Click(object sender, RoutedEventArgs e)
         {
-            var newComment = new ForumComment { Position = _comments.Count };
-            _comments.Add(newComment);
+            var newComment = new ForumComment { Position = ForumDataManager.Comments.Count };
+            ForumDataManager.Comments.Add(newComment);
         }
 
         private void MoveUpButton_Click(object sender, RoutedEventArgs e)
         {
             var button = (System.Windows.Controls.Button)sender;
             var post = (ForumPost)button.DataContext;
-            var index = _posts.IndexOf(post);
+            var index = ForumDataManager.Posts.IndexOf(post);
             if (index > 0)
             {
-                _posts.Move(index, index - 1);
-                UpdatePositions();
+                ForumDataManager.Posts.Move(index, index - 1);
+                ForumDataManager.UpdatePostPositions();
             }
         }
 
@@ -207,11 +243,11 @@ namespace DarkWebWebpageGenerator
         {
             var button = (System.Windows.Controls.Button)sender;
             var post = (ForumPost)button.DataContext;
-            var index = _posts.IndexOf(post);
-            if (index < _posts.Count - 1)
+            var index = ForumDataManager.Posts.IndexOf(post);
+            if (index < ForumDataManager.Posts.Count - 1)
             {
-                _posts.Move(index, index + 1);
-                UpdatePositions();
+                ForumDataManager.Posts.Move(index, index + 1);
+                ForumDataManager.UpdatePostPositions();
             }
         }
 
@@ -219,19 +255,19 @@ namespace DarkWebWebpageGenerator
         {
             var button = (System.Windows.Controls.Button)sender;
             var post = (ForumPost)button.DataContext;
-            _posts.Remove(post);
-            UpdatePositions();
+            ForumDataManager.Posts.Remove(post);
+            ForumDataManager.UpdatePostPositions();
         }
 
         private void CommentMoveUpButton_Click(object sender, RoutedEventArgs e)
         {
             var button = (System.Windows.Controls.Button)sender;
             var comment = (ForumComment)button.DataContext;
-            var index = _comments.IndexOf(comment);
+            var index = ForumDataManager.Comments.IndexOf(comment);
             if (index > 0)
             {
-                _comments.Move(index, index - 1);
-                UpdateCommentPositions();
+                ForumDataManager.Comments.Move(index, index - 1);
+                ForumDataManager.UpdateCommentPositions();
             }
         }
 
@@ -239,11 +275,11 @@ namespace DarkWebWebpageGenerator
         {
             var button = (System.Windows.Controls.Button)sender;
             var comment = (ForumComment)button.DataContext;
-            var index = _comments.IndexOf(comment);
-            if (index < _comments.Count - 1)
+            var index = ForumDataManager.Comments.IndexOf(comment);
+            if (index < ForumDataManager.Comments.Count - 1)
             {
-                _comments.Move(index, index + 1);
-                UpdateCommentPositions();
+                ForumDataManager.Comments.Move(index, index + 1);
+                ForumDataManager.UpdateCommentPositions();
             }
         }
 
@@ -251,20 +287,8 @@ namespace DarkWebWebpageGenerator
         {
             var button = (System.Windows.Controls.Button)sender;
             var comment = (ForumComment)button.DataContext;
-            _comments.Remove(comment);
-            UpdateCommentPositions();
-        }
-
-        private void UpdatePositions()
-        {
-            for (int i = 0; i < _posts.Count; i++)
-                _posts[i].Position = i;
-        }
-
-        private void UpdateCommentPositions()
-        {
-            for (int i = 0; i < _comments.Count; i++)
-                _comments[i].Position = i;
+            ForumDataManager.Comments.Remove(comment);
+            ForumDataManager.UpdateCommentPositions();
         }
     }
 
