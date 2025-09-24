@@ -1,7 +1,9 @@
 using Ionic.Zip;
-using Microsoft.VisualBasic; // For Interaction.InputBox
+using Microsoft.VisualBasic;
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -12,13 +14,9 @@ using System.Windows.Media.Imaging;
 
 namespace DarkWebWebpageGenerator
 {
-    /// <summary>
-    /// Interaction logic for MarketplacePage.xaml
-    /// </summary>
     public partial class MarketplacePage : Page
     {
         private ObservableCollection<Listing> _listings;
-
         public ICommand UploadImageCommand { get; }
 
         public MarketplacePage()
@@ -26,31 +24,44 @@ namespace DarkWebWebpageGenerator
             InitializeComponent();
             _listings = new ObservableCollection<Listing>();
             ListingsPanel.ItemsSource = _listings;
-
             UploadImageCommand = new RelayCommand<Listing>(UploadImage);
-
-            // make this page the DataContext for bindings
             this.DataContext = this;
         }
 
-        /// <summary>
-        /// Exports the marketplace page as HTML, CSS, and JavaScript files inside a password-protected ZIP archive.
-        /// The HTML file contains marketplace-themed ASCII art, links to a CSS file that makes all text bold,
-        /// and includes a JavaScript file that shows an alert when the page loads.
-        /// </summary>
+        private bool ValidateAll()
+        {
+            bool ok = true;
+            foreach (var l in _listings)
+            {
+                string[] props = { "ItemTitle", "Category", "SubCategory", "Description", "SellerName", "SourceCountry", "DestinationCountry", "Price" };
+                foreach (var p in props)
+                {
+                    var err = (l as IDataErrorInfo)[p];
+                    if (!string.IsNullOrEmpty(err))
+                        ok = false;
+                }
+                l.IsValid = ok;
+            }
+            return ok;
+        }
+
+        private void ExportButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ValidateAll())
+            {
+                System.Windows.MessageBox.Show(
+                    "Please fix the highlighted errors before exporting.",
+                    "Validation",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            exportPage();
+        }
+
         public void exportPage()
         {
-            
-            
-            
-            
-            //start of HTML logic
-            
-            
-            
-            
-            
-            // Marketplace-themed ASCII art to be embedded in the HTML file
             string asciiArt = @"
                   _________________
               _.-'_____  _________ _`.
@@ -59,7 +70,7 @@ namespace DarkWebWebpageGenerator
         .`  /          ||         |  ,' ] `....___
       _`__.'''''''''''''''''''''''`''''''''|..___ `-.._
     .'                  [='                '     `'-.._`.
- ,:/.'''''''''''''''''''|''''''''''''''''''|'''''''''''\'\
+ ,:/.'''''''''''''''''''|''''''''''''''''''|'''''''''''\'
   //||    _..._         |                  '    _..._  |)|
  /|//   ,',---.`.       |                  |  .',---.`.\>|
 (':/   //' .-. `\\      \_________________/  '/' .-. `\\|_)
@@ -67,8 +78,6 @@ namespace DarkWebWebpageGenerator
        '.'.___.','                           '.'.___.','
   LGB    '-.m.-'                               '-.m.-'
 ";
-
-            // Build HTML content with ASCII art, link to CSS, and include JS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
@@ -82,58 +91,34 @@ namespace DarkWebWebpageGenerator
 </body>
 </html>";
 
-            // CSS content to make all text bold
             string cssContent = @"body, pre {
     font-weight: bold;
 }";
-
-            // JavaScript content: show an alert when the page loads
             string jsContent = @"window.onload = function() {
     alert('Welcome to the Marketplace ASCII Art page!');
 };";
 
-
-
-
-
-            //end of HTML export logic
-
-
-
-
-
-
-            // Show a dialog for the user to select where to save the ZIP file
             var dialog = new SaveFileDialog
             {
                 Title = "Export Marketplace Page",
                 Filter = "Zip Archive (*.zip)|*.zip",
                 FileName = "MarketplaceExport.zip"
             };
+            if (dialog.ShowDialog() != DialogResult.OK) return;
 
-            // If the user cancels, exit the function
-            if (dialog.ShowDialog() != DialogResult.OK)
-                return;
-
-            // Create a temporary directory to store the files before zipping
             string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(tempDir);
 
-            // Paths for the HTML, CSS, and JS files
             string htmlPath = Path.Combine(tempDir, "marketplace.html");
             string cssPath = Path.Combine(tempDir, "style.css");
             string jsPath = Path.Combine(tempDir, "script.js");
 
-            // Write the HTML, CSS, and JS files to disk
             File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
             File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
             File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
 
-            // Prompt the user for a password for the ZIP file
-            string password = Interaction.InputBox(
-                "Enter a password for the ZIP file:", "ZIP Password", "");
+            string password = Interaction.InputBox("Enter a password for the ZIP file:", "ZIP Password", "");
 
-            // Create the ZIP file, add the HTML, CSS, and JS, and set password protection
             using (var zip = new ZipFile())
             {
                 zip.Password = password;
@@ -144,29 +129,18 @@ namespace DarkWebWebpageGenerator
                 zip.Save(dialog.FileName);
             }
 
-            // Delete the temporary files and directory
             File.Delete(htmlPath);
             File.Delete(cssPath);
             File.Delete(jsPath);
             Directory.Delete(tempDir);
 
-            // Notify the user of success
             System.Windows.MessageBox.Show("Exported successfully!", "Export",
-                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
-        }
-
-        // Uses this page's own export logic.
-        private void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
-        {
-            exportPage();
+                MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void AddPanelButton_Click(object sender, RoutedEventArgs e)
         {
-            var newListing = new Listing
-            {
-                Position = _listings.Count
-            };
+            var newListing = new Listing { Position = _listings.Count };
             _listings.Add(newListing);
         }
 
@@ -175,7 +149,6 @@ namespace DarkWebWebpageGenerator
             var button = (System.Windows.Controls.Button)sender;
             var listing = (Listing)button.DataContext;
             var index = _listings.IndexOf(listing);
-            
             if (index > 0)
             {
                 _listings.Move(index, index - 1);
@@ -188,7 +161,6 @@ namespace DarkWebWebpageGenerator
             var button = (System.Windows.Controls.Button)sender;
             var listing = (Listing)button.DataContext;
             var index = _listings.IndexOf(listing);
-            
             if (index < _listings.Count - 1)
             {
                 _listings.Move(index, index + 1);
@@ -207,9 +179,7 @@ namespace DarkWebWebpageGenerator
         private void UpdatePositions()
         {
             for (int i = 0; i < _listings.Count; i++)
-            {
                 _listings[i].Position = i;
-            }
         }
 
         private void UploadImage(Listing listing)
@@ -221,11 +191,25 @@ namespace DarkWebWebpageGenerator
             };
             if (dialog.ShowDialog() == DialogResult.OK)
             {
-                listing.Image = new BitmapImage(new Uri(dialog.FileName));
+                try
+                {
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+                    listing.Image = bitmap;
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Failed to load image:\n{ex.Message}",
+                        "Image Load", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
 
-        // RelayCommand implementation
         public class RelayCommand<T> : ICommand
         {
             private readonly Action<T> _execute;
@@ -233,6 +217,27 @@ namespace DarkWebWebpageGenerator
             public bool CanExecute(object parameter) => true;
             public void Execute(object parameter) => _execute((T)parameter);
             public event EventHandler CanExecuteChanged { add { } remove { } }
+        }
+    }
+
+    // Validation rule embedded in the same file to avoid extra files
+    public class DecimalValidationRule : ValidationRule
+    {
+        public bool AllowNegative { get; set; } = false;
+
+        public override ValidationResult Validate(object value, CultureInfo cultureInfo)
+        {
+            var text = value?.ToString() ?? "";
+            if (string.IsNullOrWhiteSpace(text))
+                return new ValidationResult(false, "Price is required");
+
+            if (!decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var d))
+                return new ValidationResult(false, "Must be a number");
+
+            if (d <= 0m) // <-- strictly greater than 0
+                return new ValidationResult(false, "Must be greater than 0");
+
+            return ValidationResult.ValidResult;
         }
     }
 }

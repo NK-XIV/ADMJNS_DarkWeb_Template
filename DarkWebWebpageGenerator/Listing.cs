@@ -1,114 +1,64 @@
 using System;
-using System.CodeDom.Compiler;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using System.Windows.Media;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.Rebar;
 
 namespace DarkWebWebpageGenerator
 {
     /// <summary>
     /// Represents a marketplace listing panel with all required fields and change notification.
     /// </summary>
-    public class Listing : INotifyPropertyChanged
+    public class Listing : INotifyPropertyChanged, IDataErrorInfo
     {
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private static readonly Random _rand = new Random();
 
         // Editable fields
         private string _itemTitle;
-        public string ItemTitle
-        {
-            get => _itemTitle;
-            set { _itemTitle = value; OnPropertyChanged(nameof(ItemTitle)); }
-        }
+        public string ItemTitle { get => _itemTitle; set { _itemTitle = value; OnPropertyChanged(nameof(ItemTitle)); } }
 
         private ImageSource _image;
-        public ImageSource Image
-        {
-            get => _image;
-            set { _image = value; OnPropertyChanged(nameof(Image)); }
-        }
+        public ImageSource Image { get => _image; set { _image = value; OnPropertyChanged(nameof(Image)); } }
 
         private string _category;
-        public string Category
-        {
-            get => _category;
-            set { _category = value; OnPropertyChanged(nameof(Category)); }
-        }
+        public string Category { get => _category; set { _category = value; OnPropertyChanged(nameof(Category)); } }
 
         private string _subCategory;
-        public string SubCategory
-        {
-            get => _subCategory;
-            set { _subCategory = value; OnPropertyChanged(nameof(SubCategory)); }
-        }
+        public string SubCategory { get => _subCategory; set { _subCategory = value; OnPropertyChanged(nameof(SubCategory)); } }
 
         private decimal _price;
-        public decimal Price
-        {
-            get => _price;
-            set { _price = value; OnPropertyChanged(nameof(Price)); }
-        }
+        public decimal Price { get => _price; set { _price = value; OnPropertyChanged(nameof(Price)); } }
 
         private string _description;
-        public string Description
-        {
-            get => _description;
-            set { _description = value; OnPropertyChanged(nameof(Description)); }
-        }
+        public string Description { get => _description; set { _description = value; OnPropertyChanged(nameof(Description)); } }
 
         // Auto-generated fields
         private string _sellerName;
-        public string SellerName
-        {
-            get => _sellerName;
-            set { _sellerName = value; OnPropertyChanged(nameof(SellerName)); }
-        }
+        public string SellerName { get => _sellerName; set { _sellerName = value; OnPropertyChanged(nameof(SellerName)); } }
 
         private string _sourceCountry;
-        public string SourceCountry
-        {
-            get => _sourceCountry;
-            set { _sourceCountry = value; OnPropertyChanged(nameof(SourceCountry)); }
-        }
+        public string SourceCountry { get => _sourceCountry; set { _sourceCountry = value; OnPropertyChanged(nameof(SourceCountry)); } }
 
         private string _destinationCountry;
-        public string DestinationCountry
-        {
-            get => _destinationCountry;
-            set { _destinationCountry = value; OnPropertyChanged(nameof(DestinationCountry)); }
-        }
+        public string DestinationCountry { get => _destinationCountry; set { _destinationCountry = value; OnPropertyChanged(nameof(DestinationCountry)); } }
 
         private int _position;
-        public int Position
-        {
-            get => _position;
-            set { _position = value; OnPropertyChanged(nameof(Position)); }
-        }
+        public int Position { get => _position; set { _position = value; OnPropertyChanged(nameof(Position)); } }
 
-        // Additional fields for validation and UI
         private bool _isValid;
-        public bool IsValid
-        {
-            get => _isValid;
-            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
-        }
+        public bool IsValid { get => _isValid; set { _isValid = value; OnPropertyChanged(nameof(IsValid)); } }
 
-        // Constructor with random seller name generation
         public Listing()
         {
             SellerName = GenerateSellerName();
-            string GeneratedCountry = GenerateCountry();
-            DestinationCountry = GeneratedCountry;
-            SourceCountry = GeneratedCountry;
+            var generatedCountry = GenerateCountry();
+            DestinationCountry = generatedCountry;
+            SourceCountry = generatedCountry;
             Position = -1;
         }
-
-        // Shared random for all generator methods
-        private static readonly Random _rand = new Random();
 
         private string GenerateSellerName()
         {
@@ -119,8 +69,7 @@ namespace DarkWebWebpageGenerator
 
         private string GenerateCountry()
         {
-            string[] countries =
-            {
+            string[] countries = {
                 "United States", "United Kingdom", "Germany", "France",
                 "Australia", "Canada", "Netherlands", "Japan",
                 "Brazil", "India", "South Africa"
@@ -128,5 +77,38 @@ namespace DarkWebWebpageGenerator
             return countries[_rand.Next(countries.Length)];
         }
 
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+        public string this[string columnName]
+        {
+            get
+            {
+                bool Required(string s) => !string.IsNullOrWhiteSpace(s);
+                bool CountryLike(string s) => !string.IsNullOrWhiteSpace(s) &&
+                    Regex.IsMatch(s, @"^[\p{L}\p{M}\s\.'-]{2,}$");
+
+                switch (columnName)
+                {
+                    case nameof(ItemTitle):
+                        return Required(ItemTitle) ? null : "Title is required";
+                    case nameof(Category):
+                        return Required(Category) ? null : "Category is required";
+                    case nameof(SubCategory):
+                        return Required(SubCategory) ? null : "Sub-category is required";
+                    case nameof(Price):
+                        return Price > 0m ? null : "Price must be greater than zero";
+                    case nameof(Description):
+                        return Required(Description) ? null : "Description is required";
+                    case nameof(SellerName):
+                        return Required(SellerName) ? null : "Seller name is required";
+                    case nameof(SourceCountry):
+                        return CountryLike(SourceCountry) ? null : "Enter a valid country";
+                    case nameof(DestinationCountry):
+                        return CountryLike(DestinationCountry) ? null : "Enter a valid country";
+                    default:
+                        return null;
+                }
+            }
+        }
     }
 }
