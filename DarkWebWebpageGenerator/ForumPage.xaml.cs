@@ -12,6 +12,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace DarkWebWebpageGenerator
 {
@@ -22,6 +23,7 @@ namespace DarkWebWebpageGenerator
     {
         private static ObservableCollection<ForumPost> _posts;
         private static ObservableCollection<ForumComment> _comments;
+        private static WebsiteBanner _websiteBanner;
 
         public static ObservableCollection<ForumPost> Posts
         {
@@ -50,6 +52,18 @@ namespace DarkWebWebpageGenerator
                     _comments = new ObservableCollection<ForumComment>();
                 }
                 return _comments;
+            }
+        }
+
+        public static WebsiteBanner WebsiteBanner
+        {
+            get
+            {
+                if (_websiteBanner == null)
+                {
+                    _websiteBanner = new WebsiteBanner();
+                }
+                return _websiteBanner;
             }
         }
 
@@ -251,6 +265,8 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public partial class ForumPage : Page
     {
+        public ICommand UploadBannerImageCommand { get; }
+
         public ForumPage()
         {
             InitializeComponent();
@@ -258,11 +274,56 @@ namespace DarkWebWebpageGenerator
             // Use the static data manager collections
             PostsPanel.ItemsSource = ForumDataManager.Posts;
             CommentsPanel.ItemsSource = ForumDataManager.Comments;
+
+            // Set up website banner data context
+            WebsiteBannerSection.DataContext = ForumDataManager.WebsiteBanner;
+
+            // Initialize image upload command
+            UploadBannerImageCommand = new RelayCommand<WebsiteBanner>(UploadBannerImage);
+            this.DataContext = this;
+        }
+
+        private void UploadBannerImage(WebsiteBanner banner)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select Banner Image",
+                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            };
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+                    banner.BannerImage = bitmap;
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Failed to load image:\n{ex.Message}",
+                        "Image Load", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         private bool ValidateAll()
         {
             bool ok = true;
+
+            // Validate website banner
+            string[] bannerProps = { "WebsiteName", "Tagline" };
+            foreach (var p in bannerProps)
+            {
+                var err = (ForumDataManager.WebsiteBanner as IDataErrorInfo)[p];
+                if (!string.IsNullOrEmpty(err))
+                    ok = false;
+            }
+            ForumDataManager.WebsiteBanner.IsValid = ok;
 
             // Validate posts
             foreach (var post in ForumDataManager.Posts)
@@ -505,6 +566,86 @@ namespace DarkWebWebpageGenerator
             ForumDataManager.Comments.Remove(comment);
             ForumDataManager.UpdateCommentPositions();
         }
+
+        public class RelayCommand<T> : ICommand
+        {
+            private readonly Action<T> _execute;
+            public RelayCommand(Action<T> execute) => _execute = execute;
+            public bool CanExecute(object parameter) => true;
+            public void Execute(object parameter) => _execute((T)parameter);
+            public event EventHandler CanExecuteChanged { add { } remove { } }
+        }
+    }
+
+    /// <summary>
+    /// Represents website banner information for the forum page
+    /// </summary>
+    public class WebsiteBanner : INotifyPropertyChanged, IDataErrorInfo
+    {
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private string _websiteName;
+        public string WebsiteName
+        {
+            get => _websiteName;
+            set { _websiteName = value; OnPropertyChanged(nameof(WebsiteName)); }
+        }
+
+        private string _tagline;
+        public string Tagline
+        {
+            get => _tagline;
+            set { _tagline = value; OnPropertyChanged(nameof(Tagline)); }
+        }
+
+        private System.Windows.Media.ImageSource _bannerImage;
+        public System.Windows.Media.ImageSource BannerImage
+        {
+            get => _bannerImage;
+            set { _bannerImage = value; OnPropertyChanged(nameof(BannerImage)); }
+        }
+
+        private bool _isValid = true;
+        public bool IsValid
+        {
+            get => _isValid;
+            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        public WebsiteBanner()
+        {
+            WebsiteName = "";
+            Tagline = "";
+        }
+
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                switch (columnName)
+                {
+                    case nameof(WebsiteName):
+                        if (string.IsNullOrWhiteSpace(WebsiteName))
+                            return "Website name is required";
+                        if (WebsiteName.Length > 100)
+                            return "Website name must be 100 characters or less";
+                        break;
+                    case nameof(Tagline):
+                        if (!string.IsNullOrWhiteSpace(Tagline) && Tagline.Length > 200)
+                            return "Tagline must be 200 characters or less";
+                        break;
+                }
+                return null;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
     }
 
     /// <summary>
