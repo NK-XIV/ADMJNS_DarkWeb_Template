@@ -63,8 +63,18 @@ namespace DarkWebWebpageGenerator
         private string GenerateSellerName()
         {
             string[] prefixes = { "Dark", "Shadow", "Cyber", "Binary", "Quantum", "Ghost", "Mecha"};
-            string[] suffixes = { "Master", "Runner", "Hunter", "Whisperer", "Knight", "Phoenix", "Deakin"};
-            return $"{prefixes[_rand.Next(prefixes.Length)]}{suffixes[_rand.Next(suffixes.Length)]}";
+            string[] suffixes = { "Master", "Runner", "Hunter", "Whisperer", "Knight", "Phoenix"};
+
+            string prefix = prefixes[_rand.Next(prefixes.Length)];
+            string suffix = "Deakin";
+
+            if (prefix != "Mecha")
+            {
+                suffix = suffixes[_rand.Next(suffixes.Length)];
+
+            }
+
+            return $"{prefix}{suffix}";
         }
 
         private string GenerateCountry()
