@@ -371,8 +371,8 @@ namespace DarkWebWebpageGenerator
 
         /// <summary>
         /// Exports the forum page content as HTML, CSS, and JavaScript files inside a password-protected ZIP archive.
-        /// The HTML file contains forum ASCII art, links to a CSS file that makes all text bold,
-        /// and includes a JavaScript file that shows an alert when the page loads.
+        /// The HTML file contains forum ASCII art with exercise banners, links to a CSS file that makes all text bold,
+        /// and includes a JavaScript file for potential future functionality.
         /// </summary>
         public void exportPage()
         {
@@ -389,7 +389,14 @@ namespace DarkWebWebpageGenerator
  \_\_/__..  \_\_/_ \_\_/ \_\_/__.__.
 ";
 
-            // Create HTML document with embedded ASCII art, CSS link, and JS include
+            // Define exercise banner HTML - big red text to indicate this is not a real website
+            string exerciseBanner = @"
+<div style='background-color:#ff0000;color:#ffffff;text-align:center;padding:20px;margin:10px 0;border:5px solid #cc0000;font-size:48px;font-weight:bold;font-family:Arial,sans-serif;text-shadow:2px 2px 4px #000000;'>
+    EXERCISE EXERCISE EXERCISE
+    <div style='font-size:24px;margin-top:10px;'>THIS IS NOT A REAL WEBSITE</div>
+</div>";
+
+            // Create HTML document with exercise banners at top and bottom, ASCII art, CSS link, and JS include
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
@@ -398,20 +405,45 @@ namespace DarkWebWebpageGenerator
     <link rel='stylesheet' type='text/css' href='style.css'>
     <script src='script.js'></script>
 </head>
-<body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
-<pre>" + asciiArt + @"</pre>
+<body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
+    exerciseBanner + @"
+<pre>" + asciiArt + @"</pre>" + 
+    exerciseBanner + @"
 </body>
 </html>";
 
-            // CSS content to make all text bold
+            // CSS content to make all text bold and enhance exercise banner visibility
             string cssContent = @"body, pre {
     font-weight: bold;
+}
+
+/* Ensure exercise banner is always visible and prominent */
+div[style*='background-color:#ff0000'] {
+    animation: pulse 2s infinite;
+    box-shadow: 0 0 20px #ff0000;
+    border-radius: 10px;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
 }";
 
-            // JavaScript content: show an alert when the page loads
-            string jsContent = @"window.onload = function() {
-    alert('Welcome to the Forum ASCII Art page!');
-};";
+            // JavaScript content: placeholder for future functionality (no alert)
+            string jsContent = @"// Forum page JavaScript
+// This file is reserved for future functionality
+
+// Example function for potential forum features
+function initializeForum() {
+    // Future forum initialization code can go here
+    console.log('Forum page loaded');
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    initializeForum();
+});";
 
             // Configure and show save dialog for the ZIP file
             var dialog = new SaveFileDialog
