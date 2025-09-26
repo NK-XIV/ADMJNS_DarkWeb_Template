@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using System.IO;
+using System.Windows.Controls;
 
 namespace DarkWebWebpageGenerator
 {
@@ -14,48 +15,81 @@ namespace DarkWebWebpageGenerator
         public MainWindow()
         {
             InitializeComponent();
-            //this needs to ask where to save the files & there should be an option to output a zip file
             _outputDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Output");
             if (!Directory.Exists(_outputDir))
                 Directory.CreateDirectory(_outputDir);
         }
 
-        private void GenerateMarketplace_Click(object sender, RoutedEventArgs e)
+        private void Dashboard_Click(object sender, RoutedEventArgs e)
         {
-            //navigate to marketplace page when button is clicked
-            MainFrame.Navigate(new MarketplacePage());
+            // Show dashboard content and hide frame
+            DashboardContent.Visibility = Visibility.Visible;
+            MainFrame.Visibility = Visibility.Collapsed;
+            
+            // Update button states
+            UpdateNavigationButtonStates("Dashboard");
         }
 
+        private void GenerateMarketplace_Click(object sender, RoutedEventArgs e)
+        {
+            // Hide dashboard and show frame with marketplace page
+            DashboardContent.Visibility = Visibility.Collapsed;
+            MainFrame.Visibility = Visibility.Visible;
+            MainFrame.Navigate(new MarketplacePage());
+            
+            // Update button states
+            UpdateNavigationButtonStates("Marketplace");
+        }
 
         private void GenerateForum_Click(object sender, RoutedEventArgs e)
         {
-            //navigate to marketplace page when button is clicked
+            // Hide dashboard and show frame with forum page
+            DashboardContent.Visibility = Visibility.Collapsed;
+            MainFrame.Visibility = Visibility.Visible;
             MainFrame.Navigate(new ForumPage());
+            
+            // Update button states
+            UpdateNavigationButtonStates("Forum");
         }
+
         private void GenerateAdvisory_Click(object sender, RoutedEventArgs e)
         {
-            //navigate to marketplace page when button is clicked
+            // Hide dashboard and show frame with advisory page
+            DashboardContent.Visibility = Visibility.Collapsed;
+            MainFrame.Visibility = Visibility.Visible;
             MainFrame.Navigate(new AdvisoryPage());
+            
+            // Update button states
+            UpdateNavigationButtonStates("Advisory");
         }
 
-        /*this point onward is my part
-
-        private void GeneratePage(string type)
+        private void UpdateNavigationButtonStates(string activeButton)
         {
-            try
+            // Reset all buttons to default style
+            DashboardButton.Background = System.Windows.Media.Brushes.Transparent;
+            MarketplaceButton.Background = System.Windows.Media.Brushes.Transparent;
+            ForumButton.Background = System.Windows.Media.Brushes.Transparent;
+            AdvisoryButton.Background = System.Windows.Media.Brushes.Transparent;
+
+            // Set active button style
+            var activeBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(114, 137, 218));
+            
+            switch (activeButton)
             {
-                var fileName = $"{type.ToLowerInvariant()}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.html";
-                var fullPath = Path.Combine(_outputDir, fileName);
-                var html = BuildHtml(type);
-                File.WriteAllText(fullPath, html);
-                MessageBox.Show($"Generated:\n{fullPath}", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Generation failed:\n" + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                case "Dashboard":
+                    DashboardButton.Background = activeBrush;
+                    break;
+                case "Marketplace":
+                    MarketplaceButton.Background = activeBrush;
+                    break;
+                case "Forum":
+                    ForumButton.Background = activeBrush;
+                    break;
+                case "Advisory":
+                    AdvisoryButton.Background = activeBrush;
+                    break;
             }
         }
-        */
 
         private string BuildHtml(string type)
         {
