@@ -24,6 +24,7 @@ namespace DarkWebWebpageGenerator
         private static ObservableCollection<ForumPost> _posts;
         private static ObservableCollection<ForumComment> _comments;
         private static WebsiteBanner _websiteBanner;
+        private static ObservableCollection<NavigationItem> _navigationItems;
 
         public static ObservableCollection<ForumPost> Posts
         {
@@ -64,6 +65,19 @@ namespace DarkWebWebpageGenerator
                     _websiteBanner = new WebsiteBanner();
                 }
                 return _websiteBanner;
+            }
+        }
+
+        public static ObservableCollection<NavigationItem> NavigationItems
+        {
+            get
+            {
+                if (_navigationItems == null)
+                {
+                    _navigationItems = new ObservableCollection<NavigationItem>();
+                    // No default navigation items - start empty
+                }
+                return _navigationItems;
             }
         }
 
@@ -114,6 +128,12 @@ namespace DarkWebWebpageGenerator
         {
             for (int i = 0; i < _comments?.Count; i++)
                 _comments[i].Position = i;
+        }
+
+        public static void UpdateNavigationPositions()
+        {
+            for (int i = 0; i < _navigationItems?.Count; i++)
+                _navigationItems[i].Position = i;
         }
 
         /// <summary>
@@ -274,6 +294,7 @@ namespace DarkWebWebpageGenerator
             // Use the static data manager collections
             PostsPanel.ItemsSource = ForumDataManager.Posts;
             CommentsPanel.ItemsSource = ForumDataManager.Comments;
+            NavigationPanel.ItemsSource = ForumDataManager.NavigationItems;
 
             // Set up website banner data context
             WebsiteBannerSection.DataContext = ForumDataManager.WebsiteBanner;
@@ -324,6 +345,32 @@ namespace DarkWebWebpageGenerator
                     ok = false;
             }
             ForumDataManager.WebsiteBanner.IsValid = ok;
+
+            // Validate navigation items
+            foreach (var navItem in ForumDataManager.NavigationItems)
+            {
+                string[] navProps = { "Title" };
+                foreach (var p in navProps)
+                {
+                    var err = (navItem as IDataErrorInfo)[p];
+                    if (!string.IsNullOrEmpty(err))
+                        ok = false;
+                }
+                navItem.IsValid = ok;
+
+                // Validate sub-items
+                foreach (var subItem in navItem.SubItems)
+                {
+                    string[] subProps = { "Title" };
+                    foreach (var p in subProps)
+                    {
+                        var err = (subItem as IDataErrorInfo)[p];
+                        if (!string.IsNullOrEmpty(err))
+                            ok = false;
+                    }
+                    subItem.IsValid = ok;
+                }
+            }
 
             // Validate posts
             foreach (var post in ForumDataManager.Posts)
@@ -497,6 +544,118 @@ document.addEventListener('DOMContentLoaded', function() {
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 
+        // Navigation item event handlers
+        private void CreateNavigationButton_Click(object sender, RoutedEventArgs e)
+        {
+            var newNavItem = new NavigationItem { Title = "", Position = ForumDataManager.NavigationItems.Count };
+            ForumDataManager.NavigationItems.Add(newNavItem);
+        }
+
+        private void NavMoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var navItem = (NavigationItem)button.DataContext;
+            var index = ForumDataManager.NavigationItems.IndexOf(navItem);
+            if (index > 0)
+            {
+                ForumDataManager.NavigationItems.Move(index, index - 1);
+                ForumDataManager.UpdateNavigationPositions();
+            }
+        }
+
+        private void NavMoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var navItem = (NavigationItem)button.DataContext;
+            var index = ForumDataManager.NavigationItems.IndexOf(navItem);
+            if (index < ForumDataManager.NavigationItems.Count - 1)
+            {
+                ForumDataManager.NavigationItems.Move(index, index + 1);
+                ForumDataManager.UpdateNavigationPositions();
+            }
+        }
+
+        private void NavDeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var navItem = (NavigationItem)button.DataContext;
+            ForumDataManager.NavigationItems.Remove(navItem);
+            ForumDataManager.UpdateNavigationPositions();
+        }
+
+        private void CreateSubItemButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var navItem = (NavigationItem)button.DataContext;
+            var newSubItem = new NavigationSubItem { Title = "", Position = navItem.SubItems.Count };
+            navItem.SubItems.Add(newSubItem);
+        }
+
+        private void SubItemDeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var subItem = (NavigationSubItem)button.DataContext;
+            
+            // Find the parent navigation item
+            foreach (var navItem in ForumDataManager.NavigationItems)
+            {
+                if (navItem.SubItems.Contains(subItem))
+                {
+                    navItem.SubItems.Remove(subItem);
+                    // Update positions
+                    for (int i = 0; i < navItem.SubItems.Count; i++)
+                        navItem.SubItems[i].Position = i;
+                    break;
+                }
+            }
+        }
+
+        private void SubItemMoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var subItem = (NavigationSubItem)button.DataContext;
+            
+            // Find the parent navigation item
+            foreach (var navItem in ForumDataManager.NavigationItems)
+            {
+                if (navItem.SubItems.Contains(subItem))
+                {
+                    var index = navItem.SubItems.IndexOf(subItem);
+                    if (index > 0)
+                    {
+                        navItem.SubItems.Move(index, index - 1);
+                        // Update positions
+                        for (int i = 0; i < navItem.SubItems.Count; i++)
+                            navItem.SubItems[i].Position = i;
+                    }
+                    break;
+                }
+            }
+        }
+
+        private void SubItemMoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var subItem = (NavigationSubItem)button.DataContext;
+            
+            // Find the parent navigation item
+            foreach (var navItem in ForumDataManager.NavigationItems)
+            {
+                if (navItem.SubItems.Contains(subItem))
+                {
+                    var index = navItem.SubItems.IndexOf(subItem);
+                    if (index < navItem.SubItems.Count - 1)
+                    {
+                        navItem.SubItems.Move(index, index + 1);
+                        // Update positions
+                        for (int i = 0; i < navItem.SubItems.Count; i++)
+                            navItem.SubItems[i].Position = i;
+                    }
+                    break;
+                }
+            }
+        }
+
         // Changed from "Create Post" to "Create Comment"
         private void CreateCommentButton_Click(object sender, RoutedEventArgs e)
         {
@@ -607,6 +766,137 @@ document.addEventListener('DOMContentLoaded', function() {
             public void Execute(object parameter) => _execute((T)parameter);
             public event EventHandler CanExecuteChanged { add { } remove { } }
         }
+    }
+
+    /// <summary>
+    /// Represents a navigation item with title and optional sub-items for dropdown functionality
+    /// </summary>
+    public class NavigationItem : INotifyPropertyChanged, IDataErrorInfo
+    {
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private string _title;
+        public string Title
+        {
+            get => _title;
+            set { _title = value; OnPropertyChanged(nameof(Title)); }
+        }
+
+        private int _position;
+        public int Position
+        {
+            get => _position;
+            set { _position = value; OnPropertyChanged(nameof(Position)); }
+        }
+
+        private bool _isValid = true;
+        public bool IsValid
+        {
+            get => _isValid;
+            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        private ObservableCollection<NavigationSubItem> _subItems;
+        public ObservableCollection<NavigationSubItem> SubItems
+        {
+            get
+            {
+                if (_subItems == null)
+                {
+                    _subItems = new ObservableCollection<NavigationSubItem>();
+                }
+                return _subItems;
+            }
+        }
+
+        public NavigationItem()
+        {
+            Title = "";
+        }
+
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                switch (columnName)
+                {
+                    case nameof(Title):
+                        if (string.IsNullOrWhiteSpace(Title))
+                            return "Navigation title is required";
+                        if (Title.Length > 50)
+                            return "Navigation title must be 50 characters or less";
+                        break;
+                }
+                return null;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    /// <summary>
+    /// Represents a sub-item under a navigation item for dropdown functionality
+    /// </summary>
+    public class NavigationSubItem : INotifyPropertyChanged, IDataErrorInfo
+    {
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private string _title;
+        public string Title
+        {
+            get => _title;
+            set { _title = value; OnPropertyChanged(nameof(Title)); }
+        }
+
+        private int _position;
+        public int Position
+        {
+            get => _position;
+            set { _position = value; OnPropertyChanged(nameof(Position)); }
+        }
+
+        private bool _isValid = true;
+        public bool IsValid
+        {
+            get => _isValid;
+            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        public NavigationSubItem()
+        {
+            Title = "";
+        }
+
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                switch (columnName)
+                {
+                    case nameof(Title):
+                        if (string.IsNullOrWhiteSpace(Title))
+                            return "Sub-item title is required";
+                        if (Title.Length > 50)
+                            return "Sub-item title must be 50 characters or less";
+                        break;
+                }
+                return null;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
     }
 
     /// <summary>
