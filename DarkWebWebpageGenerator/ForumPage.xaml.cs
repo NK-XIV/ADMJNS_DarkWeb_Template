@@ -758,6 +758,80 @@ document.addEventListener('DOMContentLoaded', function() {
             ForumDataManager.UpdateCommentPositions();
         }
 
+        // Add these event handlers to the ForumPage class
+        private void CreateTagButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            var newTag = new PostTag { Text = "", Position = post.Tags.Count };
+            post.Tags.Add(newTag);
+        }
+
+        private void TagDeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var tag = (PostTag)button.DataContext;
+            
+            // Find the parent post
+            foreach (var post in ForumDataManager.Posts)
+            {
+                if (post.Tags.Contains(tag))
+                {
+                    post.Tags.Remove(tag);
+                    // Update positions
+                    for (int i = 0; i < post.Tags.Count; i++)
+                        post.Tags[i].Position = i;
+                    break;
+                }
+            }
+        }
+
+        private void TagMoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var tag = (PostTag)button.DataContext;
+            
+            // Find the parent post
+            foreach (var post in ForumDataManager.Posts)
+            {
+                if (post.Tags.Contains(tag))
+                {
+                    var index = post.Tags.IndexOf(tag);
+                    if (index > 0)
+                    {
+                        post.Tags.Move(index, index - 1);
+                        // Update positions
+                        for (int i = 0; i < post.Tags.Count; i++)
+                            post.Tags[i].Position = i;
+                    }
+                    break;
+                }
+            }
+        }
+
+        private void TagMoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var tag = (PostTag)button.DataContext;
+            
+            // Find the parent post
+            foreach (var post in ForumDataManager.Posts)
+            {
+                if (post.Tags.Contains(tag))
+                {
+                    var index = post.Tags.IndexOf(tag);
+                    if (index < post.Tags.Count - 1)
+                    {
+                        post.Tags.Move(index, index + 1);
+                        // Update positions
+                        for (int i = 0; i < post.Tags.Count; i++)
+                            post.Tags[i].Position = i;
+                    }
+                    break;
+                }
+            }
+        }
+
         public class RelayCommand<T> : ICommand
         {
             private readonly Action<T> _execute;
@@ -1093,6 +1167,19 @@ document.addEventListener('DOMContentLoaded', function() {
             set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
         }
 
+        private ObservableCollection<PostTag> _tags;
+        public ObservableCollection<PostTag> Tags
+        {
+            get
+            {
+                if (_tags == null)
+                {
+                    _tags = new ObservableCollection<PostTag>();
+                }
+                return _tags;
+            }
+        }
+
         public ForumPost()
         {
             Subject = "";
@@ -1318,6 +1405,65 @@ document.addEventListener('DOMContentLoaded', function() {
                             return "Content is required";
                         if (Content.Length > 2000)
                             return "Content must be 2000 characters or less";
+                        break;
+                }
+                return null;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    /// <summary>
+    /// Represents a simple post tag with text content
+    /// </summary>
+    public class PostTag : INotifyPropertyChanged, IDataErrorInfo
+    {
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private string _text;
+        public string Text
+        {
+            get => _text;
+            set { _text = value; OnPropertyChanged(nameof(Text)); }
+        }
+
+        private int _position;
+        public int Position
+        {
+            get => _position;
+            set { _position = value; OnPropertyChanged(nameof(Position)); }
+        }
+
+        private bool _isValid = true;
+        public bool IsValid
+        {
+            get => _isValid;
+            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        public PostTag()
+        {
+            Text = "";
+        }
+
+        // -------- IDataErrorInfo ----------
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                switch (columnName)
+                {
+                    case nameof(Text):
+                        if (string.IsNullOrWhiteSpace(Text))
+                            return "Tag text is required";
+                        if (Text.Length > 30)
+                            return "Tag text must be 30 characters or less";
                         break;
                 }
                 return null;
