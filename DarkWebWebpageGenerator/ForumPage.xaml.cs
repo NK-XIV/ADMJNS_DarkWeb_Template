@@ -1,6 +1,7 @@
 using Ionic.Zip;
 using Microsoft.VisualBasic;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -23,8 +24,8 @@ namespace DarkWebWebpageGenerator
     {
         private static ObservableCollection<ForumPost> _posts;
         private static ObservableCollection<ForumComment> _comments;
-        private static WebsiteBanner _websiteBanner;
         private static ObservableCollection<NavigationItem> _navigationItems;
+        private static bool _isRefreshing = false; // Prevent circular refresh calls
 
         public static ObservableCollection<ForumPost> Posts
         {
@@ -56,18 +57,6 @@ namespace DarkWebWebpageGenerator
             }
         }
 
-        public static WebsiteBanner WebsiteBanner
-        {
-            get
-            {
-                if (_websiteBanner == null)
-                {
-                    _websiteBanner = new WebsiteBanner();
-                }
-                return _websiteBanner;
-            }
-        }
-
         public static ObservableCollection<NavigationItem> NavigationItems
         {
             get
@@ -82,14 +71,94 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
+        /// Validates chronological order of a post timestamp
+        /// </summary>
+        public static string ValidatePostTimestamp(ForumPost post)
+        {
+            if (_posts == null || _posts.Count <= 1) return null;
+
+            var postIndex = _posts.IndexOf(post);
+            if (postIndex < 0) return null;
+
+            // Check against previous post
+            if (postIndex > 0)
+            {
+                var previousPost = _posts[postIndex - 1];
+                if (post.Timestamp <= previousPost.Timestamp)
+                {
+                    return "Post timestamp must be after the previous post";
+                }
+            }
+
+            // Check against next post
+            if (postIndex < _posts.Count - 1)
+            {
+                var nextPost = _posts[postIndex + 1];
+                if (post.Timestamp >= nextPost.Timestamp)
+                {
+                    return "Post timestamp must be before the next post";
+                }
+            }
+
+            // Check that all comments for this post come after it
+            var commentsAfterPost = _comments?.Where(c => c.Timestamp <= post.Timestamp).ToList();
+            if (commentsAfterPost != null && commentsAfterPost.Count > 0)
+            {
+                return $"Post timestamp ({post.Timestamp:yyyy-MM-dd HH:mm}) must be earlier than all comment timestamps. Found {commentsAfterPost.Count} comment(s) with earlier or equal timestamps.";
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Validates chronological order of a comment timestamp
+        /// </summary>
+        public static string ValidateCommentTimestamp(ForumComment comment)
+        {
+            if (_comments == null || _posts == null || _posts.Count == 0) return null;
+
+            var commentIndex = _comments.IndexOf(comment);
+            if (commentIndex < 0) return null;
+
+            // Comments must be after the original post
+            var originalPost = _posts[0];
+            if (comment.Timestamp <= originalPost.Timestamp)
+            {
+                return "Comment timestamp must be after the original post";
+            }
+
+            // Check against previous comment
+            if (commentIndex > 0)
+            {
+                var previousComment = _comments[commentIndex - 1];
+                if (comment.Timestamp <= previousComment.Timestamp)
+                {
+                    return "Comment timestamp must be after the previous comment";
+                }
+            }
+
+            // Check against next comment
+            if (commentIndex < _comments.Count - 1)
+            {
+                var nextComment = _comments[commentIndex + 1];
+                if (comment.Timestamp >= nextComment.Timestamp)
+                {
+                    return "Comment timestamp must be before the next comment";
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Handles post property changes, especially timestamp changes
         /// </summary>
         private static void OnPostPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(ForumPost.Timestamp))
+            if (e.PropertyName == nameof(ForumPost.Timestamp) && !_isRefreshing)
             {
-                // Recalculate all comment timestamps based on the original post
-                RecalculateAllCommentTimestamps();
+                // Trigger validation updates for all posts and comments
+                RefreshAllValidation();
             }
         }
 
@@ -278,6 +347,39 @@ namespace DarkWebWebpageGenerator
             post.PropertyChanged += OnPostPropertyChanged;
             _posts.Add(post);
         }
+
+        /// <summary>
+        /// Triggers validation refresh for all posts and comments
+        /// </summary>
+        public static void RefreshAllValidation()
+        {
+            if (_isRefreshing) return; // Prevent recursive calls
+
+            _isRefreshing = true;
+
+            try
+            {
+                if (_posts != null)
+                {
+                    foreach (var post in _posts)
+                    {
+                        post.RefreshValidation();
+                    }
+                }
+
+                if (_comments != null)
+                {
+                    foreach (var comment in _comments)
+                    {
+                        comment.RefreshValidation();
+                    }
+                }
+            }
+            finally
+            {
+                _isRefreshing = false;
+            }
+        }
     }
 
     /// <summary>
@@ -285,7 +387,7 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public partial class ForumPage : Page
     {
-        public ICommand UploadBannerImageCommand { get; }
+        private List<string> _lastValidationErrors = new List<string>();
 
         public ForumPage()
         {
@@ -295,56 +397,12 @@ namespace DarkWebWebpageGenerator
             PostsPanel.ItemsSource = ForumDataManager.Posts;
             CommentsPanel.ItemsSource = ForumDataManager.Comments;
             NavigationPanel.ItemsSource = ForumDataManager.NavigationItems;
-
-            // Set up website banner data context
-            WebsiteBannerSection.DataContext = ForumDataManager.WebsiteBanner;
-
-            // Initialize image upload command
-            UploadBannerImageCommand = new RelayCommand<WebsiteBanner>(UploadBannerImage);
-            this.DataContext = this;
-        }
-
-        private void UploadBannerImage(WebsiteBanner banner)
-        {
-            var dialog = new OpenFileDialog
-            {
-                Title = "Select Banner Image",
-                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
-            };
-            if (dialog.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    var bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                    bitmap.EndInit();
-                    bitmap.Freeze();
-                    banner.BannerImage = bitmap;
-                }
-                catch (Exception ex)
-                {
-                    System.Windows.MessageBox.Show($"Failed to load image:\n{ex.Message}",
-                        "Image Load", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
         }
 
         private bool ValidateAll()
         {
             bool ok = true;
-
-            // Validate website banner
-            string[] bannerProps = { "WebsiteName", "Tagline" };
-            foreach (var p in bannerProps)
-            {
-                var err = (ForumDataManager.WebsiteBanner as IDataErrorInfo)[p];
-                if (!string.IsNullOrEmpty(err))
-                    ok = false;
-            }
-            ForumDataManager.WebsiteBanner.IsValid = ok;
+            var errorMessages = new List<string>();
 
             // Validate navigation items
             foreach (var navItem in ForumDataManager.NavigationItems)
@@ -354,7 +412,10 @@ namespace DarkWebWebpageGenerator
                 {
                     var err = (navItem as IDataErrorInfo)[p];
                     if (!string.IsNullOrEmpty(err))
+                    {
                         ok = false;
+                        errorMessages.Add($"Navigation item {navItem.Position + 1}: {err}");
+                    }
                 }
                 navItem.IsValid = ok;
 
@@ -366,38 +427,63 @@ namespace DarkWebWebpageGenerator
                     {
                         var err = (subItem as IDataErrorInfo)[p];
                         if (!string.IsNullOrEmpty(err))
+                        {
                             ok = false;
+                            errorMessages.Add($"Navigation sub-item {subItem.Position + 1}: {err}");
+                        }
                     }
                     subItem.IsValid = ok;
                 }
             }
 
-            // Validate posts
+            // Validate posts (including timestamp validation)
             foreach (var post in ForumDataManager.Posts)
             {
-                string[] postProps = { "Subject", "Username", "Content" };
+                string[] postProps = { "Subject", "Username", "Content", "Timestamp" };
                 foreach (var p in postProps)
                 {
                     var err = (post as IDataErrorInfo)[p];
                     if (!string.IsNullOrEmpty(err))
+                    {
                         ok = false;
+                        errorMessages.Add($"Post {post.Position + 1} {p}: {err}");
+                    }
                 }
                 post.IsValid = ok;
             }
 
-            // Validate comments
+            // Validate comments (including timestamp validation)
             foreach (var comment in ForumDataManager.Comments)
             {
-                string[] commentProps = { "Username", "Content" };
+                string[] commentProps = { "Username", "Content", "Timestamp" };
                 foreach (var p in commentProps)
                 {
                     var err = (comment as IDataErrorInfo)[p];
                     if (!string.IsNullOrEmpty(err))
+                    {
                         ok = false;
+                        errorMessages.Add($"Comment {comment.Position + 1} {p}: {err}");
+                    }
                 }
                 comment.IsValid = ok;
             }
 
+            // Validate tags
+            foreach (var post in ForumDataManager.Posts)
+            {
+                foreach (var tag in post.Tags)
+                {
+                    var err = (tag as IDataErrorInfo)["Text"];
+                    if (!string.IsNullOrEmpty(err))
+                    {
+                        ok = false;
+                        errorMessages.Add($"Post {post.Position + 1} Tag {tag.Position + 1}: {err}");
+                    }
+                }
+            }
+
+            // Store error messages for the export validation
+            _lastValidationErrors = errorMessages;
             return ok;
         }
 
@@ -405,9 +491,20 @@ namespace DarkWebWebpageGenerator
         {
             if (!ValidateAll())
             {
+                var errorMessage = "Please fix the following errors before exporting:\n\n";
+
+                // Group similar errors and show the first 10 to avoid overwhelming the user
+                var groupedErrors = _lastValidationErrors.Take(10).ToList();
+                errorMessage += string.Join("\n", groupedErrors);
+
+                if (_lastValidationErrors.Count > 10)
+                {
+                    errorMessage += $"\n\n... and {_lastValidationErrors.Count - 10} more error(s)";
+                }
+
                 System.Windows.MessageBox.Show(
-                    "Please fix the highlighted errors before exporting.",
-                    "Validation",
+                    errorMessage,
+                    "Validation Errors",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -688,6 +785,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             ForumDataManager.Comments.Add(newComment);
+            
+            // Refresh validation after adding comment
+            ForumDataManager.RefreshAllValidation();
         }
 
         private void MoveUpButton_Click(object sender, RoutedEventArgs e)
@@ -699,6 +799,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {
                 ForumDataManager.Posts.Move(index, index - 1);
                 ForumDataManager.UpdatePostPositions();
+                ForumDataManager.RefreshAllValidation();
             }
         }
 
@@ -711,6 +812,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {
                 ForumDataManager.Posts.Move(index, index + 1);
                 ForumDataManager.UpdatePostPositions();
+                ForumDataManager.RefreshAllValidation();
             }
         }
 
@@ -720,6 +822,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var post = (ForumPost)button.DataContext;
             ForumDataManager.Posts.Remove(post);
             ForumDataManager.UpdatePostPositions();
+            ForumDataManager.RefreshAllValidation();
         }
 
         private void CommentMoveUpButton_Click(object sender, RoutedEventArgs e)
@@ -731,8 +834,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {
                 ForumDataManager.Comments.Move(index, index - 1);
                 ForumDataManager.UpdateCommentPositions();
-                // Re-validate chronological order after moving
-                ForumDataManager.ValidateChronologicalOrder(index - 1);
+                ForumDataManager.RefreshAllValidation();
             }
         }
 
@@ -745,8 +847,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {
                 ForumDataManager.Comments.Move(index, index + 1);
                 ForumDataManager.UpdateCommentPositions();
-                // Re-validate chronological order after moving
-                ForumDataManager.ValidateChronologicalOrder(index + 1);
+                ForumDataManager.RefreshAllValidation();
             }
         }
 
@@ -756,6 +857,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var comment = (ForumComment)button.DataContext;
             ForumDataManager.Comments.Remove(comment);
             ForumDataManager.UpdateCommentPositions();
+            ForumDataManager.RefreshAllValidation();
         }
 
         // Add these event handlers to the ForumPage class
@@ -830,15 +932,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     break;
                 }
             }
-        }
-
-        public class RelayCommand<T> : ICommand
-        {
-            private readonly Action<T> _execute;
-            public RelayCommand(Action<T> execute) => _execute = execute;
-            public bool CanExecute(object parameter) => true;
-            public void Execute(object parameter) => _execute((T)parameter);
-            public event EventHandler CanExecuteChanged { add { } remove { } }
         }
     }
 
@@ -974,77 +1067,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /// <summary>
-    /// Represents website banner information for the forum page
-    /// </summary>
-    public class WebsiteBanner : INotifyPropertyChanged, IDataErrorInfo
-    {
-        protected void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        private string _websiteName;
-        public string WebsiteName
-        {
-            get => _websiteName;
-            set { _websiteName = value; OnPropertyChanged(nameof(WebsiteName)); }
-        }
-
-        private string _tagline;
-        public string Tagline
-        {
-            get => _tagline;
-            set { _tagline = value; OnPropertyChanged(nameof(Tagline)); }
-        }
-
-        private System.Windows.Media.ImageSource _bannerImage;
-        public System.Windows.Media.ImageSource BannerImage
-        {
-            get => _bannerImage;
-            set { _bannerImage = value; OnPropertyChanged(nameof(BannerImage)); }
-        }
-
-        private bool _isValid = true;
-        public bool IsValid
-        {
-            get => _isValid;
-            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
-        }
-
-        public WebsiteBanner()
-        {
-            WebsiteName = "";
-            Tagline = "";
-        }
-
-        // -------- IDataErrorInfo ----------
-        public string Error => null;
-
-        public string this[string columnName]
-        {
-            get
-            {
-                switch (columnName)
-                {
-                    case nameof(WebsiteName):
-                        if (string.IsNullOrWhiteSpace(WebsiteName))
-                            return "Website name is required";
-                        if (WebsiteName.Length > 100)
-                            return "Website name must be 100 characters or less";
-                        break;
-                    case nameof(Tagline):
-                        if (!string.IsNullOrWhiteSpace(Tagline) && Tagline.Length > 200)
-                            return "Tagline must be 200 characters or less";
-                        break;
-                }
-                return null;
-            }
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-    }
-
-    /// <summary>
     /// Represents a forum post panel with all required fields and change notification.
     /// </summary>
     public class ForumPost : INotifyPropertyChanged, IDataErrorInfo
@@ -1054,6 +1076,14 @@ document.addEventListener('DOMContentLoaded', function() {
         protected void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        /// <summary>
+        /// Refreshes validation by triggering property change notifications
+        /// </summary>
+        public void RefreshValidation()
+        {
+            OnPropertyChanged(nameof(Timestamp));
         }
 
         // Required fields
@@ -1089,6 +1119,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     OnPropertyChanged(nameof(SelectedHourString));
                     OnPropertyChanged(nameof(SelectedMinuteString));
                     _isUpdatingInternally = false;
+                    
+                    // NOTE: Removed the automatic RefreshAllValidation call here to prevent recursion
+                    // Validation will be triggered through the PropertyChanged event handler in ForumDataManager
                 }
             }
         }
@@ -1221,6 +1254,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (Content.Length > 5000)
                             return "Content must be 5000 characters or less";
                         break;
+                    case nameof(Timestamp):
+                        return ForumDataManager.ValidatePostTimestamp(this);
                 }
                 return null;
             }
@@ -1239,6 +1274,14 @@ document.addEventListener('DOMContentLoaded', function() {
         protected void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        /// <summary>
+        /// Refreshes validation by triggering property change notifications
+        /// </summary>
+        public void RefreshValidation()
+        {
+            OnPropertyChanged(nameof(Timestamp));
         }
 
         private string _username;
@@ -1266,6 +1309,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     OnPropertyChanged(nameof(SelectedHourString));
                     OnPropertyChanged(nameof(SelectedMinuteString));
                     _isUpdatingInternally = false;
+                    
+                    // NOTE: Removed the automatic RefreshAllValidation call here to prevent recursion
+                    // Validation will be triggered through the PropertyChanged event handler in ForumDataManager
                 }
             }
         }
@@ -1406,6 +1452,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (Content.Length > 2000)
                             return "Content must be 2000 characters or less";
                         break;
+                    case nameof(Timestamp):
+                        return ForumDataManager.ValidateCommentTimestamp(this);
                 }
                 return null;
             }
