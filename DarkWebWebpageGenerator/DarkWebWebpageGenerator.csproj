@@ -127,6 +127,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />
+    <Resource Include="Images\marketplace-preview.png" />
+    <Resource Include="Images\forum-preview.png" />
+    <Resource Include="Images\advisory-preview.png" />
     <Resource Include="application.ico" />
   </ItemGroup>
   <ItemGroup />
