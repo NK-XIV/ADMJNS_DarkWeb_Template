@@ -73,6 +73,9 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Compile Include="AdvisoryCssGenerator.cs" />
+    <Compile Include="AdvisoryHtmlGenerator.cs" />
+    <Compile Include="AdvisoryJsGenerator.cs" />
     <Compile Include="AdvisoryPage.xaml.cs">
       <DependentUpon>AdvisoryPage.xaml</DependentUpon>
     </Compile>

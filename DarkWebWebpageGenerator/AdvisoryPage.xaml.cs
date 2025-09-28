@@ -29,59 +29,11 @@ namespace DarkWebWebpageGenerator
         {
             // Get the advisory name from the text box
             string advisoryName = AdvisoryNameTextBox.Text;
-            if (string.IsNullOrWhiteSpace(advisoryName))
-            {
-                advisoryName = "Security Advisory";
-            }
 
-            // Define ASCII art for the advisory page (Lightning McQueen police car)
-            string asciiArt = @"
-                       _____________________
-    /  .       .      (<$$$$$$>#####<::::::>)
-   .      .     .  _/~~~~~~~~~~~~~~~~~~~~~~~~~\_   .       .   .   \
-.(          . .  /~                             ~\ . .   .
-  ( . .        .~                                 ~.      .         )
-           ()\/_____                           _____\/()   .    .  ).
-(         .-''      ~~~~~~~~~~~~~~~~~~~~~~~~~~~     ``-.  ...
-.  . . .-~              __________________              ~-.  .    /
- .   ..`~~/~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~\~~'    . ) .
-    . .| | | #### #### || | | | [] | | | || #### #### | | | .
-   (   ;__\|___________|++++++++++++++++++|___________|/__;.   .
-     .  (~~====___________________________________====~~~)
- ( .  .. \------_____________[ POLICE ]__________-------/ ..  .     )
-         .  |      ||         ~~~~~~~~       ||      |
-             \_____/                          \_____/
-";
-
-            // Build HTML content with advisory name as H1, ASCII art, link to CSS, and include JS
-            string htmlContent = @"<!DOCTYPE html>
-<html>
-<head>
-    <meta charset='utf-8'>
-    <title>" + advisoryName + @"</title>
-    <link rel='stylesheet' type='text/css' href='style.css'>
-    <script src='script.js'></script>
-</head>
-<body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
-<h1 style='color:#fff;text-align:center;font-family:monospace;'>" + advisoryName + @"</h1>
-<pre>" + asciiArt + @"</pre>
-</body>
-</html>";
-
-            // CSS content to make all text bold
-            string cssContent = @"body, pre {
-    font-weight: bold;
-}
-
-h1 {
-    font-weight: bold;
-    margin-bottom: 30px;
-}";
-
-            // JavaScript content: show an alert when the page loads
-            string jsContent = @"window.onload = function() {
-    alert('Welcome to the Advisory ASCII Art page!');
-};";
+            // Generate HTML, CSS, and JS content using dedicated generators
+            string htmlContent = AdvisoryHtmlGenerator.GenerateHtml(advisoryName);
+            string cssContent = AdvisoryCssGenerator.GenerateCss();
+            string jsContent = AdvisoryJsGenerator.GenerateJs();
 
             // Show a dialog for the user to select where to save the ZIP file
             var dialog = new SaveFileDialog
