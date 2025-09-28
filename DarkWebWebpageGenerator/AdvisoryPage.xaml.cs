@@ -27,6 +27,13 @@ namespace DarkWebWebpageGenerator
         /// </summary>
         public void exportPage()
         {
+            // Get the advisory name from the text box
+            string advisoryName = AdvisoryNameTextBox.Text;
+            if (string.IsNullOrWhiteSpace(advisoryName))
+            {
+                advisoryName = "Security Advisory";
+            }
+
             // Define ASCII art for the advisory page (Lightning McQueen police car)
             string asciiArt = @"
                        _____________________
@@ -46,16 +53,17 @@ namespace DarkWebWebpageGenerator
              \_____/                          \_____/
 ";
 
-            // Build HTML content with ASCII art, link to CSS, and include JS
+            // Build HTML content with advisory name as H1, ASCII art, link to CSS, and include JS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
     <meta charset='utf-8'>
-    <title>Advisory ASCII Art</title>
+    <title>" + advisoryName + @"</title>
     <link rel='stylesheet' type='text/css' href='style.css'>
     <script src='script.js'></script>
 </head>
 <body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
+<h1 style='color:#fff;text-align:center;font-family:monospace;'>" + advisoryName + @"</h1>
 <pre>" + asciiArt + @"</pre>
 </body>
 </html>";
@@ -63,6 +71,11 @@ namespace DarkWebWebpageGenerator
             // CSS content to make all text bold
             string cssContent = @"body, pre {
     font-weight: bold;
+}
+
+h1 {
+    font-weight: bold;
+    margin-bottom: 30px;
 }";
 
             // JavaScript content: show an alert when the page loads
