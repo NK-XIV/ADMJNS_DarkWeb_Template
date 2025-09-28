@@ -7,6 +7,8 @@ using System.Windows;               // WPF MessageBox
 using System.Windows.Forms;         // WinForms SaveFileDialog
 using Ionic.Zip;                    // DotNetZip library (NuGet: DotNetZip)
 using Microsoft.VisualBasic;        // For Interaction.InputBox
+using System.Collections.ObjectModel; // For ObservableCollection
+using System.ComponentModel;        // For INotifyPropertyChanged
 
 namespace DarkWebWebpageGenerator
 {
@@ -15,9 +17,13 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public partial class AdvisoryPage : Page
     {
+        private ObservableCollection<HeadingItem> _headings;
+
         public AdvisoryPage()
         {
             InitializeComponent();
+            _headings = new ObservableCollection<HeadingItem>();
+            SectionsPanel.ItemsSource = _headings;
         }
 
         /// <summary>
@@ -30,8 +36,15 @@ namespace DarkWebWebpageGenerator
             // Get the advisory name from the text box
             string advisoryName = AdvisoryNameTextBox.Text;
 
+            // Get headings from the collection
+            var headings = new string[_headings.Count];
+            for (int i = 0; i < _headings.Count; i++)
+            {
+                headings[i] = _headings[i].Text ?? "";
+            }
+
             // Generate HTML, CSS, and JS content using dedicated generators
-            string htmlContent = AdvisoryHtmlGenerator.GenerateHtml(advisoryName);
+            string htmlContent = AdvisoryHtmlGenerator.GenerateHtml(advisoryName, headings);
             string cssContent = AdvisoryCssGenerator.GenerateCss();
             string jsContent = AdvisoryJsGenerator.GenerateJs();
 
@@ -90,6 +103,73 @@ namespace DarkWebWebpageGenerator
         private void ExportButton_Click(object sender, RoutedEventArgs e)
         {
             exportPage();
+        }
+
+        // Add heading button click handler
+        private void AddSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            var newHeading = new HeadingItem { Text = "" };
+            _headings.Add(newHeading);
+        }
+
+        // Move heading up button click handler
+        private void MoveSectionUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var heading = (HeadingItem)button.DataContext;
+            var index = _headings.IndexOf(heading);
+            if (index > 0)
+            {
+                _headings.Move(index, index - 1);
+            }
+        }
+
+        // Move heading down button click handler
+        private void MoveSectionDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var heading = (HeadingItem)button.DataContext;
+            var index = _headings.IndexOf(heading);
+            if (index < _headings.Count - 1)
+            {
+                _headings.Move(index, index + 1);
+            }
+        }
+
+        // Delete heading button click handler
+        private void DeleteSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var heading = (HeadingItem)button.DataContext;
+            _headings.Remove(heading);
+        }
+    }
+
+    /// <summary>
+    /// Represents a heading item with text that can be bound to UI elements
+    /// </summary>
+    public class HeadingItem : INotifyPropertyChanged
+    {
+        private string _text;
+
+        public string Text
+        {
+            get { return _text; }
+            set
+            {
+                if (_text != value)
+                {
+                    _text = value;
+                    OnPropertyChanged(nameof(Text));
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected virtual void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
