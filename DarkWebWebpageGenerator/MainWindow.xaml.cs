@@ -2,6 +2,7 @@
 using System.Windows;
 using System.IO;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace DarkWebWebpageGenerator
 {
@@ -15,10 +16,67 @@ namespace DarkWebWebpageGenerator
         public MainWindow()
         {
             InitializeComponent();
-            _outputDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Output");
+            _outputDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Output");
             if (!Directory.Exists(_outputDir))
                 Directory.CreateDirectory(_outputDir);
         }
+
+        #region Window Control Event Handlers
+
+        /// <summary>
+        /// Handles dragging the window when the title bar is clicked and dragged
+        /// </summary>
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                try
+                {
+                    DragMove();
+                }
+                catch (InvalidOperationException)
+                {
+                    // Ignore exception that can occur during window state changes
+                }
+            }
+        }
+
+        /// <summary>
+        /// Minimize button click handler
+        /// </summary>
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        /// <summary>
+        /// Maximize/Restore button click handler
+        /// </summary>
+        private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                WindowState = WindowState.Normal;
+                MaximizeButton.Content = "\uE922"; // Maximize icon
+                MaximizeButton.ToolTip = "Maximize";
+            }
+            else
+            {
+                WindowState = WindowState.Maximized;
+                MaximizeButton.Content = "\uE923"; // Restore icon  
+                MaximizeButton.ToolTip = "Restore";
+            }
+        }
+
+        /// <summary>
+        /// Close button click handler
+        /// </summary>
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        #endregion
 
         private void Dashboard_Click(object sender, RoutedEventArgs e)
         {
@@ -93,7 +151,7 @@ namespace DarkWebWebpageGenerator
 
         private string BuildHtml(string type)
         {
-            //placeholder until we finalise the Templates and their pages
+            // Placeholder until we finalize the Templates and their pages
             string bodyCore;
             switch (type)
             {

@@ -5,7 +5,9 @@
         Height="840" Width="1600"
         WindowStartupLocation="CenterScreen"
         Background="#1E1F23"
-        ResizeMode="CanResize">
+        ResizeMode="CanResize"
+        WindowStyle="None"
+        AllowsTransparency="True">
     
     <Window.Resources>
         <!-- Sidebar Button Style -->
@@ -72,145 +74,237 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Window Control Button Style -->
+        <Style x:Key="WindowControlButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#B9BBBE"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3A3F45"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Close Button Style (Red on hover) -->
+        <Style x:Key="CloseButtonStyle" TargetType="Button" BasedOn="{StaticResource WindowControlButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E81123"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
     
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <Border Background="#1E1F23" CornerRadius="0" BorderThickness="1" BorderBrush="#3A3F45">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="32"/> <!-- Title Bar -->
+                <RowDefinition Height="*"/>   <!-- Content -->
+            </Grid.RowDefinitions>
 
-        <!-- Left Sidebar Navigation -->
-        <Border Grid.Column="0" Background="#2C2F33" BorderBrush="#3A3F45" BorderThickness="0,0,1,0">
-            <StackPanel>
-                <!-- Header -->
-                <Border Background="#23272A" Padding="15,20">
-                    <TextBlock Text="Dark Web Generator" 
-                               FontSize="16" 
-                               FontWeight="Bold" 
-                               Foreground="White"
-                               HorizontalAlignment="Center"/>
-                </Border>
-                
-                <!-- Navigation Buttons -->
-                <StackPanel Margin="0,20,0,0">
-                    <Button Name="DashboardButton" Content="Dashboard" Click="Dashboard_Click" Style="{StaticResource SidebarButtonStyle}" Background="#7289DA"/>
-                    <Button Name="MarketplaceButton" Content="Marketplace / Auction" Click="GenerateMarketplace_Click" Style="{StaticResource SidebarButtonStyle}"/>
-                    <Button Name="ForumButton" Content="Forum" Click="GenerateForum_Click" Style="{StaticResource SidebarButtonStyle}"/>
-                    <Button Name="AdvisoryButton" Content="Cyber Advisories" Click="GenerateAdvisory_Click" Style="{StaticResource SidebarButtonStyle}"/>
+            <!-- Custom Title Bar -->
+            <Grid Grid.Row="0" Background="#23272A" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Title -->
+                <TextBlock Grid.Column="0" 
+                           Text="Dark Web Generator" 
+                           FontSize="14" 
+                           FontWeight="SemiBold"
+                           Foreground="White"
+                           VerticalAlignment="Center"
+                           Margin="15,0,0,0"/>
+
+                <!-- Window Control Buttons -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Name="MinimizeButton" 
+                            Content="&#xE921;" 
+                            Style="{StaticResource WindowControlButtonStyle}"
+                            Click="MinimizeButton_Click"
+                            ToolTip="Minimize"/>
+                    <Button Name="MaximizeButton" 
+                            Content="&#xE922;" 
+                            Style="{StaticResource WindowControlButtonStyle}"
+                            Click="MaximizeButton_Click"
+                            ToolTip="Maximize"/>
+                    <Button Name="CloseButton" 
+                            Content="&#xE8BB;" 
+                            Style="{StaticResource CloseButtonStyle}"
+                            Click="CloseButton_Click"
+                            ToolTip="Close"/>
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </Grid>
 
-        <!-- Main Content Area -->
-        <Grid Grid.Column="1">
-            <!-- Dashboard Content (Default) -->
-            <ScrollViewer Name="DashboardContent" Background="#36393F" Visibility="Visible">
-                <StackPanel Margin="30">
-                    <TextBlock Text="Template Gallery" 
-                               FontSize="24" 
-                               FontWeight="Bold" 
-                               Foreground="White" 
-                               Margin="0,0,0,30"/>
-                    
-                    <!-- Template Cards Grid -->
-                    <UniformGrid Columns="2" Margin="0,0,0,0">
+            <!-- Main Content -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Sidebar Navigation -->
+                <Border Grid.Column="0" Background="#2C2F33" BorderBrush="#3A3F45" BorderThickness="0,0,1,0">
+                    <StackPanel>
+                        <!-- Header -->
+                        <Border Background="#23272A" Padding="15,20">
+                            <TextBlock Text="Dark Web Generator" 
+                                       FontSize="16" 
+                                       FontWeight="Bold" 
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"/>
+                        </Border>
                         
-                        <!-- Marketplace Template Card Button -->
-                        <Button Click="GenerateMarketplace_Click" 
-                                Style="{StaticResource TemplateCardButtonStyle}"
-                                Margin="0,0,15,15">
-                            <StackPanel Margin="20">
-                                <!-- Template Preview Image -->
-                                <Border Background="#2C2F33" 
-                                        Height="200" 
-                                        CornerRadius="6"
-                                        Margin="0,0,0,15">
-                                    <Image Source="pack://application:,,,/Images/marketplace-preview.png" 
-                                           Stretch="Uniform" 
-                                           Margin="10"/>
-                                </Border>
+                        <!-- Navigation Buttons -->
+                        <StackPanel Margin="0,20,0,0">
+                            <Button Name="DashboardButton" Content="Dashboard" Click="Dashboard_Click" Style="{StaticResource SidebarButtonStyle}" Background="#7289DA"/>
+                            <Button Name="MarketplaceButton" Content="Marketplace / Auction" Click="GenerateMarketplace_Click" Style="{StaticResource SidebarButtonStyle}"/>
+                            <Button Name="ForumButton" Content="Forum" Click="GenerateForum_Click" Style="{StaticResource SidebarButtonStyle}"/>
+                            <Button Name="AdvisoryButton" Content="Cyber Advisories" Click="GenerateAdvisory_Click" Style="{StaticResource SidebarButtonStyle}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Main Content Area -->
+                <Grid Grid.Column="1">
+                    <!-- Dashboard Content (Default) -->
+                    <ScrollViewer Name="DashboardContent" Background="#36393F" Visibility="Visible">
+                        <StackPanel Margin="30">
+                            <TextBlock Text="Template Gallery" 
+                                       FontSize="24" 
+                                       FontWeight="Bold" 
+                                       Foreground="White" 
+                                       Margin="0,0,0,30"/>
+                            
+                            <!-- Template Cards Grid -->
+                            <UniformGrid Columns="2" Margin="0,0,0,0">
                                 
-                                <!-- Template Info -->
-                                <TextBlock Text="Market Place:" 
-                                           FontSize="16" 
-                                           FontWeight="Bold" 
-                                           Foreground="White" 
-                                           Margin="0,0,0,5"/>
-                                <TextBlock Text="Create a marketplace template for buying and selling items" 
-                                           FontSize="12" 
-                                           Foreground="#B9BBBE" 
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                                <!-- Marketplace Template Card Button -->
+                                <Button Click="GenerateMarketplace_Click" 
+                                        Style="{StaticResource TemplateCardButtonStyle}"
+                                        Margin="0,0,15,15">
+                                    <StackPanel Margin="20">
+                                        <!-- Template Preview Image -->
+                                        <Border Background="#2C2F33" 
+                                                Height="200" 
+                                                CornerRadius="6"
+                                                Margin="0,0,0,15">
+                                            <Image Source="pack://application:,,,/Images/marketplace-preview.jpg" 
+                                                   Stretch="Uniform" 
+                                                   Margin="10"/>
+                                        </Border>
+                                        
+                                        <!-- Template Info -->
+                                        <TextBlock Text="Market Place:" 
+                                                   FontSize="16" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White" 
+                                                   Margin="0,0,0,5"/>
+                                        <TextBlock Text="Create a marketplace template for buying and selling items" 
+                                                   FontSize="12" 
+                                                   Foreground="#B9BBBE" 
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
 
-                        <!-- Forum Template Card Button -->
-                        <Button Click="GenerateForum_Click" 
-                                Style="{StaticResource TemplateCardButtonStyle}"
-                                Margin="0,0,15,15">
-                            <StackPanel Margin="20">
-                                <!-- Template Preview Image -->
-                                <Border Background="#2C2F33" 
-                                        Height="200" 
-                                        CornerRadius="6"
-                                        Margin="0,0,0,15">
-                                    <Image Source="pack://application:,,,/Images/forum-preview.png" 
-                                           Stretch="Uniform" 
-                                           Margin="10"/>
-                                </Border>
-                                
-                                <!-- Template Info -->
-                                <TextBlock Text="Forum:" 
-                                           FontSize="16" 
-                                           FontWeight="Bold" 
-                                           Foreground="White" 
-                                           Margin="0,0,0,5"/>
-                                <TextBlock Text="Create a forum template with posts and comments" 
-                                           FontSize="12" 
-                                           Foreground="#B9BBBE" 
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                                <!-- Forum Template Card Button -->
+                                <Button Click="GenerateForum_Click" 
+                                        Style="{StaticResource TemplateCardButtonStyle}"
+                                        Margin="0,0,15,15">
+                                    <StackPanel Margin="20">
+                                        <!-- Template Preview Image -->
+                                        <Border Background="#2C2F33" 
+                                                Height="200" 
+                                                CornerRadius="6"
+                                                Margin="0,0,0,15">
+                                            <Image Source="pack://application:,,,/Images/forum-preview.jpg" 
+                                                   Stretch="Uniform" 
+                                                   Margin="10"/>
+                                        </Border>
+                                        
+                                        <!-- Template Info -->
+                                        <TextBlock Text="Forum:" 
+                                                   FontSize="16" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White" 
+                                                   Margin="0,0,0,5"/>
+                                        <TextBlock Text="Create a forum template with posts and comments" 
+                                                   FontSize="12" 
+                                                   Foreground="#B9BBBE" 
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
 
-                        <!-- Advisory Template Card Button -->
-                        <Button Click="GenerateAdvisory_Click" 
-                                Style="{StaticResource TemplateCardButtonStyle}"
-                                Margin="0,0,15,15">
-                            <StackPanel Margin="20">
-                                <!-- Template Preview Image -->
-                                <Border Background="#2C2F33" 
-                                        Height="200" 
-                                        CornerRadius="6"
-                                        Margin="0,0,0,15">
-                                    <Image Source="pack://application:,,,/Images/advisory-preview.png" 
-                                           Stretch="Uniform" 
-                                           Margin="10"/>
-                                </Border>
-                                
-                                <!-- Template Info -->
-                                <TextBlock Text="Cyber Advisory:" 
-                                           FontSize="16" 
-                                           FontWeight="Bold" 
-                                           Foreground="White" 
-                                           Margin="0,0,0,5"/>
-                                <TextBlock Text="Create a cyber security advisory template" 
-                                           FontSize="12" 
-                                           Foreground="#B9BBBE" 
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                                <!-- Advisory Template Card Button -->
+                                <Button Click="GenerateAdvisory_Click" 
+                                        Style="{StaticResource TemplateCardButtonStyle}"
+                                        Margin="0,0,15,15">
+                                    <StackPanel Margin="20">
+                                        <!-- Template Preview Image -->
+                                        <Border Background="#2C2F33" 
+                                                Height="200" 
+                                                CornerRadius="6"
+                                                Margin="0,0,0,15">
+                                            <Image Source="pack://application:,,,/Images/advisory-preview.jpg" 
+                                                   Stretch="Uniform" 
+                                                   Margin="10"/>
+                                        </Border>
+                                        
+                                        <!-- Template Info -->
+                                        <TextBlock Text="Cyber Advisory:" 
+                                                   FontSize="16" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White" 
+                                                   Margin="0,0,0,5"/>
+                                        <TextBlock Text="Create a cyber security advisory template" 
+                                                   FontSize="12" 
+                                                   Foreground="#B9BBBE" 
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
 
-                    </UniformGrid>
-                </StackPanel>
-            </ScrollViewer>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
 
-            <!-- Frame for Template Pages -->
-            <Frame Name="MainFrame" 
-                   NavigationUIVisibility="Hidden" 
-                   Visibility="Collapsed"/>
+                    <!-- Frame for Template Pages -->
+                    <Frame Name="MainFrame" 
+                           NavigationUIVisibility="Hidden" 
+                           Visibility="Collapsed"/>
+                </Grid>
+            </Grid>
         </Grid>
-    </Grid>
+    </Border>
 </Window>
