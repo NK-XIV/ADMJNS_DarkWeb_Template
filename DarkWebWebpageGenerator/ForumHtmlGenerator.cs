@@ -32,6 +32,9 @@ namespace DarkWebWebpageGenerator
                 // Replace comments/replies
                 htmlTemplate = ReplaceComments(htmlTemplate);
 
+                // Add exercise banners at top and bottom
+                htmlTemplate = AddExerciseBanners(htmlTemplate);
+
                 return htmlTemplate;
             }
             catch (Exception ex)
@@ -39,6 +42,31 @@ namespace DarkWebWebpageGenerator
                 // Fallback to ASCII art if template loading fails
                 return GenerateFallbackHtml($"Error loading template: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Adds exercise banners at the top and bottom of the HTML template
+        /// </summary>
+        private static string AddExerciseBanners(string htmlTemplate)
+        {
+            // Define exercise banner HTML - big red text to indicate this is not a real website
+            string exerciseBanner = @"
+<div style='background-color:#ff0000;color:#ffffff;text-align:center;padding:20px;margin:10px 0;border:5px solid #cc0000;font-size:48px;font-weight:bold;font-family:Arial,sans-serif;text-shadow:2px 2px 4px #000000;'>
+    EXERCISE EXERCISE EXERCISE
+    <div style='font-size:24px;margin-top:10px;'>THIS IS NOT A REAL WEBSITE</div>
+</div>";
+
+            // Add banner after opening body tag
+            string bodyOpenPattern = @"(<body[^>]*>)";
+            string bodyOpenReplacement = $"$1{exerciseBanner}";
+            htmlTemplate = Regex.Replace(htmlTemplate, bodyOpenPattern, bodyOpenReplacement, RegexOptions.IgnoreCase);
+
+            // Add banner before closing body tag
+            string bodyClosePattern = @"(</body>)";
+            string bodyCloseReplacement = $"{exerciseBanner}$1";
+            htmlTemplate = Regex.Replace(htmlTemplate, bodyClosePattern, bodyCloseReplacement, RegexOptions.IgnoreCase);
+
+            return htmlTemplate;
         }
 
         /// <summary>

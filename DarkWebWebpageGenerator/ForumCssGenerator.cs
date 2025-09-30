@@ -30,20 +30,13 @@ namespace DarkWebWebpageGenerator
                 
                 string cssTemplate = File.ReadAllText(cssTemplatePath, Encoding.UTF8);
                 
-                // Add the exercise banner animation styles to the template CSS
+                // Add the exercise banner styles to the template CSS (without animation)
                 string exerciseBannerCss = @"
 
 /* Exercise banner styles - indicates this is not a real website */
 div[style*='background-color:#ff0000'] {
-    animation: pulse 2s infinite;
     box-shadow: 0 0 20px #ff0000;
     border-radius: 10px;
-}
-
-@keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.7; }
-    100% { opacity: 1; }
 }";
                 
                 return cssTemplate + exerciseBannerCss;
@@ -77,15 +70,8 @@ pre {{
 
 /* Exercise banner styles - indicates this is not a real website */
 div[style*='background-color:#ff0000'] {{
-    animation: pulse 2s infinite;
     box-shadow: 0 0 20px #ff0000;
     border-radius: 10px;
-}}
-
-@keyframes pulse {{
-    0% {{ opacity: 1; }}
-    50% {{ opacity: 0.7; }}
-    100% {{ opacity: 1; }}
 }}
 
 /* Basic forum styles */
