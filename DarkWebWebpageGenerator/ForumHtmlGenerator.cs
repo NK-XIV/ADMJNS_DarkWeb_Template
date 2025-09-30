@@ -1,3 +1,9 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
 namespace DarkWebWebpageGenerator
 {
     /// <summary>
@@ -6,10 +12,212 @@ namespace DarkWebWebpageGenerator
     public static class ForumHtmlGenerator
     {
         /// <summary>
-        /// Generates HTML content for the Forum page with ASCII art and exercise banners
+        /// Generates HTML content for the Forum page using the template file and UI inputs
         /// </summary>
         /// <returns>Complete HTML content as string</returns>
         public static string GenerateHtml()
+        {
+            try
+            {
+                // Load the forum template
+                string templatePath = Path.Combine("Templates", "forumtemplate.html");
+                string htmlTemplate = File.ReadAllText(templatePath, Encoding.UTF8);
+
+                // Replace navigation items
+                htmlTemplate = ReplaceNavigationItems(htmlTemplate);
+
+                // Replace the main post content
+                htmlTemplate = ReplacePostContent(htmlTemplate);
+
+                // Replace comments/replies
+                htmlTemplate = ReplaceComments(htmlTemplate);
+
+                return htmlTemplate;
+            }
+            catch (Exception ex)
+            {
+                // Fallback to ASCII art if template loading fails
+                return GenerateFallbackHtml($"Error loading template: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Replaces navigation items in the template with UI inputs
+        /// </summary>
+        private static string ReplaceNavigationItems(string htmlTemplate)
+        {
+            var navigationItems = ForumDataManager.NavigationItems;
+            
+            if (navigationItems.Count == 0)
+            {
+                // Keep default navigation if no custom items
+                return htmlTemplate;
+            }
+
+            // Build navigation HTML from UI inputs
+            var navBuilder = new StringBuilder();
+            foreach (var navItem in navigationItems)
+            {
+                if (!string.IsNullOrWhiteSpace(navItem.Title))
+                {
+                    // For now, make all links point to the same page since it's a single page export
+                    // In the future, this could be expanded to generate multiple pages
+                    navBuilder.AppendLine($"            <a href=\"#\">{navItem.Title.Trim()}</a>");
+                }
+            }
+
+            // Replace the navigation section
+            // Look for the nav element and replace its content
+            string navPattern = @"(<nav>\s*)(.*?)(\s*</nav>)";
+            string navReplacement = $"$1{navBuilder}$3";
+
+            return Regex.Replace(htmlTemplate, navPattern, navReplacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Replaces the main post content with the first post from UI
+        /// </summary>
+        private static string ReplacePostContent(string htmlTemplate)
+        {
+            var posts = ForumDataManager.Posts;
+            
+            if (posts.Count == 0)
+            {
+                return htmlTemplate;
+            }
+
+            var mainPost = posts[0]; // Use the first post as the main post
+
+            // Replace post title
+            htmlTemplate = ReplacePostTitle(htmlTemplate, mainPost.Subject);
+
+            // Replace post author
+            htmlTemplate = ReplacePostAuthor(htmlTemplate, mainPost.Username);
+
+            // Replace post content
+            htmlTemplate = ReplacePostText(htmlTemplate, mainPost.Content);
+
+            // Replace tags
+            htmlTemplate = ReplacePostTags(htmlTemplate, mainPost);
+
+            return htmlTemplate;
+        }
+
+        /// <summary>
+        /// Replaces the post title in the template
+        /// </summary>
+        private static string ReplacePostTitle(string htmlTemplate, string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                return htmlTemplate;
+
+            // Look for h1 inside post-box section and replace its content
+            string pattern = @"(<section\s+class=[""']post-box[""'][^>]*>.*?<h1[^>]*>)(.*?)(</h1>)";
+            string replacement = $"$1{title.Trim()}$3";
+            
+            return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Replaces the post author in the template
+        /// </summary>
+        private static string ReplacePostAuthor(string htmlTemplate, string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                return htmlTemplate;
+
+            // Look for the author paragraph and replace the username
+            string pattern = @"(<p\s+class=[""']author[""']>Posted\s+by\s+<strong>)(.*?)(</strong></p>)";
+            string replacement = $"$1{username.Trim()}$3";
+            
+            return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Replaces the post content text in the template
+        /// </summary>
+        private static string ReplacePostText(string htmlTemplate, string content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+                return htmlTemplate;
+
+            // Look for the paragraph after the author line but before the tags
+            string pattern = @"(<p\s+class=[""']author[""']>.*?</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
+            string replacement = $"$1{content.Trim()}$3";
+            
+            return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Replaces the post tags in the template
+        /// </summary>
+        private static string ReplacePostTags(string htmlTemplate, ForumPost post)
+        {
+            if (post.Tags.Count == 0)
+            {
+                return htmlTemplate;
+            }
+
+            // Build tags HTML
+            var tagsBuilder = new StringBuilder();
+            foreach (var tag in post.Tags)
+            {
+                if (!string.IsNullOrWhiteSpace(tag.Text))
+                {
+                    // Ensure tag starts with # if it doesn't already
+                    string tagText = tag.Text.Trim();
+                    if (!tagText.StartsWith("#"))
+                    {
+                        tagText = "#" + tagText;
+                    }
+                    tagsBuilder.AppendLine($"                    <span>{tagText}</span>");
+                }
+            }
+
+            // Replace the tags div content
+            string tagsPattern = @"(<div\s+class=[""']tags[""']\s*>\s*)(.*?)(\s*</div>)";
+            string tagsReplacement = $"$1{tagsBuilder}$3";
+
+            return Regex.Replace(htmlTemplate, tagsPattern, tagsReplacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Replaces comments/replies in the template
+        /// </summary>
+        private static string ReplaceComments(string htmlTemplate)
+        {
+            var comments = ForumDataManager.Comments;
+            
+            if (comments.Count == 0)
+            {
+                // Remove the existing reply-box section if no comments
+                string pattern = @"\s*<section\s+class=[""']reply-box[""'][^>]*>.*?</section>";
+                return Regex.Replace(htmlTemplate, pattern, "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            }
+
+            // Build comments HTML
+            var commentsBuilder = new StringBuilder();
+            foreach (var comment in comments)
+            {
+                if (!string.IsNullOrWhiteSpace(comment.Username) && !string.IsNullOrWhiteSpace(comment.Content))
+                {
+                    commentsBuilder.AppendLine($@"
+            <section class=""reply-box"">
+                <strong>{comment.Username.Trim()}:</strong>
+                <p>{comment.Content.Trim()}</p>
+            </section>");
+                }
+            }
+
+            // Replace the existing reply-box section(s)
+            string replyPattern = @"(\s*<section\s+class=[""']reply-box[""'][^>]*>.*?</section>)";
+            return Regex.Replace(htmlTemplate, replyPattern, commentsBuilder.ToString(), RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Generates fallback HTML with ASCII art if template loading fails
+        /// </summary>
+        private static string GenerateFallbackHtml(string errorMessage)
         {
             // Define ASCII art for the forum page - represents a computer/server rack
             string asciiArt = @"
@@ -42,6 +250,7 @@ namespace DarkWebWebpageGenerator
 </head>
 <body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
     exerciseBanner + @"
+<div style='color:#ff0000;'>" + errorMessage + @"</div>
 <pre>" + asciiArt + @"</pre>" + 
     exerciseBanner + @"
 </body>

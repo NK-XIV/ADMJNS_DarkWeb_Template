@@ -145,66 +145,86 @@ namespace DarkWebWebpageGenerator
 
         /// <summary>
         /// Exports the forum page content as HTML, CSS, and JavaScript files inside a password-protected ZIP archive.
-        /// The HTML file contains forum ASCII art with exercise banners, links to a CSS file that makes all text bold,
-        /// and includes a JavaScript file for potential future functionality.
+        /// Uses the forum template files and inserts UI inputs into them.
         /// </summary>
         public void exportPage()
         {
-            // Generate HTML, CSS, and JS content using dedicated generators
-            string htmlContent = ForumHtmlGenerator.GenerateHtml();
-            string cssContent = ForumCssGenerator.GenerateCss();
-            string jsContent = ForumJsGenerator.GenerateJs();
-
-            // Configure and show save dialog for the ZIP file
-            var dialog = new SaveFileDialog
+            try
             {
-                Title = "Export Forum Page",
-                Filter = "Zip Archive (*.zip)|*.zip",
-                FileName = "ForumExport.zip"
-            };
+                // Generate HTML content using the template and UI inputs
+                string htmlContent = ForumHtmlGenerator.GenerateHtml();
+                
+                // Load the template CSS file
+                string cssContent;
+                try
+                {
+                    cssContent = File.ReadAllText(Path.Combine("Templates", "css", "forumtemplate.css"), Encoding.UTF8);
+                }
+                catch
+                {
+                    // Fallback CSS if template file not found
+                    cssContent = ForumCssGenerator.GenerateCss();
+                }
 
-            // Exit if user cancels the save dialog
-            if (dialog.ShowDialog() != DialogResult.OK)
-                return;
+                // Generate JS content
+                string jsContent = ForumJsGenerator.GenerateJs();
 
-            // Create temporary directory for files before zipping
-            string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-            Directory.CreateDirectory(tempDir);
+                // Configure and show save dialog for the ZIP file
+                var dialog = new SaveFileDialog
+                {
+                    Title = "Export Forum Page",
+                    Filter = "Zip Archive (*.zip)|*.zip",
+                    FileName = "ForumExport.zip"
+                };
 
-            // Define paths for temporary HTML, CSS, and JS files
-            string htmlPath = Path.Combine(tempDir, "forum.html");
-            string cssPath = Path.Combine(tempDir, "style.css");
-            string jsPath = Path.Combine(tempDir, "script.js");
+                // Exit if user cancels the save dialog
+                if (dialog.ShowDialog() != DialogResult.OK)
+                    return;
 
-            // Write HTML, CSS, and JS files
-            File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
-            File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
-            File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
+                // Create temporary directory for files before zipping
+                string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+                Directory.CreateDirectory(tempDir);
 
-            // Prompt user for ZIP password
-            string password = Interaction.InputBox(
-                "Enter a password for the ZIP file:", "ZIP Password", "");
+                // Define paths for temporary HTML, CSS, and JS files
+                string htmlPath = Path.Combine(tempDir, "forumtemplate.html");  // Use template filename
+                string cssPath = Path.Combine(tempDir, "forumtemplate.css");   // Use template filename
+                string jsPath = Path.Combine(tempDir, "forumtemplate.js");     // Use template filename
 
-            // Create password-protected ZIP file with AES-256 encryption
-            using (var zip = new ZipFile())
-            {
-                zip.Password = password;
-                zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                zip.AddFile(htmlPath, ""); // Add files to ZIP root directory
-                zip.AddFile(cssPath, "");
-                zip.AddFile(jsPath, "");
-                zip.Save(dialog.FileName);
+                // Write HTML, CSS, and JS files
+                File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
+                File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
+                File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
+
+                // Prompt user for ZIP password
+                string password = Interaction.InputBox(
+                    "Enter a password for the ZIP file:", "ZIP Password", "");
+
+                // Create password-protected ZIP file with AES-256 encryption
+                using (var zip = new ZipFile())
+                {
+                    zip.Password = password;
+                    zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                    zip.AddFile(htmlPath, ""); // Add files to ZIP root directory
+                    zip.AddFile(cssPath, "");
+                    zip.AddFile(jsPath, "");
+                    zip.Save(dialog.FileName);
+                }
+
+                // Clean up temporary files and directory
+                File.Delete(htmlPath);
+                File.Delete(cssPath);
+                File.Delete(jsPath);
+                Directory.Delete(tempDir);
+
+                // Show success message
+                System.Windows.MessageBox.Show("Exported successfully!", "Export",
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
             }
-
-            // Clean up temporary files and directory
-            File.Delete(htmlPath);
-            File.Delete(cssPath);
-            File.Delete(jsPath);
-            Directory.Delete(tempDir);
-
-            // Show success message
-            System.Windows.MessageBox.Show("Exported successfully!", "Export",
-                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
         }
 
         // Navigation item event handlers
