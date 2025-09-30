@@ -245,8 +245,8 @@ namespace DarkWebWebpageGenerator
 <head>
     <meta charset='utf-8'>
     <title>Forum ASCII Art</title>
-    <link rel='stylesheet' type='text/css' href='style.css'>
-    <script src='script.js'></script>
+    <link rel='stylesheet' type='text/css' href='css/forumtemplate.css'>
+    <script src='js/forumtemplate.js'></script>
 </head>
 <body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
     exerciseBanner + @"

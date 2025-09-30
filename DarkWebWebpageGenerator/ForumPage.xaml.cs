@@ -146,6 +146,7 @@ namespace DarkWebWebpageGenerator
         /// <summary>
         /// Exports the forum page content as HTML, CSS, and JavaScript files inside a password-protected ZIP archive.
         /// Uses the forum template files and inserts UI inputs into them.
+        /// Creates proper folder structure: css/ for stylesheets, js/ for scripts.
         /// </summary>
         public void exportPage()
         {
@@ -154,17 +155,8 @@ namespace DarkWebWebpageGenerator
                 // Generate HTML content using the template and UI inputs
                 string htmlContent = ForumHtmlGenerator.GenerateHtml();
                 
-                // Load the template CSS file
-                string cssContent;
-                try
-                {
-                    cssContent = File.ReadAllText(Path.Combine("Templates", "css", "forumtemplate.css"), Encoding.UTF8);
-                }
-                catch
-                {
-                    // Fallback CSS if template file not found
-                    cssContent = ForumCssGenerator.GenerateCss();
-                }
+                // Generate CSS content using the CSS generator
+                string cssContent = ForumCssGenerator.GenerateCss();
 
                 // Generate JS content
                 string jsContent = ForumJsGenerator.GenerateJs();
@@ -185,10 +177,16 @@ namespace DarkWebWebpageGenerator
                 string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
                 Directory.CreateDirectory(tempDir);
 
-                // Define paths for temporary HTML, CSS, and JS files
-                string htmlPath = Path.Combine(tempDir, "forumtemplate.html");  // Use template filename
-                string cssPath = Path.Combine(tempDir, "forumtemplate.css");   // Use template filename
-                string jsPath = Path.Combine(tempDir, "forumtemplate.js");     // Use template filename
+                // Create subdirectories for proper folder structure
+                string cssDir = Path.Combine(tempDir, "css");
+                string jsDir = Path.Combine(tempDir, "js");
+                Directory.CreateDirectory(cssDir);
+                Directory.CreateDirectory(jsDir);
+
+                // Define paths for HTML, CSS, and JS files with proper folder structure
+                string htmlPath = Path.Combine(tempDir, "forumtemplate.html");
+                string cssPath = Path.Combine(cssDir, "forumtemplate.css");   // CSS goes in css/ folder
+                string jsPath = Path.Combine(jsDir, "forumtemplate.js");      // JS goes in js/ folder
 
                 // Write HTML, CSS, and JS files
                 File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
@@ -204,16 +202,21 @@ namespace DarkWebWebpageGenerator
                 {
                     zip.Password = password;
                     zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                    zip.AddFile(htmlPath, ""); // Add files to ZIP root directory
-                    zip.AddFile(cssPath, "");
-                    zip.AddFile(jsPath, "");
+                    
+                    // Add files to ZIP with proper folder structure
+                    zip.AddFile(htmlPath, "");                    // HTML in root
+                    zip.AddFile(cssPath, "css");                  // CSS in css/ folder
+                    zip.AddFile(jsPath, "js");                    // JS in js/ folder
+                    
                     zip.Save(dialog.FileName);
                 }
 
-                // Clean up temporary files and directory
+                // Clean up temporary files and directories
                 File.Delete(htmlPath);
                 File.Delete(cssPath);
                 File.Delete(jsPath);
+                Directory.Delete(cssDir);
+                Directory.Delete(jsDir);
                 Directory.Delete(tempDir);
 
                 // Show success message
