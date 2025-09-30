@@ -83,6 +83,11 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="ForumCssGenerator.cs" />
+    <Compile Include="ForumDataManager.cs" />
+    <Compile Include="ForumHtmlGenerator.cs" />
+    <Compile Include="ForumJsGenerator.cs" />
+    <Compile Include="ForumModels.cs" />
     <Compile Include="ForumPage.xaml.cs">
       <DependentUpon>ForumPage.xaml</DependentUpon>
     </Compile>
