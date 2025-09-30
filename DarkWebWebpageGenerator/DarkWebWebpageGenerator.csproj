@@ -63,6 +63,8 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="AdvisorySection.cs" />
+    <Compile Include="RichTextBoxHelper.cs" />
     <Page Include="AdvisoryPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

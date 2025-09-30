@@ -9,6 +9,10 @@ using Ionic.Zip;                    // DotNetZip library (NuGet: DotNetZip)
 using Microsoft.VisualBasic;        // For Interaction.InputBox
 using System.Collections.ObjectModel; // For ObservableCollection
 using System.ComponentModel;        // For INotifyPropertyChanged
+using System.Windows.Documents;     // For FlowDocument and text formatting
+using System.Collections.Generic;      // Add this using directive at the top
+using System.Windows.Media;         // Add this using directive for VisualTreeHelper
+using WpfRichTextBox = System.Windows.Controls.RichTextBox; // Alias for WPF RichTextBox
 
 namespace DarkWebWebpageGenerator
 {
@@ -17,61 +21,150 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public partial class AdvisoryPage : Page
     {
-        private ObservableCollection<HeadingItem> _headings;
+        public ObservableCollection<AdvisorySection> Sections { get; set; }
 
         public AdvisoryPage()
         {
             InitializeComponent();
-            _headings = new ObservableCollection<HeadingItem>();
-            SectionsPanel.ItemsSource = _headings;
+            Sections = new ObservableCollection<AdvisorySection>();
+            SectionsPanel.ItemsSource = Sections;
+        }
+
+        private void AddSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            Sections.Add(new AdvisorySection
+            {
+                Title = $"Section {Sections.Count + 1}",
+                Content = "Enter your content here..."
+            });
+        }
+
+        private void ContentRichTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.RichTextBox richTextBox && richTextBox.DataContext is AdvisorySection section)
+            {
+                // Extract plain text from the RichTextBox and store it in the section
+                section.Content = ExtractPlainTextFromRichTextBox(richTextBox);
+            }
         }
 
         /// <summary>
-        /// Exports the advisory page as HTML, CSS, and JavaScript files inside a ZIP archive.
-        /// The HTML file contains Lightning McQueen police ASCII art, links to a CSS file that makes all text bold,
-        /// and includes a JavaScript file that shows an alert when the page loads.
+        /// Extracts plain text content from a RichTextBox control
+        /// </summary>
+        /// <param name="richTextBox">The RichTextBox to extract text from</param>
+        /// <returns>Plain text content as string</returns>
+        private string ExtractPlainTextFromRichTextBox(System.Windows.Controls.RichTextBox richTextBox)
+        {
+            try
+            {
+                var textRange = new TextRange(richTextBox.Document.ContentStart, richTextBox.Document.ContentEnd);
+                return textRange.Text?.Trim() ?? "";
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        private void MoveSectionUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is AdvisorySection section)
+            {
+                int index = Sections.IndexOf(section);
+                if (index > 0)
+                {
+                    Sections.Move(index, index - 1);
+                }
+            }
+        }
+
+        private void MoveSectionDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is AdvisorySection section)
+            {
+                int index = Sections.IndexOf(section);
+                if (index < Sections.Count - 1)
+                {
+                    Sections.Move(index, index + 1);
+                }
+            }
+        }
+
+        private void DeleteSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is AdvisorySection section)
+            {
+                Sections.Remove(section);
+            }
+        }
+
+        private void ExportButton_Click(object sender, RoutedEventArgs e)
+        {
+            exportPage();
+        }
+
+        /// <summary>
+        /// Exports the advisory page content as HTML, CSS, and JavaScript files inside a ZIP archive.
+        /// Uses the advisory template files and converts sections into HTML content.
+        /// Creates proper folder structure: css/ for stylesheets, js/ for scripts.
         /// </summary>
         public void exportPage()
         {
             try
             {
-                // Get the advisory name from the text box
-                string advisoryName = AdvisoryNameTextBox.Text;
+                // Get advisory name from the advisory name textbox or use default
+                string advisoryName = !string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text) 
+                    ? AdvisoryNameTextBox.Text 
+                    : "Security Advisory";
+                
+                // Update section content from RichTextBoxes before export
+                UpdateAllSectionContent();
+                
+                // Create section data with titles and content
+                var sectionData = new List<(string Title, string Content)>(); // FIX: List<T> requires System.Collections.Generic
 
-                // Get headings from the collection
-                var headings = new string[_headings.Count];
-                for (int i = 0; i < _headings.Count; i++)
+                foreach (var section in Sections)
                 {
-                    headings[i] = _headings[i].Text ?? "";
+                    sectionData.Add((section.Title ?? "", section.Content ?? ""));
                 }
 
-                // Generate HTML, CSS, and JS content using dedicated generators
-                string htmlContent = AdvisoryHtmlGenerator.GenerateHtml(advisoryName, headings);
+                // Generate HTML content using the advisory generators with full content
+                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray());
+                
+                // Generate CSS content using the CSS generator
                 string cssContent = AdvisoryCssGenerator.GenerateCss();
+
+                // Generate JS content
                 string jsContent = AdvisoryJsGenerator.GenerateJs();
 
-                // Show a dialog for the user to select where to save the ZIP file
-                var dialog = new SaveFileDialog
+                // Configure and show save dialog for the ZIP file
+                var dialog = new System.Windows.Forms.SaveFileDialog
                 {
                     Title = "Export Advisory Page",
                     Filter = "Zip Archive (*.zip)|*.zip",
                     FileName = "AdvisoryExport.zip"
                 };
 
-                // If the user cancels, exit the function
-                if (dialog.ShowDialog() != DialogResult.OK)
+                // Exit if user cancels the save dialog
+                if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                     return;
 
-                // Create a temporary directory to store the files before zipping
+                // Create temporary directory for files before zipping
                 string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
                 Directory.CreateDirectory(tempDir);
 
-                // Paths for the HTML, CSS, and JS files
-                string htmlPath = Path.Combine(tempDir, "advisory.html");
-                string cssPath = Path.Combine(tempDir, "style.css");
-                string jsPath = Path.Combine(tempDir, "script.js");
+                // Create subdirectories for proper folder structure
+                string cssDir = Path.Combine(tempDir, "css");
+                string jsDir = Path.Combine(tempDir, "js");
+                Directory.CreateDirectory(cssDir);
+                Directory.CreateDirectory(jsDir);
 
-                // Write the HTML, CSS, and JS files to disk
+                // Define paths for HTML, CSS, and JS files with proper folder structure
+                string htmlPath = Path.Combine(tempDir, "advisory.html");
+                string cssPath = Path.Combine(cssDir, "style.css");   // CSS goes in css/ folder
+                string jsPath = Path.Combine(jsDir, "script.js");      // JS goes in js/ folder
+
+                // Write HTML, CSS, and JS files
                 File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
                 File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
                 File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
@@ -90,7 +183,7 @@ namespace DarkWebWebpageGenerator
                     while (true)
                     {
                         // Prompt user for ZIP password
-                        password = Microsoft.VisualBasic.Interaction.InputBox(
+                        password = Interaction.InputBox(
                             "Enter a password for the ZIP file:", "ZIP Password", "");
                         
                         // If user cancels password input, treat as no password
@@ -134,16 +227,20 @@ namespace DarkWebWebpageGenerator
                         zip.Encryption = EncryptionAlgorithm.WinZipAes256;
                     }
                     
-                    zip.AddFile(htmlPath, "");
-                    zip.AddFile(cssPath, "");
-                    zip.AddFile(jsPath, "");
+                    // Add files to ZIP with proper folder structure
+                    zip.AddFile(htmlPath, "");                    // HTML in root
+                    zip.AddFile(cssPath, "css");                  // CSS in css/ folder
+                    zip.AddFile(jsPath, "js");                    // JS in js/ folder
+                    
                     zip.Save(dialog.FileName);
                 }
 
-                // Delete the temporary files and directory
+                // Clean up temporary files and directories
                 File.Delete(htmlPath);
                 File.Delete(cssPath);
                 File.Delete(jsPath);
+                Directory.Delete(cssDir);
+                Directory.Delete(jsDir);
                 Directory.Delete(tempDir);
 
                 // Show success message
@@ -151,87 +248,129 @@ namespace DarkWebWebpageGenerator
                     "Exported successfully with password protection!" : 
                     "Exported successfully!";
                 
-                System.Windows.MessageBox.Show(successMessage, "Export", 
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(successMessage, "Export",
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             }
         }
 
-        // Now uses this page's own exportPage instead of ForumPage.
-        private void ExportButton_Click(object sender, RoutedEventArgs e)
+        // Formatting button event handlers
+        private void BoldButton_Click(object sender, RoutedEventArgs e)
         {
-            exportPage();
-        }
-
-        // Add heading button click handler
-        private void AddSectionButton_Click(object sender, RoutedEventArgs e)
-        {
-            var newHeading = new HeadingItem { Text = "" };
-            _headings.Add(newHeading);
-        }
-
-        // Move heading up button click handler
-        private void MoveSectionUpButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var heading = (HeadingItem)button.DataContext;
-            var index = _headings.IndexOf(heading);
-            if (index > 0)
+            // Find the focused RichTextBox and apply bold formatting
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
             {
-                _headings.Move(index, index - 1);
+                rtb.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold);
             }
         }
 
-        // Move heading down button click handler
-        private void MoveSectionDownButton_Click(object sender, RoutedEventArgs e)
+        private void ItalicButton_Click(object sender, RoutedEventArgs e)
         {
-            var button = (System.Windows.Controls.Button)sender;
-            var heading = (HeadingItem)button.DataContext;
-            var index = _headings.IndexOf(heading);
-            if (index < _headings.Count - 1)
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
             {
-                _headings.Move(index, index + 1);
+                rtb.Selection.ApplyPropertyValue(TextElement.FontStyleProperty, FontStyles.Italic);
             }
         }
 
-        // Delete heading button click handler
-        private void DeleteSectionButton_Click(object sender, RoutedEventArgs e)
+        private void UnderlineButton_Click(object sender, RoutedEventArgs e)
         {
-            var button = (System.Windows.Controls.Button)sender;
-            var heading = (HeadingItem)button.DataContext;
-            _headings.Remove(heading);
-        }
-    }
-
-    /// <summary>
-    /// Represents a heading item with text that can be bound to UI elements
-    /// </summary>
-    public class HeadingItem : INotifyPropertyChanged
-    {
-        private string _text;
-
-        public string Text
-        {
-            get { return _text; }
-            set
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
             {
-                if (_text != value)
+                rtb.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, TextDecorations.Underline);
+            }
+        }
+
+        private void BulletListButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
+            {
+                // Create a bullet list
+                var list = new List(new ListItem(new Paragraph(new Run("Bullet point"))));
+                rtb.Document.Blocks.Add(list);
+            }
+        }
+
+        private void NumberListButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
+            {
+                // Create a numbered list
+                var list = new List(new ListItem(new Paragraph(new Run("Numbered point"))))
                 {
-                    _text = value;
-                    OnPropertyChanged(nameof(Text));
+                    MarkerStyle = TextMarkerStyle.Decimal
+                };
+                rtb.Document.Blocks.Add(list);
+            }
+        }
+
+        private void HyperlinkButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
+            {
+                var hyperlink = new Hyperlink(new Run("Link Text"))
+                {
+                    NavigateUri = new System.Uri("http://example.com")
+                };
+                rtb.Selection.Text = "";
+                rtb.CaretPosition.Paragraph?.Inlines.Add(hyperlink);
+            }
+        }
+
+        private WpfRichTextBox FindFocusedRichTextBox()
+        {
+            return System.Windows.Input.Keyboard.FocusedElement as WpfRichTextBox;
+        }
+
+        /// <summary>
+        /// Updates all section content by extracting text from their corresponding RichTextBoxes
+        /// </summary>
+        private void UpdateAllSectionContent()
+        {
+            try
+            {
+                // Find all RichTextBox controls in the SectionsPanel
+                var richTextBoxes = FindVisualChildren<System.Windows.Controls.RichTextBox>(SectionsPanel);
+                
+                foreach (var rtb in richTextBoxes)
+                {
+                    if (rtb.DataContext is AdvisorySection section)
+                    {
+                        section.Content = ExtractPlainTextFromRichTextBox(rtb);
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                // Log error but don't fail the export
+                System.Diagnostics.Debug.WriteLine($"Error updating section content: {ex.Message}");
+            }
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        protected virtual void OnPropertyChanged(string propertyName)
+        /// <summary>
+        /// Helper method to find all child controls of a specific type
+        /// </summary>
+        private static IEnumerable<T> FindVisualChildren<T>(DependencyObject depObj) where T : DependencyObject
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (depObj != null)
+            {
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(depObj); i++)
+                {
+                    DependencyObject child = VisualTreeHelper.GetChild(depObj, i);
+                    if (child != null && child is T)
+                    {
+                        yield return (T)child;
+                    }
+
+                    foreach (T childOfChild in FindVisualChildren<T>(child))
+                    {
+                        yield return childOfChild;
+                    }
+                }
+            }
         }
     }
 }
