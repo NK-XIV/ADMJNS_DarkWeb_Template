@@ -50,16 +50,79 @@ h2 {
     font-family: monospace;
     margin: 10px 0 20px 20px;
     line-height: 1.5;
+}
+
+/* Advisory metadata styling */
+.advisory-metadata {
+    margin: 20px 0 30px 0;
+    padding: 15px;
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 5px;
+}
+
+.metadata-item {
+    margin: 8px 0;
+    font-family: monospace;
+    font-size: 16px;
+}
+
+.metadata-label {
+    color: #aaa;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.metadata-value {
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 3px;
+}
+
+/* Severity level colors */
+.severity-critical {
+    background-color: #dc3545;
+    color: white;
+}
+
+.severity-high {
+    background-color: #fd7e14;
+    color: white;
+}
+
+.severity-medium {
+    background-color: #ffc107;
+    color: black;
+}
+
+.severity-low {
+    background-color: #28a745;
+    color: white;
+}
+
+/* Status colors */
+.status-active {
+    background-color: #dc3545;
+    color: white;
+}
+
+.status-monitoring {
+    background-color: #ffc107;
+    color: black;
+}
+
+.status-resolved {
+    background-color: #28a745;
+    color: white;
 }";
 
             // Add banner-specific CSS if needed
             string bannerCss = "";
             if (includeBanner)
             {
-                bannerCss = @"/***************************************************************************\
-* Exercise Banner Styles
-\***************************************************************************/
+                bannerCss = @"
 
+/* Exercise Banner Styles */
 #exercise-banner {
     position: fixed;
     top: 0;

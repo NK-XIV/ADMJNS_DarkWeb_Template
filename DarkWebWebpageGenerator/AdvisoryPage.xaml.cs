@@ -43,8 +43,8 @@ namespace DarkWebWebpageGenerator
         {
             if (sender is System.Windows.Controls.RichTextBox richTextBox && richTextBox.DataContext is AdvisorySection section)
             {
-                // Extract plain text from the RichTextBox and store it in the section
-                section.Content = ExtractPlainTextFromRichTextBox(richTextBox);
+                // Extract HTML content from the RichTextBox and store it in the section
+                section.Content = ExtractHtmlContentFromRichTextBox(richTextBox);
             }
         }
 
@@ -63,6 +63,105 @@ namespace DarkWebWebpageGenerator
             catch
             {
                 return "";
+            }
+        }
+
+        /// <summary>
+        /// Extracts HTML content from a RichTextBox control, preserving hyperlinks and basic formatting
+        /// </summary>
+        /// <param name="richTextBox">The RichTextBox to extract content from</param>
+        /// <returns>HTML content as string</returns>
+        private string ExtractHtmlContentFromRichTextBox(System.Windows.Controls.RichTextBox richTextBox)
+        {
+            try
+            {
+                var document = richTextBox.Document;
+                var htmlContent = new StringBuilder();
+                
+                foreach (Block block in document.Blocks)
+                {
+                    if (block is Paragraph paragraph)
+                    {
+                        htmlContent.Append("<p>");
+                        
+                        foreach (Inline inline in paragraph.Inlines)
+                        {
+                            if (inline is Hyperlink hyperlink)
+                            {
+                                string linkText = new TextRange(hyperlink.ContentStart, hyperlink.ContentEnd).Text;
+                                string url = hyperlink.NavigateUri?.ToString() ?? "#";
+                                htmlContent.Append($"<a href=\"{System.Net.WebUtility.HtmlEncode(url)}\" target=\"_blank\">{System.Net.WebUtility.HtmlEncode(linkText)}</a>");
+                            }
+                            else if (inline is Run run)
+                            {
+                                string text = run.Text;
+                                
+                                // Check for formatting
+                                bool isBold = run.FontWeight == FontWeights.Bold;
+                                bool isItalic = run.FontStyle == FontStyles.Italic;
+                                bool isUnderlined = run.TextDecorations.Contains(TextDecorations.Underline[0]);
+                                
+                                if (isBold) htmlContent.Append("<strong>");
+                                if (isItalic) htmlContent.Append("<em>");
+                                if (isUnderlined) htmlContent.Append("<u>");
+                                
+                                htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
+                                
+                                if (isUnderlined) htmlContent.Append("</u>");
+                                if (isItalic) htmlContent.Append("</em>");
+                                if (isBold) htmlContent.Append("</strong>");
+                            }
+                            else
+                            {
+                                // Handle other inline elements as plain text
+                                string text = new TextRange(inline.ContentStart, inline.ContentEnd).Text;
+                                htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
+                            }
+                        }
+                        
+                        htmlContent.Append("</p>");
+                    }
+                    else if (block is List list)
+                    {
+                        bool isOrdered = list.MarkerStyle == TextMarkerStyle.Decimal;
+                        htmlContent.Append(isOrdered ? "<ol>" : "<ul>");
+                        
+                        foreach (ListItem item in list.ListItems)
+                        {
+                            htmlContent.Append("<li>");
+                            foreach (Block itemBlock in item.Blocks)
+                            {
+                                if (itemBlock is Paragraph itemParagraph)
+                                {
+                                    foreach (Inline inline in itemParagraph.Inlines)
+                                    {
+                                        if (inline is Hyperlink hyperlink)
+                                        {
+                                            string linkText = new TextRange(hyperlink.ContentStart, hyperlink.ContentEnd).Text;
+                                            string url = hyperlink.NavigateUri?.ToString() ?? "#";
+                                            htmlContent.Append($"<a href=\"{System.Net.WebUtility.HtmlEncode(url)}\" target=\"_blank\">{System.Net.WebUtility.HtmlEncode(linkText)}</a>");
+                                        }
+                                        else
+                                        {
+                                            string text = new TextRange(inline.ContentStart, inline.ContentEnd).Text;
+                                            htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
+                                        }
+                                    }
+                                }
+                            }
+                            htmlContent.Append("</li>");
+                        }
+                        
+                        htmlContent.Append(isOrdered ? "</ol>" : "</ul>");
+                    }
+                }
+                
+                return htmlContent.ToString();
+            }
+            catch
+            {
+                // Fallback to plain text if HTML extraction fails
+                return ExtractPlainTextFromRichTextBox(richTextBox);
             }
         }
 
@@ -117,6 +216,10 @@ namespace DarkWebWebpageGenerator
                     ? AdvisoryNameTextBox.Text 
                     : "Security Advisory";
                 
+                // Get severity level and status from comboboxes
+                string severityLevel = ((ComboBoxItem)SeverityLevelComboBox.SelectedItem)?.Content?.ToString() ?? "Critical";
+                string status = ((ComboBoxItem)StatusComboBox.SelectedItem)?.Content?.ToString() ?? "Active";
+                
                 // Check if banner should be included
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
                 
@@ -131,8 +234,8 @@ namespace DarkWebWebpageGenerator
                     sectionData.Add((section.Title ?? "", section.Content ?? ""));
                 }
 
-                // Generate HTML content using the advisory generators with full content and banner option
-                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray(), includeBanner);
+                // Generate HTML content using the advisory generators with full content, banner option, severity, and status
+                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray(), includeBanner, severityLevel, status);
                 
                 // Generate CSS content using the CSS generator with banner option
                 string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);
@@ -314,12 +417,54 @@ namespace DarkWebWebpageGenerator
         {
             if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
             {
-                var hyperlink = new Hyperlink(new Run("Link Text"))
+                // Prompt user for the URL
+                string url = Interaction.InputBox(
+                    "Enter the website URL:", 
+                    "Create Hyperlink", 
+                    "https://example.com");
+                    
+                if (!string.IsNullOrWhiteSpace(url))
                 {
-                    NavigateUri = new System.Uri("http://example.com")
-                };
-                rtb.Selection.Text = "";
-                rtb.CaretPosition.Paragraph?.Inlines.Add(hyperlink);
+                    // Prompt user for the link text (what will be displayed)
+                    string linkText = Interaction.InputBox(
+                        "Enter the text to display for the link:", 
+                        "Link Display Text", 
+                        "Click here");
+                        
+                    if (!string.IsNullOrWhiteSpace(linkText))
+                    {
+                        try
+                        {
+                            // Create the hyperlink with user's URL and text
+                            var hyperlink = new Hyperlink(new Run(linkText.Trim()))
+                            {
+                                NavigateUri = new System.Uri(url.Trim())
+                            };
+                            
+                            // Add click event to open the link in browser
+                            hyperlink.RequestNavigate += (s, args) => 
+                            {
+                                System.Diagnostics.Process.Start(args.Uri.ToString());
+                                args.Handled = true;
+                            };
+                            
+                            // Clear any selected text and insert the hyperlink
+                            rtb.Selection.Text = "";
+                            if (rtb.CaretPosition.Paragraph != null)
+                            {
+                                rtb.CaretPosition.Paragraph.Inlines.Add(hyperlink);
+                            }
+                        }
+                        catch (UriFormatException)
+                        {
+                            System.Windows.MessageBox.Show(
+                                "Invalid URL format. Please enter a valid URL starting with http:// or https://", 
+                                "Error", 
+                                MessageBoxButton.OK, 
+                                MessageBoxImage.Warning);
+                        }
+                    }
+                }
             }
         }
 
@@ -329,7 +474,7 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Updates all section content by extracting text from their corresponding RichTextBoxes
+        /// Updates all section content by extracting HTML content from their corresponding RichTextBoxes
         /// </summary>
         private void UpdateAllSectionContent()
         {
@@ -342,7 +487,7 @@ namespace DarkWebWebpageGenerator
                 {
                     if (rtb.DataContext is AdvisorySection section)
                     {
-                        section.Content = ExtractPlainTextFromRichTextBox(rtb);
+                        section.Content = ExtractHtmlContentFromRichTextBox(rtb);
                     }
                 }
             }

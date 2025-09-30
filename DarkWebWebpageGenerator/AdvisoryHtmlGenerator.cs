@@ -32,8 +32,10 @@ namespace DarkWebWebpageGenerator
         /// <param name="advisoryName">The title to display as H1 element</param>
         /// <param name="sectionData">Array of tuples containing section titles and content</param>
         /// <param name="includeBanner">Whether to include the exercise banner at the top</param>
+        /// <param name="severityLevel">The severity level of the advisory</param>
+        /// <param name="status">The status of the advisory</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false)
+        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false, string severityLevel = "Critical", string status = "Active")
         {
             // Validate input
             if (string.IsNullOrWhiteSpace(advisoryName))
@@ -43,21 +45,21 @@ namespace DarkWebWebpageGenerator
 
             // Define ASCII art for the advisory page (Lightning McQueen police car)
             string asciiArt = @"
-                       _____________________
-    /  .       .      (<$$$$$$>#####<::::::>)
-   .      .     .  _/~~~~~~~~~~~~~~~~~~~~~~~~~\_   .       .   .   \
+                   _____________________
+/  .       .      (<$$$$$$>#####<::::::>)
+.      .     .  _/~~~~~~~~~~~~~~~~~~~~~~~~~\_   .       .   .   \
 .(          . .  /~                             ~\ . .   .
-  ( . .        .~                                 ~.      .         )
-           ()\/_____                           _____\/()   .    .  ).
+( . .        .~                                 ~.      .         )
+       ()\/_____                           _____\/()   .    .  ).
 (         .-''      ~~~~~~~~~~~~~~~~~~~~~~~~~~~     ``-.  ...
 .  . . .-~              __________________              ~-.  .    /
- .   ..`~~/~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~\~~'    . ) .
-    . .| | | #### #### || | | | [] | | | || #### #### | | | .
-   (   ;__\|___________|++++++++++++++++++|___________|/__;.   .
-     .  (~~====___________________________________====~~~)
- ( .  .. \------_____________[ POLICE ]__________-------/ ..  .     )
-         .  |      ||         ~~~~~~~~       ||      |
-             \_____/                          \_____/
+.   ..`~~/~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~\~~'    . ) .
+. .| | | #### #### || | | | [] | | | || #### #### | | | .
+(   ;__\|___________|++++++++++++++++++|___________|/__;.   .
+ .  (~~====___________________________________====~~~)
+( .  .. \------_____________[ POLICE ]__________-------/ ..  .     )
+     .  |      ||         ~~~~~~~~       ||      |
+         \_____/                          \_____/
 ";
 
             // Build banner HTML if requested
@@ -66,12 +68,25 @@ namespace DarkWebWebpageGenerator
             if (includeBanner)
             {
                 bannerHtml = @"
-    <!-- Exercise Banner -->
-    <div id='exercise-banner'>
-        EXERCISE EXERCISE EXERCISE
-    </div>";
+<!-- Exercise Banner -->
+<div id='exercise-banner'>
+    EXERCISE EXERCISE EXERCISE
+</div>";
                 bodyClass = " class='with-banner'";
             }
+
+            // Build advisory metadata (severity and status)
+            string metadataHtml = @"
+<div class='advisory-metadata'>
+    <div class='metadata-item'>
+        <span class='metadata-label'>Severity Level:</span>
+        <span class='metadata-value severity-" + severityLevel.ToLower() + @"'>" + WebUtility.HtmlEncode(severityLevel) + @"</span>
+    </div>
+    <div class='metadata-item'>
+        <span class='metadata-label'>Status:</span>
+        <span class='metadata-value status-" + status.ToLower() + @"'>" + WebUtility.HtmlEncode(status) + @"</span>
+    </div>
+</div>";
 
             // Build sections HTML with titles and content
             string sectionsHtml = "";
@@ -85,27 +100,36 @@ namespace DarkWebWebpageGenerator
                         
                         if (!string.IsNullOrWhiteSpace(section.Content))
                         {
-                            // Convert line breaks to HTML and encode content
-                            string encodedContent = WebUtility.HtmlEncode(section.Content);
-                            encodedContent = encodedContent.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
-                            
-                            sectionsHtml += @"<div class='section-content'>" + encodedContent + @"</div>";
+                            // Check if content contains HTML tags (indicating rich content)
+                            if (section.Content.Contains("<") && section.Content.Contains(">"))
+                            {
+                                // Content is already HTML, use it directly
+                                sectionsHtml += @"<div class='section-content'>" + section.Content + @"</div>";
+                            }
+                            else
+                            {
+                                // Content is plain text, encode and convert line breaks
+                                string encodedContent = WebUtility.HtmlEncode(section.Content);
+                                encodedContent = encodedContent.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
+                                
+                                sectionsHtml += @"<div class='section-content'>" + encodedContent + @"</div>";
+                            }
                         }
                     }
                 }
             }
 
-            // Build HTML content with advisory name as H1, sections as H2, ASCII art, link to CSS, and include JS
+            // Build HTML content with advisory name as H1, metadata, sections as H2, ASCII art, link to CSS, and include JS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
-    <meta charset='utf-8'>
-    <title>" + WebUtility.HtmlEncode(advisoryName) + @"</title>
-    <link rel='stylesheet' type='text/css' href='css/style.css'>
-    <script src='js/script.js'></script>
+<meta charset='utf-8'>
+<title>" + WebUtility.HtmlEncode(advisoryName) + @"</title>
+<link rel='stylesheet' type='text/css' href='css/style.css'>
+<script src='js/script.js'></script>
 </head>
 <body" + bodyClass + @">" + bannerHtml + @"
-<h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>
+<h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>" + metadataHtml + @"
 " + sectionsHtml + @"
 <pre>" + asciiArt + @"</pre>
 </body>
