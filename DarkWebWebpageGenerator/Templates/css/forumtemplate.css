@@ -1,1 +1,142 @@
-/* Test */
+@font-face {
+  font-family: 'Hahmlet';
+  src: url('../fonts/Hahmlet[wght].ttf');
+  font-weight: bold;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #edebeb;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* Header */
+header {
+  background-color: #f46f6f;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #222;
+}
+
+/* Navigation */
+nav {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  text-decoration: none;
+  color: #555;
+  font-weight: 500;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+nav a.active,
+nav a:hover {
+  background-color: #ffb7b7;
+  color: #000;
+}
+
+/* Main Layout */
+main.exp_post {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+}
+
+.content-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.post-box {
+  background-color: #fadddd;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+
+.post-box h1 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: #222;
+}
+
+.author {
+  font-size: 0.9rem;
+  color: #777;
+  margin-bottom: 1rem;
+}
+
+.tags {
+  margin-top: 1rem;
+}
+
+.tags span {
+  display: inline-block;
+  background-color: #eee;
+  color: #555;
+  padding: 0.3rem 0.6rem;
+  margin: 0.2rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+/* Reply Section */
+.reply-box {
+  background-color: #f8f8f8;
+  border-left: 4px solid #ccc;
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 2rem;
+}
+
+/* VIP Sidebar */
+.vip-sidebar {
+  background-color: #f5edca;
+  border: 1px solid #f0e0a0;
+  border-radius: 10px;
+  padding: 1.5rem;
+  height: fit-content;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+
+.vip-sidebar h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+  color: #b8930d;
+}
+
+.vip-button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background-color: #a07c00;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease;
+}
+
+.vip-button:hover {
+  background-color: #8a6900;
+}
