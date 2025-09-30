@@ -144,7 +144,7 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Exports the forum page content as HTML, CSS, and JavaScript files inside a password-protected ZIP archive.
+        /// Exports the forum page content as HTML, CSS, and JavaScript files inside a ZIP archive.
         /// Uses the forum template files and inserts UI inputs into them.
         /// Creates proper folder structure: css/ for stylesheets, js/ for scripts.
         /// </summary>
@@ -193,15 +193,63 @@ namespace DarkWebWebpageGenerator
                 File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
                 File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
 
-                // Prompt user for ZIP password
-                string password = Interaction.InputBox(
-                    "Enter a password for the ZIP file:", "ZIP Password", "");
+                // Ask user if they want password protection
+                var passwordResult = System.Windows.MessageBox.Show(
+                    "Would you like to password protect the ZIP file?",
+                    "Password Protection",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
 
-                // Create password-protected ZIP file with AES-256 encryption
+                string password = "";
+                if (passwordResult == MessageBoxResult.Yes)
+                {
+                    // Keep asking for password until user provides a valid one or cancels
+                    while (true)
+                    {
+                        // Prompt user for ZIP password
+                        password = Interaction.InputBox(
+                            "Enter a password for the ZIP file:", "ZIP Password", "");
+                        
+                        // If user cancels password input, treat as no password
+                        if (password == null)
+                        {
+                            password = "";
+                            break;
+                        }
+
+                        // Validate password - must contain at least one non-whitespace character
+                        if (string.IsNullOrWhiteSpace(password))
+                        {
+                            var retryResult = System.Windows.MessageBox.Show(
+                                "Password cannot be empty or contain only whitespace characters. Please enter a valid password.\n\nWould you like to try again?",
+                                "Invalid Password",
+                                MessageBoxButton.YesNo,
+                                MessageBoxImage.Warning);
+
+                            if (retryResult == MessageBoxResult.No)
+                            {
+                                password = "";
+                                break;
+                            }
+                            // Continue loop to ask for password again
+                        }
+                        else
+                        {
+                            // Valid password entered, break the loop
+                            break;
+                        }
+                    }
+                }
+
+                // Create ZIP file with or without password protection
                 using (var zip = new ZipFile())
                 {
-                    zip.Password = password;
-                    zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                    // Only set password if user chose to and provided one
+                    if (!string.IsNullOrWhiteSpace(password))
+                    {
+                        zip.Password = password;
+                        zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                    }
                     
                     // Add files to ZIP with proper folder structure
                     zip.AddFile(htmlPath, "");                    // HTML in root
@@ -220,7 +268,11 @@ namespace DarkWebWebpageGenerator
                 Directory.Delete(tempDir);
 
                 // Show success message
-                System.Windows.MessageBox.Show("Exported successfully!", "Export",
+                string successMessage = !string.IsNullOrWhiteSpace(password) ? 
+                    "Exported successfully with password protection!" : 
+                    "Exported successfully!";
+                
+                System.Windows.MessageBox.Show(successMessage, "Export",
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
             }
             catch (Exception ex)
