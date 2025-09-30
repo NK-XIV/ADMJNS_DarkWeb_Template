@@ -117,6 +117,9 @@ namespace DarkWebWebpageGenerator
                     ? AdvisoryNameTextBox.Text 
                     : "Security Advisory";
                 
+                // Check if banner should be included
+                bool includeBanner = AddBannerCheckBox.IsChecked == true;
+                
                 // Update section content from RichTextBoxes before export
                 UpdateAllSectionContent();
                 
@@ -128,11 +131,11 @@ namespace DarkWebWebpageGenerator
                     sectionData.Add((section.Title ?? "", section.Content ?? ""));
                 }
 
-                // Generate HTML content using the advisory generators with full content
-                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray());
+                // Generate HTML content using the advisory generators with full content and banner option
+                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray(), includeBanner);
                 
-                // Generate CSS content using the CSS generator
-                string cssContent = AdvisoryCssGenerator.GenerateCss();
+                // Generate CSS content using the CSS generator with banner option
+                string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);
 
                 // Generate JS content
                 string jsContent = AdvisoryJsGenerator.GenerateJs();

@@ -31,8 +31,9 @@ namespace DarkWebWebpageGenerator
         /// </summary>
         /// <param name="advisoryName">The title to display as H1 element</param>
         /// <param name="sectionData">Array of tuples containing section titles and content</param>
+        /// <param name="includeBanner">Whether to include the exercise banner at the top</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null)
+        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false)
         {
             // Validate input
             if (string.IsNullOrWhiteSpace(advisoryName))
@@ -59,6 +60,19 @@ namespace DarkWebWebpageGenerator
              \_____/                          \_____/
 ";
 
+            // Build banner HTML if requested
+            string bannerHtml = "";
+            string bodyClass = "";
+            if (includeBanner)
+            {
+                bannerHtml = @"
+    <!-- Exercise Banner -->
+    <div id='exercise-banner'>
+        EXERCISE EXERCISE EXERCISE
+    </div>";
+                bodyClass = " class='with-banner'";
+            }
+
             // Build sections HTML with titles and content
             string sectionsHtml = "";
             if (sectionData != null && sectionData.Length > 0)
@@ -67,8 +81,7 @@ namespace DarkWebWebpageGenerator
                 {
                     if (!string.IsNullOrWhiteSpace(section.Title))
                     {
-                        sectionsHtml += @"<h2 style='color:#ddd;text-align:left;font-family:monospace;margin:20px 0;'>" + 
-                                       WebUtility.HtmlEncode(section.Title) + @"</h2>";
+                        sectionsHtml += @"<h2>" + WebUtility.HtmlEncode(section.Title) + @"</h2>";
                         
                         if (!string.IsNullOrWhiteSpace(section.Content))
                         {
@@ -76,8 +89,7 @@ namespace DarkWebWebpageGenerator
                             string encodedContent = WebUtility.HtmlEncode(section.Content);
                             encodedContent = encodedContent.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
                             
-                            sectionsHtml += @"<div style='color:#ccc;font-family:monospace;margin:10px 0 20px 20px;line-height:1.5;'>" + 
-                                           encodedContent + @"</div>";
+                            sectionsHtml += @"<div class='section-content'>" + encodedContent + @"</div>";
                         }
                     }
                 }
@@ -92,8 +104,8 @@ namespace DarkWebWebpageGenerator
     <link rel='stylesheet' type='text/css' href='css/style.css'>
     <script src='js/script.js'></script>
 </head>
-<body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
-<h1 style='color:#fff;text-align:center;font-family:monospace;'>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>
+<body" + bodyClass + @">" + bannerHtml + @"
+<h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>
 " + sectionsHtml + @"
 <pre>" + asciiArt + @"</pre>
 </body>
