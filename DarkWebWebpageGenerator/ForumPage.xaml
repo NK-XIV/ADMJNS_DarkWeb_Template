@@ -367,69 +367,7 @@
                                     <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}" 
                                              Margin="0,2,0,8" Width="200" HorizontalAlignment="Left"
-                                             ToolTip="Main navigation item title (e.g., Home, Forum, Marketplace)"/>
-
-                                    <!-- Sub-items Section -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
-                                        <TextBlock Text="Dropdown Sub-items:" Foreground="White" VerticalAlignment="Center"/>
-                                        <Button Content="Add Sub-item"
-                                                Click="CreateSubItemButton_Click"
-                                                Margin="15,0,0,0"
-                                                Padding="8,2"
-                                                Background="#28A745"
-                                                Foreground="White"
-                                                BorderThickness="0"
-                                                FontSize="11"
-                                                Height="22"
-                                                ToolTip="Add a dropdown menu item under this navigation title"/>
-                                    </StackPanel>
-
-                                    <ItemsControl ItemsSource="{Binding SubItems}" Margin="20,0,0,8">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Background="#2A2D3A" 
-                                                        CornerRadius="4" 
-                                                        Padding="8" 
-                                                        Margin="0,2"
-                                                        BorderBrush="#3A3F45" 
-                                                        BorderThickness="1">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="-" Foreground="#AAA" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                                        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                                                 Width="180" Margin="0,0,10,0"
-                                                                 ToolTip="Dropdown menu item title"/>
-                                                        <Button Content="Move Up"
-                                                                Click="SubItemMoveUpButton_Click"
-                                                                Background="#6C757D"
-                                                                Foreground="White"
-                                                                BorderThickness="0"
-                                                                Padding="6,2"
-                                                                Height="20"
-                                                                FontSize="10"
-                                                                Margin="0,0,4,0"/>
-                                                        <Button Content="Move Down"
-                                                                Click="SubItemMoveDownButton_Click"
-                                                                Background="#6C757D"
-                                                                Foreground="White"
-                                                                BorderThickness="0"
-                                                                Padding="6,2"
-                                                                Height="20"
-                                                                FontSize="10"
-                                                                Margin="0,0,4,0"/>
-                                                        <Button Content="Delete"
-                                                                Click="SubItemDeleteButton_Click"
-                                                                Background="#DC3545"
-                                                                Foreground="White"
-                                                                BorderThickness="0"
-                                                                Padding="6,2"
-                                                                Height="20"
-                                                                FontSize="10"/>
-                                                    </StackPanel>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                             ToolTip="Navigation item title (e.g., Home, Forum, Marketplace)"/>
 
                                     <!-- Navigation Item Footer buttons -->
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">

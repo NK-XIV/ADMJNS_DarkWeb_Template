@@ -48,22 +48,6 @@ namespace DarkWebWebpageGenerator
                     }
                 }
                 navItem.IsValid = ok;
-
-                // Validate sub-items
-                foreach (var subItem in navItem.SubItems)
-                {
-                    string[] subProps = { "Title" };
-                    foreach (var p in subProps)
-                    {
-                        var err = (subItem as IDataErrorInfo)[p];
-                        if (!string.IsNullOrEmpty(err))
-                        {
-                            ok = false;
-                            errorMessages.Add($"Navigation sub-item {subItem.Position + 1}: {err}");
-                        }
-                    }
-                    subItem.IsValid = ok;
-                }
             }
 
             // Validate posts (including timestamp validation)
@@ -325,80 +309,7 @@ namespace DarkWebWebpageGenerator
             ForumDataManager.UpdateNavigationPositions();
         }
 
-        private void CreateSubItemButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var navItem = (NavigationItem)button.DataContext;
-            var newSubItem = new NavigationSubItem { Title = "", Position = navItem.SubItems.Count };
-            navItem.SubItems.Add(newSubItem);
-        }
-
-        private void SubItemDeleteButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var subItem = (NavigationSubItem)button.DataContext;
-            
-            // Find the parent navigation item
-            foreach (var navItem in ForumDataManager.NavigationItems)
-            {
-                if (navItem.SubItems.Contains(subItem))
-                {
-                    navItem.SubItems.Remove(subItem);
-                    // Update positions
-                    for (int i = 0; i < navItem.SubItems.Count; i++)
-                        navItem.SubItems[i].Position = i;
-                    break;
-                }
-            }
-        }
-
-        private void SubItemMoveUpButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var subItem = (NavigationSubItem)button.DataContext;
-            
-            // Find the parent navigation item
-            foreach (var navItem in ForumDataManager.NavigationItems)
-            {
-                if (navItem.SubItems.Contains(subItem))
-                {
-                    var index = navItem.SubItems.IndexOf(subItem);
-                    if (index > 0)
-                    {
-                        navItem.SubItems.Move(index, index - 1);
-                        // Update positions
-                        for (int i = 0; i < navItem.SubItems.Count; i++)
-                            navItem.SubItems[i].Position = i;
-                    }
-                    break;
-                }
-            }
-        }
-
-        private void SubItemMoveDownButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var subItem = (NavigationSubItem)button.DataContext;
-            
-            // Find the parent navigation item
-            foreach (var navItem in ForumDataManager.NavigationItems)
-            {
-                if (navItem.SubItems.Contains(subItem))
-                {
-                    var index = navItem.SubItems.IndexOf(subItem);
-                    if (index < navItem.SubItems.Count - 1)
-                    {
-                        navItem.SubItems.Move(index, index + 1);
-                        // Update positions
-                        for (int i = 0; i < navItem.SubItems.Count; i++)
-                            navItem.SubItems[i].Position = i;
-                    }
-                    break;
-                }
-            }
-        }
-
-        // Changed from "Create Post" to "Create Comment"
+        // Comment event handlers
         private void CreateCommentButton_Click(object sender, RoutedEventArgs e)
         {
             var newComment = new ForumComment { Position = ForumDataManager.Comments.Count };
@@ -432,41 +343,6 @@ namespace DarkWebWebpageGenerator
             ForumDataManager.Comments.Add(newComment);
             
             // Refresh validation after adding comment
-            ForumDataManager.RefreshAllValidation();
-        }
-
-        private void MoveUpButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var post = (ForumPost)button.DataContext;
-            var index = ForumDataManager.Posts.IndexOf(post);
-            if (index > 0)
-            {
-                ForumDataManager.Posts.Move(index, index - 1);
-                ForumDataManager.UpdatePostPositions();
-                ForumDataManager.RefreshAllValidation();
-            }
-        }
-
-        private void MoveDownButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var post = (ForumPost)button.DataContext;
-            var index = ForumDataManager.Posts.IndexOf(post);
-            if (index < ForumDataManager.Posts.Count - 1)
-            {
-                ForumDataManager.Posts.Move(index, index + 1);
-                ForumDataManager.UpdatePostPositions();
-                ForumDataManager.RefreshAllValidation();
-            }
-        }
-
-        private void DeleteButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var post = (ForumPost)button.DataContext;
-            ForumDataManager.Posts.Remove(post);
-            ForumDataManager.UpdatePostPositions();
             ForumDataManager.RefreshAllValidation();
         }
 
@@ -505,7 +381,43 @@ namespace DarkWebWebpageGenerator
             ForumDataManager.RefreshAllValidation();
         }
 
-        // Add these event handlers to the ForumPage class
+        // Post event handlers
+        private void MoveUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            var index = ForumDataManager.Posts.IndexOf(post);
+            if (index > 0)
+            {
+                ForumDataManager.Posts.Move(index, index - 1);
+                ForumDataManager.UpdatePostPositions();
+                ForumDataManager.RefreshAllValidation();
+            }
+        }
+
+        private void MoveDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            var index = ForumDataManager.Posts.IndexOf(post);
+            if (index < ForumDataManager.Posts.Count - 1)
+            {
+                ForumDataManager.Posts.Move(index, index + 1);
+                ForumDataManager.UpdatePostPositions();
+                ForumDataManager.RefreshAllValidation();
+            }
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var post = (ForumPost)button.DataContext;
+            ForumDataManager.Posts.Remove(post);
+            ForumDataManager.UpdatePostPositions();
+            ForumDataManager.RefreshAllValidation();
+        }
+
+        // Tag event handlers
         private void CreateTagButton_Click(object sender, RoutedEventArgs e)
         {
             var button = (System.Windows.Controls.Button)sender;

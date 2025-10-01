@@ -133,8 +133,8 @@ namespace DarkWebWebpageGenerator
             // Replace post title
             htmlTemplate = ReplacePostTitle(htmlTemplate, mainPost.Subject);
 
-            // Replace post author
-            htmlTemplate = ReplacePostAuthor(htmlTemplate, mainPost.Username);
+            // Replace post author and timestamp
+            htmlTemplate = ReplacePostAuthorAndTimestamp(htmlTemplate, mainPost.Username, mainPost.Timestamp);
 
             // Replace post content
             htmlTemplate = ReplacePostText(htmlTemplate, mainPost.Content);
@@ -161,16 +161,19 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Replaces the post author in the template
+        /// Replaces the post author and timestamp in the template
         /// </summary>
-        private static string ReplacePostAuthor(string htmlTemplate, string username)
+        private static string ReplacePostAuthorAndTimestamp(string htmlTemplate, string username, DateTime timestamp)
         {
             if (string.IsNullOrWhiteSpace(username))
                 return htmlTemplate;
 
-            // Look for the author paragraph and replace the username
-            string pattern = @"(<p\s+class=[""']author[""']>Posted\s+by\s+<strong>)(.*?)(</strong></p>)";
-            string replacement = $"$1{username.Trim()}$3";
+            // Format the timestamp for display
+            string formattedTimestamp = FormatTimestamp(timestamp, "Posted");
+
+            // Look for the author paragraph and timestamp span, and replace both
+            string pattern = @"(<p\s+class=[""']author[""']>Posted\s+by\s+<strong>)(.*?)(</strong></p><span\s+class=[""']timestamp[""']>)(.*?)(</span>)";
+            string replacement = $"$1{username.Trim()}$3{formattedTimestamp}$5";
             
             return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -183,8 +186,8 @@ namespace DarkWebWebpageGenerator
             if (string.IsNullOrWhiteSpace(content))
                 return htmlTemplate;
 
-            // Look for the paragraph after the author line but before the tags
-            string pattern = @"(<p\s+class=[""']author[""']>.*?</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
+            // Look for the paragraph after the timestamp span but before the tags
+            string pattern = @"(</span>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
             string replacement = $"$1{content.Trim()}$3";
             
             return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
@@ -243,10 +246,14 @@ namespace DarkWebWebpageGenerator
             {
                 if (!string.IsNullOrWhiteSpace(comment.Username) && !string.IsNullOrWhiteSpace(comment.Content))
                 {
+                    // Format the timestamp for display
+                    string formattedTimestamp = FormatTimestamp(comment.Timestamp, "Replied");
+
                     commentsBuilder.AppendLine($@"
             <section class=""reply-box"">
                 <strong>{comment.Username.Trim()}:</strong>
                 <p>{comment.Content.Trim()}</p>
+                <p class=""timestamp"">{formattedTimestamp}</p>
             </section>");
                 }
             }
@@ -254,6 +261,44 @@ namespace DarkWebWebpageGenerator
             // Replace the existing reply-box section(s)
             string replyPattern = @"(\s*<section\s+class=[""']reply-box[""'][^>]*>.*?</section>)";
             return Regex.Replace(htmlTemplate, replyPattern, commentsBuilder.ToString(), RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Formats a timestamp for display in the forum
+        /// </summary>
+        /// <param name="timestamp">The timestamp to format</param>
+        /// <param name="action">The action text (e.g., "Posted" or "Replied")</param>
+        /// <returns>Formatted timestamp string</returns>
+        private static string FormatTimestamp(DateTime timestamp, string action)
+        {
+            // Format: "Posted on Aug 5th, 2025 15:32" or "Replied on Aug 5th, 2025 17:47"
+            string month = timestamp.ToString("MMM");
+            string day = GetDayWithSuffix(timestamp.Day);
+            string year = timestamp.Year.ToString();
+            string time = timestamp.ToString("HH:mm");
+
+            return $"{action} on {month} {day}, {year} {time}";
+        }
+
+        /// <summary>
+        /// Gets the day number with appropriate suffix (1st, 2nd, 3rd, 4th, etc.)
+        /// </summary>
+        /// <param name="day">The day number</param>
+        /// <returns>Day with suffix</returns>
+        private static string GetDayWithSuffix(int day)
+        {
+            if (day >= 11 && day <= 13)
+            {
+                return day + "th";
+            }
+            
+            switch (day % 10)
+            {
+                case 1: return day + "st";
+                case 2: return day + "nd";
+                case 3: return day + "rd";
+                default: return day + "th";
+            }
         }
 
         /// <summary>
