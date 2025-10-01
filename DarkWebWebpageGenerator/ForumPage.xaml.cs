@@ -152,11 +152,14 @@ namespace DarkWebWebpageGenerator
         {
             try
             {
+                // Get the banner setting from the checkbox
+                bool includeBanner = IncludeBannerCheckBox.IsChecked ?? true;
+
                 // Generate HTML content using the template and UI inputs
                 string htmlContent = ForumHtmlGenerator.GenerateHtml();
                 
-                // Generate CSS content using the CSS generator
-                string cssContent = ForumCssGenerator.GenerateCss();
+                // Generate CSS content using the CSS generator with banner toggle
+                string cssContent = ForumCssGenerator.GenerateCss(includeBanner);
 
                 // Generate JS content
                 string jsContent = ForumJsGenerator.GenerateJs();
@@ -268,9 +271,10 @@ namespace DarkWebWebpageGenerator
                 Directory.Delete(tempDir);
 
                 // Show success message
+                string bannerStatus = includeBanner ? "with exercise banner" : "without exercise banner";
                 string successMessage = !string.IsNullOrWhiteSpace(password) ? 
-                    "Exported successfully with password protection!" : 
-                    "Exported successfully!";
+                    $"Exported successfully {bannerStatus} with password protection!" : 
+                    $"Exported successfully {bannerStatus}!";
                 
                 System.Windows.MessageBox.Show(successMessage, "Export",
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
