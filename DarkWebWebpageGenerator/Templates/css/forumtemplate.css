@@ -60,6 +60,12 @@ main.exp_post {
   gap: 2rem;
 }
 
+.timestamp {
+  font-size: 10px;
+  color: #757575;
+}
+
+
 .content-column {
   display: flex;
   flex-direction: column;
