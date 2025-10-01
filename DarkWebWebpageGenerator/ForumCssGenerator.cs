@@ -12,8 +12,9 @@ namespace DarkWebWebpageGenerator
         /// <summary>
         /// Generates CSS content for the Forum page using the template file
         /// </summary>
+        /// <param name="includeBanner">Whether to include exercise banner CSS styles</param>
         /// <returns>CSS content as string</returns>
-        public static string GenerateCss()
+        public static string GenerateCss(bool includeBanner = true)
         {
             try
             {
@@ -30,30 +31,106 @@ namespace DarkWebWebpageGenerator
                 
                 string cssTemplate = File.ReadAllText(cssTemplatePath, Encoding.UTF8);
                 
-                // Add the exercise banner styles to the template CSS (without animation)
-                string exerciseBannerCss = @"
-
-/* Exercise banner styles - indicates this is not a real website */
-div[style*='background-color:#ff0000'] {
-    box-shadow: 0 0 20px #ff0000;
-    border-radius: 10px;
-}";
+                // Add the Advisory-style exercise banner CSS only if includeBanner is true
+                if (includeBanner)
+                {
+                    string exerciseBannerCss = GetExerciseBannerCss();
+                    return cssTemplate + exerciseBannerCss;
+                }
                 
-                return cssTemplate + exerciseBannerCss;
+                return cssTemplate;
             }
             catch (Exception ex)
             {
                 // Fallback CSS if template loading fails
-                return GenerateFallbackCss($"/* Error loading CSS template: {ex.Message} */");
+                return GenerateFallbackCss($"/* Error loading CSS template: {ex.Message} */", includeBanner);
             }
+        }
+        
+        /// <summary>
+        /// Gets the exercise banner CSS styles
+        /// </summary>
+        /// <returns>Exercise banner CSS as string</returns>
+        private static string GetExerciseBannerCss()
+        {
+            return @"
+/* Exercise Banner CSS */
+
+/* Exercise Banner Styles - Top Banner (Fixed Position) */
+#exercise-banner-top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #cc0000;
+    color: white;
+    text-align: center;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 0;
+    z-index: 9999;
+    border-bottom: 2px solid #ffffff;
+    margin: 0;
+}
+
+/* Exercise Banner Styles - Bottom Banner (Static Position) */
+#exercise-banner-bottom {
+    position: static;
+    width: 100%;
+    background-color: #cc0000;
+    color: white;
+    text-align: center;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 0;
+    border-top: 2px solid #ffffff;
+    margin: 20px 0 0 0;
+}
+
+/* Main banner text styling for both banners */
+#exercise-banner-top .banner-main,
+#exercise-banner-bottom .banner-main {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Subtitle text styling for both banners */
+#exercise-banner-top .banner-subtitle,
+#exercise-banner-bottom .banner-subtitle {
+    font-size: 12px;
+    font-weight: normal;
+    margin-top: 2px;
+}
+
+/* Body padding adjustment when banners are present */
+body.with-banner {
+    padding-top: 80px !important;
+    padding-bottom: 20px !important;
+    margin: 0 !important;
+}
+
+/* Ensure no gaps between top banner and header */
+body.with-banner header {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* Remove any default margins from the first element after body */
+body.with-banner > *:first-child:not(#exercise-banner-top) {
+    margin-top: 0 !important;
+}";
         }
         
         /// <summary>
         /// Generates fallback CSS if template loading fails
         /// </summary>
-        private static string GenerateFallbackCss(string errorComment)
+        /// <param name="errorComment">Error comment to include in CSS</param>
+        /// <param name="includeBanner">Whether to include exercise banner CSS styles</param>
+        private static string GenerateFallbackCss(string errorComment, bool includeBanner)
         {
-            return $@"{errorComment}
+            string baseCss = $@"{errorComment}
 
 body {{
     margin: 0;
@@ -66,13 +143,16 @@ body {{
 
 pre {{
     font-weight: bold;
-}}
+}}";
 
-/* Exercise banner styles - indicates this is not a real website */
-div[style*='background-color:#ff0000'] {{
-    box-shadow: 0 0 20px #ff0000;
-    border-radius: 10px;
-}}
+            // Add banner CSS if requested
+            string bannerCss = "";
+            if (includeBanner)
+            {
+                bannerCss = GetExerciseBannerCss();
+            }
+
+            string forumStyles = @"
 
 /* Basic forum styles */
 header {{
@@ -127,6 +207,8 @@ nav a:hover {{
     padding: 1rem;
     margin-top: 2rem;
 }}";
+
+            return baseCss + bannerCss + forumStyles;
         }
     }
 }

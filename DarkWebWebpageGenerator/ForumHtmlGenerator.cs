@@ -32,8 +32,8 @@ namespace DarkWebWebpageGenerator
                 // Replace comments/replies
                 htmlTemplate = ReplaceComments(htmlTemplate);
 
-                // Add exercise banners at top and bottom
-                htmlTemplate = AddExerciseBanners(htmlTemplate);
+                // Add Advisory-style exercise banners (top and bottom)
+                htmlTemplate = AddAdvisoryStyleExerciseBanners(htmlTemplate);
 
                 return htmlTemplate;
             }
@@ -45,25 +45,39 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Adds exercise banners at the top and bottom of the HTML template
+        /// Adds Advisory-style exercise banners at the top and bottom of the HTML template
         /// </summary>
-        private static string AddExerciseBanners(string htmlTemplate)
+        private static string AddAdvisoryStyleExerciseBanners(string htmlTemplate)
         {
-            // Define exercise banner HTML - big red text to indicate this is not a real website
-            string exerciseBanner = @"
-<div style='background-color:#ff0000;color:#ffffff;text-align:center;padding:20px;margin:10px 0;border:5px solid #cc0000;font-size:48px;font-weight:bold;font-family:Arial,sans-serif;text-shadow:2px 2px 4px #000000;'>
-    EXERCISE EXERCISE EXERCISE
-    <div style='font-size:24px;margin-top:10px;'>THIS IS NOT A REAL WEBSITE</div>
+            // Define Advisory-style exercise banner HTML for top (fixed position)
+            string topExerciseBanner = @"
+<!-- Exercise Banner - Top -->
+<div id='exercise-banner-top'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
 </div>";
 
-            // Add banner after opening body tag
+            // Define Advisory-style exercise banner HTML for bottom (static position)
+            string bottomExerciseBanner = @"
+<!-- Exercise Banner - Bottom -->
+<div id='exercise-banner-bottom'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
+</div>";
+
+            // Add 'with-banner' class to body tag for proper CSS styling
+            string bodyPattern = @"(<body[^>]*)(>)";
+            string bodyReplacement = "$1 class='with-banner'$2";
+            htmlTemplate = Regex.Replace(htmlTemplate, bodyPattern, bodyReplacement, RegexOptions.IgnoreCase);
+
+            // Add top banner after opening body tag
             string bodyOpenPattern = @"(<body[^>]*>)";
-            string bodyOpenReplacement = $"$1{exerciseBanner}";
+            string bodyOpenReplacement = $"$1{topExerciseBanner}";
             htmlTemplate = Regex.Replace(htmlTemplate, bodyOpenPattern, bodyOpenReplacement, RegexOptions.IgnoreCase);
 
-            // Add banner before closing body tag
+            // Add bottom banner before closing body tag
             string bodyClosePattern = @"(</body>)";
-            string bodyCloseReplacement = $"{exerciseBanner}$1";
+            string bodyCloseReplacement = $"{bottomExerciseBanner}$1";
             htmlTemplate = Regex.Replace(htmlTemplate, bodyClosePattern, bodyCloseReplacement, RegexOptions.IgnoreCase);
 
             return htmlTemplate;
@@ -260,14 +274,20 @@ namespace DarkWebWebpageGenerator
  \_\_/__..  \_\_/_ \_\_/ \_\_/__.__.
 ";
 
-            // Define exercise banner HTML - big red text to indicate this is not a real website
+            // Define Advisory-style exercise banner HTML with additional warning line
             string exerciseBanner = @"
-<div style='background-color:#ff0000;color:#ffffff;text-align:center;padding:20px;margin:10px 0;border:5px solid #cc0000;font-size:48px;font-weight:bold;font-family:Arial,sans-serif;text-shadow:2px 2px 4px #000000;'>
-    EXERCISE EXERCISE EXERCISE
-    <div style='font-size:24px;margin-top:10px;'>THIS IS NOT A REAL WEBSITE</div>
+<div id='exercise-banner-top'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
 </div>";
 
-            // Create HTML document with exercise banners at top and bottom, ASCII art, CSS link, and JS include
+            string bottomBanner = @"
+<div id='exercise-banner-bottom'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
+</div>";
+
+            // Create HTML document with Advisory-style exercise banners, ASCII art, CSS link, and JS include
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
@@ -276,11 +296,11 @@ namespace DarkWebWebpageGenerator
     <link rel='stylesheet' type='text/css' href='css/forumtemplate.css'>
     <script src='js/forumtemplate.js'></script>
 </head>
-<body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
+<body class='with-banner' style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
     exerciseBanner + @"
 <div style='color:#ff0000;'>" + errorMessage + @"</div>
-<pre>" + asciiArt + @"</pre>" + 
-    exerciseBanner + @"
+<pre>" + asciiArt + @"</pre>" +
+    bottomBanner + @"
 </body>
 </html>";
 
