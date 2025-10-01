@@ -29,8 +29,8 @@ namespace DarkWebWebpageGenerator
         private string _subCategory;
         public string SubCategory { get => _subCategory; set { _subCategory = value; OnPropertyChanged(nameof(SubCategory)); } }
 
-        private decimal _price;
-        public decimal Price { get => _price; set { _price = value; OnPropertyChanged(nameof(Price)); } }
+        private decimal? _price;
+        public decimal? Price { get => _price; set { _price = value; OnPropertyChanged(nameof(Price)); } }
 
         private string _description;
         public string Description { get => _description; set { _description = value; OnPropertyChanged(nameof(Description)); } }

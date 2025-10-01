@@ -69,8 +69,6 @@ namespace DarkWebWebpageGenerator
                 Directory.CreateDirectory(tempDir);
 
                 string htmlPath = Path.Combine(tempDir, "marketplace.html");
-                string cssPath = Path.Combine(tempDir, "MarketplaceTemplate.css");
-                string jsPath = Path.Combine(tempDir, "MarketplaceTemplate.js");
 
                 // ---- Load template HTML ----
                 string templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.html");
@@ -80,7 +78,7 @@ namespace DarkWebWebpageGenerator
                 var sbListings = new StringBuilder();
                 foreach (var listing in _listings)
                 {
-                    string fallbackImage = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.jpg");
+                    string fallbackImage = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
                     string imagePath = listing.Image != null
                         ? SaveImageTemp(listing.Image, tempDir, listing.ItemTitle)
                         : CopyFallbackImage(fallbackImage, tempDir);
@@ -98,13 +96,31 @@ namespace DarkWebWebpageGenerator
 </div>");
                 }
 
-                // ---- Replace placeholder ----
+                /// ---- Replace placeholder ----
                 string finalHtml = htmlTemplate.Replace("<!-- {{LISTINGS}} -->", sbListings.ToString());
                 File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
 
-                // ---- Copy CSS & JS ----
+                // ---- Copy CSS/JS ----
+                string cssFolder = Path.Combine(tempDir, "css");
+                string jsFolder = Path.Combine(tempDir, "js");
+                Directory.CreateDirectory(cssFolder);
+                Directory.CreateDirectory(jsFolder);
+
+                string cssPath = Path.Combine(cssFolder, "MarketplaceTemplate.css");
+                string jsPath = Path.Combine(jsFolder, "MarketplaceTemplate.js");
+
                 File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "css", "MarketplaceTemplate.css"), cssPath, true);
                 File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "js", "MarketplaceTemplate.js"), jsPath, true);
+
+                // ---- Ensure fallback always included ----
+                string imagesFolder = Path.Combine(tempDir, "images");
+                Directory.CreateDirectory(imagesFolder);
+
+                string fallbackSrc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
+                string fallbackDest = Path.Combine(imagesFolder, "NoImage.png");
+                if (File.Exists(fallbackSrc) && !File.Exists(fallbackDest))
+                    File.Copy(fallbackSrc, fallbackDest, true);
+
 
                 // ---- SaveFileDialog ----
                 var dialog = new SaveFileDialog
@@ -146,13 +162,17 @@ namespace DarkWebWebpageGenerator
                 {
                     zip.Password = password;
                     zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-
+                    
                     zip.AddFile(htmlPath, "");
-                    zip.AddFile(cssPath, "");
-                    zip.AddFile(jsPath, "");
+                    zip.AddFile(cssPath, "css");
+                    zip.AddFile(jsPath, "js");
 
-                    foreach (var file in Directory.GetFiles(tempDir, "*.png"))
-                        zip.AddFile(file, "");
+                    imagesFolder = Path.Combine(tempDir, "images");
+                    if (Directory.Exists(imagesFolder))
+                    {
+                        foreach (var file in Directory.GetFiles(imagesFolder))
+                            zip.AddFile(file, "images");
+                    }
 
                     zip.Save(dialog.FileName);
                 }
@@ -169,28 +189,34 @@ namespace DarkWebWebpageGenerator
             }
         }
 
+
+
+
+
+
         private string CopyFallbackImage(string sourcePath, string exportFolder)
         {
-            if (!File.Exists(sourcePath))
-                return "NoImage.jpg"; // if missing, still reference name
+            string imagesFolder = Path.Combine(exportFolder, "images");
+            Directory.CreateDirectory(imagesFolder);
 
             string fileName = Path.GetFileName(sourcePath);
-            string destPath = Path.Combine(exportFolder, fileName);
+            string destPath = Path.Combine(imagesFolder, fileName);
 
-            // Copy your fallback image into the export folder
-            File.Copy(sourcePath, destPath, true);
+            if (File.Exists(sourcePath))
+                File.Copy(sourcePath, destPath, true);
 
-            return fileName; // return just the name, so HTML uses <img src="NoImage.jpg">
+            return $"images/{fileName}"; // HTML relative path
         }
 
-
-        private string SaveImageTemp(ImageSource img, string folder, string name)
+        private string SaveImageTemp(ImageSource img, string exportFolder, string name)
         {
             var bitmap = img as BitmapSource;
-            if (bitmap == null) return "https://via.placeholder.com/120";
+
+            string imagesFolder = Path.Combine(exportFolder, "images");
+            Directory.CreateDirectory(imagesFolder);
 
             string safeName = string.Join("_", name.Split(Path.GetInvalidFileNameChars()));
-            string filePath = Path.Combine(folder, $"{safeName}.png");
+            string filePath = Path.Combine(imagesFolder, $"{safeName}.png");
 
             using (var fileStream = new FileStream(filePath, FileMode.Create))
             {
@@ -199,8 +225,27 @@ namespace DarkWebWebpageGenerator
                 encoder.Save(fileStream);
             }
 
-            return Path.GetFileName(filePath); // relative path inside the export zip
+            return $"images/{safeName}.png"; // HTML relative path
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         private void AddPanelButton_Click(object sender, RoutedEventArgs e)
         {
