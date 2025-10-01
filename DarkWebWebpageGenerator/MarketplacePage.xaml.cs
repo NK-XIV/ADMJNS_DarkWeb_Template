@@ -80,9 +80,10 @@ namespace DarkWebWebpageGenerator
                 var sbListings = new StringBuilder();
                 foreach (var listing in _listings)
                 {
+                    string fallbackImage = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.jpg");
                     string imagePath = listing.Image != null
                         ? SaveImageTemp(listing.Image, tempDir, listing.ItemTitle)
-                        : "https://via.placeholder.com/120";
+                        : CopyFallbackImage(fallbackImage, tempDir);
 
                     sbListings.AppendLine($@"
 <div class='product-row' data-category='{listing.Category}'>
@@ -102,8 +103,8 @@ namespace DarkWebWebpageGenerator
                 File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
 
                 // ---- Copy CSS & JS ----
-                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.css"), cssPath, true);
-                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.js"), jsPath, true);
+                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "css", "MarketplaceTemplate.css"), cssPath, true);
+                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "js", "MarketplaceTemplate.js"), jsPath, true);
 
                 // ---- SaveFileDialog ----
                 var dialog = new SaveFileDialog
@@ -158,7 +159,7 @@ namespace DarkWebWebpageGenerator
 
                 Directory.Delete(tempDir, true);
 
-                System.Windows.MessageBox.Show("Exported successfully with password protection!", "Export",
+                System.Windows.MessageBox.Show("Exported successfully!", "Export",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
@@ -167,6 +168,21 @@ namespace DarkWebWebpageGenerator
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        private string CopyFallbackImage(string sourcePath, string exportFolder)
+        {
+            if (!File.Exists(sourcePath))
+                return "NoImage.jpg"; // if missing, still reference name
+
+            string fileName = Path.GetFileName(sourcePath);
+            string destPath = Path.Combine(exportFolder, fileName);
+
+            // Copy your fallback image into the export folder
+            File.Copy(sourcePath, destPath, true);
+
+            return fileName; // return just the name, so HTML uses <img src="NoImage.jpg">
+        }
+
 
         private string SaveImageTemp(ImageSource img, string folder, string name)
         {

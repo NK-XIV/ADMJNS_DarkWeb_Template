@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   categoryWrappers.forEach(wrapper => {
     const categoryBtn = wrapper.querySelector(".category-btn");
-    const subcategories = wrapper.querySelector(".subcategories");
+      const subcategories = wrapper.querySelector(".subcategories");
 
     // Toggle subcategory visibility
     categoryBtn.addEventListener("click", () => {
