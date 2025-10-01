@@ -192,8 +192,12 @@ namespace DarkWebWebpageGenerator
                     zip.AddFile(cssPath, "css");
                     zip.AddFile(jsPath, "js");
 
-                    foreach (var file in Directory.GetFiles(imagesFolder))
-                        zip.AddFile(file, "images");
+                    if (Directory.Exists(imagesFolder)) {
+                        var files = Directory.GetFiles(imagesFolder);
+
+                        foreach (var file in files)
+                            zip.AddFile(file, "images");
+                    }
 
                     zip.Save(dialog.FileName);
                 }
@@ -209,30 +213,6 @@ namespace DarkWebWebpageGenerator
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
         private void AddPanelButton_Click(object sender, RoutedEventArgs e)
