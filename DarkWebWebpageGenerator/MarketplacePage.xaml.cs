@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace DarkWebWebpageGenerator
@@ -64,42 +65,47 @@ namespace DarkWebWebpageGenerator
         {
             try
             {
-                string asciiArt = @"
-                  _________________
-              _.-'_____  _________ _`.
-            .` ,'      ||         | `.`.
-          .` ,'        ||         |   `.`.
-        .`  /          ||         |  ,' ] `....___
-      _`__.'''''''''''''''''''''''`''''''''|..___ `-.._
-    .'                  [='                '     `'-.._`.
- ,:/.'''''''''''''''''''|''''''''''''''''''|'''''''''''\'
-  //||    _..._         |                  '    _..._  |)|
- /|//   ,',---.`.       |                  |  .',---.`.\>|
-(':/   //' .-. `\\      \_________________/  '/' .-. `\\|_)
- `-...'||  '-'  ||________,,,,,,,,,,,,,,,__.'||  '-'  ||-'
-       '.'.___.','                           '.'.___.','
-  LGB    '-.m.-'                               '-.m.-'
-";
-                string htmlContent = @"<!DOCTYPE html>
-<html>
-<head>
-    <meta charset='utf-8'>
-    <title>Marketplace ASCII Art</title>
-    <link rel='stylesheet' type='text/css' href='style.css'>
-    <script src='script.js'></script>
-</head>
-<body style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>
-<pre>" + asciiArt + @"</pre>
-</body>
-</html>";
+                string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+                Directory.CreateDirectory(tempDir);
 
-                string cssContent = @"body, pre {
-    font-weight: bold;
-}";
-                string jsContent = @"window.onload = function() {
-    alert('Welcome to the Marketplace ASCII Art page!');
-};";
+                string htmlPath = Path.Combine(tempDir, "marketplace.html");
+                string cssPath = Path.Combine(tempDir, "MarketplaceTemplate.css");
+                string jsPath = Path.Combine(tempDir, "MarketplaceTemplate.js");
 
+                // ---- Load template HTML ----
+                string templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.html");
+                string htmlTemplate = File.ReadAllText(templatePath);
+
+                // ---- Build product rows ----
+                var sbListings = new StringBuilder();
+                foreach (var listing in _listings)
+                {
+                    string imagePath = listing.Image != null
+                        ? SaveImageTemp(listing.Image, tempDir, listing.ItemTitle)
+                        : "https://via.placeholder.com/120";
+
+                    sbListings.AppendLine($@"
+<div class='product-row' data-category='{listing.Category}'>
+  <img src='{imagePath}' alt='{listing.ItemTitle}' class='product-img'>
+  <div class='product-info'>
+    <h3 class='item-name'>{listing.ItemTitle}</h3>
+    <p><strong>Seller:</strong> {listing.SellerName}</p>
+    <p><strong>From:</strong> {listing.SourceCountry} | <strong>To:</strong> {listing.DestinationCountry}</p>
+    <p><strong>Category:</strong> {listing.Category}</p>
+  </div>
+  <button class='buy-btn' data-price='{listing.Price} BTC'>Buy Now</button>
+</div>");
+                }
+
+                // ---- Replace placeholder ----
+                string finalHtml = htmlTemplate.Replace("<!-- {{LISTINGS}} -->", sbListings.ToString());
+                File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
+
+                // ---- Copy CSS & JS ----
+                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.css"), cssPath, true);
+                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.js"), jsPath, true);
+
+                // ---- SaveFileDialog ----
                 var dialog = new SaveFileDialog
                 {
                     Title = "Export Marketplace Page",
@@ -108,91 +114,51 @@ namespace DarkWebWebpageGenerator
                 };
                 if (dialog.ShowDialog() != DialogResult.OK) return;
 
-                string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-                Directory.CreateDirectory(tempDir);
-
-                string htmlPath = Path.Combine(tempDir, "marketplace.html");
-                string cssPath = Path.Combine(tempDir, "style.css");
-                string jsPath = Path.Combine(tempDir, "script.js");
-
-                File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
-                File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
-                File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
-
-                // Ask user if they want password protection
-                var passwordResult = System.Windows.MessageBox.Show(
-                    "Would you like to password protect the ZIP file?",
-                    "Password Protection",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
+                // ---- Prompt for password (required) ----
                 string password = "";
-                if (passwordResult == MessageBoxResult.Yes)
+                while (true)
                 {
-                    // Keep asking for password until user provides a valid one or cancels
-                    while (true)
+                    password = Microsoft.VisualBasic.Interaction.InputBox(
+                        "Enter a password for the ZIP file (required):",
+                        "ZIP Password",
+                        ""
+                    );
+
+                    if (password == null)
                     {
-                        // Prompt user for ZIP password
-                        password = Interaction.InputBox("Enter a password for the ZIP file:", "ZIP Password", "");
-                        
-                        // If user cancels password input, treat as no password
-                        if (password == null)
-                        {
-                            password = "";
-                            break;
-                        }
-
-                        // Validate password - must contain at least one non-whitespace character
-                        if (string.IsNullOrWhiteSpace(password))
-                        {
-                            var retryResult = System.Windows.MessageBox.Show(
-                                "Password cannot be empty or contain only whitespace characters. Please enter a valid password.\n\nWould you like to try again?",
-                                "Invalid Password",
-                                MessageBoxButton.YesNo,
-                                MessageBoxImage.Warning);
-
-                            if (retryResult == MessageBoxResult.No)
-                            {
-                                password = "";
-                                break;
-                            }
-                            // Continue loop to ask for password again
-                        }
-                        else
-                        {
-                            // Valid password entered, break the loop
-                            break;
-                        }
+                        System.Windows.MessageBox.Show("Export cancelled (password required).", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
                     }
+
+                    if (string.IsNullOrWhiteSpace(password))
+                    {
+                        System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
+                            MessageBoxButton.OK, MessageBoxImage.Warning);
+                        continue;
+                    }
+
+                    break;
                 }
 
-                // Create ZIP file with or without password protection
+                // ---- Always password protected ----
                 using (var zip = new ZipFile())
                 {
-                    // Only set password if user chose to and provided one
-                    if (!string.IsNullOrWhiteSpace(password))
-                    {
-                        zip.Password = password;
-                        zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                    }
-                    
+                    zip.Password = password;
+                    zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+
                     zip.AddFile(htmlPath, "");
                     zip.AddFile(cssPath, "");
                     zip.AddFile(jsPath, "");
+
+                    foreach (var file in Directory.GetFiles(tempDir, "*.png"))
+                        zip.AddFile(file, "");
+
                     zip.Save(dialog.FileName);
                 }
 
-                File.Delete(htmlPath);
-                File.Delete(cssPath);
-                File.Delete(jsPath);
-                Directory.Delete(tempDir);
+                Directory.Delete(tempDir, true);
 
-                // Show success message
-                string successMessage = !string.IsNullOrWhiteSpace(password) ? 
-                    "Exported successfully with password protection!" : 
-                    "Exported successfully!";
-                
-                System.Windows.MessageBox.Show(successMessage, "Export",
+                System.Windows.MessageBox.Show("Exported successfully with password protection!", "Export",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
@@ -200,6 +166,24 @@ namespace DarkWebWebpageGenerator
                 System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private string SaveImageTemp(ImageSource img, string folder, string name)
+        {
+            var bitmap = img as BitmapSource;
+            if (bitmap == null) return "https://via.placeholder.com/120";
+
+            string safeName = string.Join("_", name.Split(Path.GetInvalidFileNameChars()));
+            string filePath = Path.Combine(folder, $"{safeName}.png");
+
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                encoder.Save(fileStream);
+            }
+
+            return Path.GetFileName(filePath); // relative path inside the export zip
         }
 
         private void AddPanelButton_Click(object sender, RoutedEventArgs e)
