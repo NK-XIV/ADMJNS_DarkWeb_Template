@@ -78,8 +78,8 @@ namespace DarkWebWebpageGenerator
                 string imagesFolder = Path.Combine(tempDir, "images");
                 Directory.CreateDirectory(imagesFolder);
 
-
-
+                // ---- NoImage.png in export folder ----
+                bool fallbackCopied = false;
 
                 // ---- Build product rows ----
                 var sbListings = new StringBuilder();
@@ -105,16 +105,17 @@ namespace DarkWebWebpageGenerator
                     }
                     else
                     {
-                        // Use fallback NoImage.png
-                        string fallbackSrc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
-                        string fallbackDest = Path.Combine(imagesFolder, "NoImage.png");
-
-                        if (File.Exists(fallbackSrc) && !File.Exists(fallbackDest))
+                        if (!fallbackCopied)
                         {
-                            File.Copy(fallbackSrc, fallbackDest, true);
-                        }
+                            string fallbackSrc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
+                            string fallbackDest = Path.Combine(imagesFolder, "NoImage.png");
+                            if (File.Exists(fallbackSrc))
+                                File.Copy(fallbackSrc, fallbackDest, true);
 
-                        imagePath = "images/NoImage.png";
+                            fallbackCopied = true; // only copy once
+
+                        }
+                            imagePath = "images/NoImage.png";
                     }
 
                     sbListings.AppendLine($@"
