@@ -128,7 +128,7 @@
 
         <!-- CheckBox Style -->
         <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E8E8E8"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#484B51"/>
             <Setter Property="BorderBrush" Value="#7289DA"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -177,15 +177,17 @@
             <TextBlock Text="Security Advisory"
                        FontSize="20"
                        FontWeight="Bold"
-                       Foreground="#FFFFFF"
+                       Foreground="White"
                        VerticalAlignment="Center"/>
             
-            <!-- Add Banner Checkbox -->
+            <!-- Exercise Banner Toggle -->
             <CheckBox x:Name="AddBannerCheckBox"
-                      Content="Add Banner"
+                      Content="Include Exercise Banner"
                       FontSize="14"
                       Margin="0,10,0,0"
-                      VerticalAlignment="Center"/>
+                      VerticalAlignment="Center"
+                      IsChecked="True"
+                      ToolTip="Include or exclude the exercise banner in the exported HTML"/>
         </StackPanel>
 
         <!-- Content Area -->
