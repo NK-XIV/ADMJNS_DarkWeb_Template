@@ -5,7 +5,7 @@ using System.ComponentModel;
 namespace DarkWebWebpageGenerator
 {
     /// <summary>
-    /// Represents a navigation item with title and optional sub-items for dropdown functionality
+    /// Represents a navigation item with title for the forum navigation bar
     /// </summary>
     public class NavigationItem : INotifyPropertyChanged, IDataErrorInfo
     {
@@ -35,19 +35,6 @@ namespace DarkWebWebpageGenerator
             set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
         }
 
-        private ObservableCollection<NavigationSubItem> _subItems;
-        public ObservableCollection<NavigationSubItem> SubItems
-        {
-            get
-            {
-                if (_subItems == null)
-                {
-                    _subItems = new ObservableCollection<NavigationSubItem>();
-                }
-                return _subItems;
-            }
-        }
-
         public NavigationItem()
         {
             Title = "";
@@ -67,65 +54,6 @@ namespace DarkWebWebpageGenerator
                             return "Navigation title is required";
                         if (Title.Length > 50)
                             return "Navigation title must be 50 characters or less";
-                        break;
-                }
-                return null;
-            }
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-    }
-
-    /// <summary>
-    /// Represents a sub-item under a navigation item for dropdown functionality
-    /// </summary>
-    public class NavigationSubItem : INotifyPropertyChanged, IDataErrorInfo
-    {
-        protected void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        private string _title;
-        public string Title
-        {
-            get => _title;
-            set { _title = value; OnPropertyChanged(nameof(Title)); }
-        }
-
-        private int _position;
-        public int Position
-        {
-            get => _position;
-            set { _position = value; OnPropertyChanged(nameof(Position)); }
-        }
-
-        private bool _isValid = true;
-        public bool IsValid
-        {
-            get => _isValid;
-            set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
-        }
-
-        public NavigationSubItem()
-        {
-            Title = "";
-        }
-
-        // -------- IDataErrorInfo ----------
-        public string Error => null;
-
-        public string this[string columnName]
-        {
-            get
-            {
-                switch (columnName)
-                {
-                    case nameof(Title):
-                        if (string.IsNullOrWhiteSpace(Title))
-                            return "Sub-item title is required";
-                        if (Title.Length > 50)
-                            return "Sub-item title must be 50 characters or less";
                         break;
                 }
                 return null;
