@@ -81,6 +81,9 @@ namespace DarkWebWebpageGenerator
                 // ---- NoImage.png in export folder ----
                 bool fallbackCopied = false;
 
+                // Check if banner should be included
+                bool includeBanner = AddBannerCheckBox.IsChecked == true;
+
                 // ---- Build product rows ----
                 var sbListings = new StringBuilder();
                 foreach (var listing in _listings)
@@ -134,6 +137,21 @@ namespace DarkWebWebpageGenerator
                 /// ---- Replace placeholder ----
                 string finalHtml = htmlTemplate.Replace("<!-- {{LISTINGS}} -->", sbListings.ToString());
                 File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
+
+                string bannerHtml = @"
+<div class=""exercise-banner"">
+  <span>EXERCISE &nbsp; EXERCISE &nbsp; EXERCISE</span><br>
+  <small>THIS IS NOT A REAL WEBSITE</small>
+</div>
+";
+
+                /// ---- Add banner if needed ---- ///
+                if (includeBanner)
+                {
+                    string bannerPlaceholder = "<!-- {{BANNER}} -->";
+                    finalHtml = finalHtml.Replace(bannerPlaceholder, bannerHtml);
+                    File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
+                }
 
                 // ---- Copy CSS/JS ----
                 string cssFolder = Path.Combine(tempDir, "css");

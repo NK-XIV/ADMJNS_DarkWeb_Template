@@ -9,114 +9,116 @@
   <link href="https://fonts.googleapis.com/css2?family=Convergence&display=swap" rel="stylesheet">
 </head>
 <body>
-<header>
-  <h1>MARKET<br>PLACE</h1>
-  <nav>
-    <div class="nav-info">
-      <div><span class="label">Username:</span> <span>Chick Hicks</span></div>
-      <div><span class="label">Balance:</span> <span>12 345 <span class="btc">BTC</span></span></div>
-    </div>
-    <ul>
-      <li><a href="#">Account</a></li>
-      <li><a href="#">Support</a></li>
-      <li><a href="#">Logout</a></li>
-    </ul>
-  </nav>
-</header>
+    <!-- {{BANNER}} -->
+    <header>
+        <h1>MARKET<br>PLACE</h1>
+        <nav>
+            <div class="nav-info">
+                <div><span class="label">Username:</span> <span>Chick Hicks</span></div>
+                <div><span class="label">Balance:</span> <span>12 345 <span class="btc">BTC</span></span></div>
+            </div>
+            <ul>
+                <li><a href="#">Account</a></li>
+                <li><a href="#">Support</a></li>
+                <li><a href="#">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
 
-  <section class="searchBar">
-    <input type="text" id="searchBar" placeholder="Search">
-  </section>
-
- 
-
-<!-- ===== START: grid wrapper (replace the three sibling elements: filters, categories-box, productGrid) ===== -->
-<main class="marketplace-layout">
-
-  <!-- LEFT column: filters stacked with categories-box (keeps your existing markup inside) -->
-  <div class="left-column">
-    <!-- your original filters element (paste its contents here or keep the element) -->
-    <aside class="filters">
-      <div class="filters-header">
-        <h2>Filters</h2>
-      </div>
-      <div class="filters-body">
-        <button class="filter-btn" data-category="Price min:">PriceMin</button>
-        <button class="filter-btn" data-category="Rating">Rating</button>
-        <button class="filter-btn" data-category="Date listed">DateListed</button>
-        <button class="filter-btn" data-category="Availability">Availability</button>
-      </div>
-    </aside>
-
-    <!-- your existing categories-box below filters -->
-    <aside class="categories-box">
-      <div class="categories-header">
-        <h2>Categories</h2>
-      </div>
-      <div class="categories-body">
-      <div class="category-wrapper">
-        <button class="category-btn">Category 1</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 1.1</button>
-          <button class="subcategory-btn">Subcategory 1.2</button>
-        </div>
-      </div>
-
-      <div class="category-wrapper">
-        <button class="category-btn">Category 2</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 2.1</button>
-          <button class="subcategory-btn">Subcategory 2.2</button>
-        </div>
-      </div>
-
-      <div class="category-wrapper">
-        <button class="category-btn">Category 3</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 3.1</button>
-          <button class="subcategory-btn">Subcategory 3.2</button>
-        </div>
-      </div>
-
-      <div class="category-wrapper">
-        <button class="category-btn">Category 4</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 4.1</button>
-          <button class="subcategory-btn">Subcategory 4.2</button>
-        </div>
-      </div>
-    </div>
-    </aside>
-  </div>
-
-  <!-- RIGHT column: selected-categories + product-display (we'll wrap your productGrid inside product-display-box) -->
-  <div class="right-column">
-    <!-- Selected categories (keeps existing id selectedCategoriesList if you are using JS) -->
-    <section class="selected-categories">
-
-      <div id="selectedCategoriesList"></div>
-      <button id="clearCategories">Clear All</button>
+    <section class="searchBar">
+        <input type="text" id="searchBar" placeholder="Search">
     </section>
 
-    <!-- Product display box: wrap your existing main#productGrid contents into here -->
-    <section class="product-display-box">
 
-      <!-- keep your productGrid contents, but move into this container (I convert the existing main to a container div) -->
-      <div id="productGrid" class="product-list">
-        <!-- Example items - replace these with the exact product divs you already have -->
-          <div id="productGrid" class="product-list">
-              <!-- {{LISTINGS}} -->
-          </div>
-        <!-- Add your other existing product blocks here (or paste your current <div class="listing"> entries converted to .product-row). -->
-      </div>
-    </section>
-  </div>
 
-</main>
-<!-- ===== END grid wrapper ===== -->
+    <!-- ===== START: grid wrapper (replace the three sibling elements: filters, categories-box, productGrid) ===== -->
+    <main class="marketplace-layout">
 
-  <script src="js/MarketplaceTemplate.js"></script>
+        <!-- LEFT column: filters stacked with categories-box (keeps your existing markup inside) -->
+        <div class="left-column">
+            <!-- your original filters element (paste its contents here or keep the element) -->
+            <aside class="filters">
+                <div class="filters-header">
+                    <h2>Filters</h2>
+                </div>
+                <div class="filters-body">
+                    <button class="filter-btn" data-category="Price min:">PriceMin</button>
+                    <button class="filter-btn" data-category="Rating">Rating</button>
+                    <button class="filter-btn" data-category="Date listed">DateListed</button>
+                    <button class="filter-btn" data-category="Availability">Availability</button>
+                </div>
+            </aside>
 
+            <!-- your existing categories-box below filters -->
+            <aside class="categories-box">
+                <div class="categories-header">
+                    <h2>Categories</h2>
+                </div>
+                <div class="categories-body">
+                    <div class="category-wrapper">
+                        <button class="category-btn">Category 1</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Subcategory 1.1</button>
+                            <button class="subcategory-btn">Subcategory 1.2</button>
+                        </div>
+                    </div>
+
+                    <div class="category-wrapper">
+                        <button class="category-btn">Category 2</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Subcategory 2.1</button>
+                            <button class="subcategory-btn">Subcategory 2.2</button>
+                        </div>
+                    </div>
+
+                    <div class="category-wrapper">
+                        <button class="category-btn">Category 3</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Subcategory 3.1</button>
+                            <button class="subcategory-btn">Subcategory 3.2</button>
+                        </div>
+                    </div>
+
+                    <div class="category-wrapper">
+                        <button class="category-btn">Category 4</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Subcategory 4.1</button>
+                            <button class="subcategory-btn">Subcategory 4.2</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- RIGHT column: selected-categories + product-display (we'll wrap your productGrid inside product-display-box) -->
+        <div class="right-column">
+            <!-- Selected categories (keeps existing id selectedCategoriesList if you are using JS) -->
+            <section class="selected-categories">
+
+                <div id="selectedCategoriesList"></div>
+                <button id="clearCategories">Clear All</button>
+            </section>
+
+            <!-- Product display box: wrap your existing main#productGrid contents into here -->
+            <section class="product-display-box">
+
+                <!-- keep your productGrid contents, but move into this container (I convert the existing main to a container div) -->
+                <div id="productGrid" class="product-list">
+                    <!-- Example items - replace these with the exact product divs you already have -->
+                    <div id="productGrid" class="product-list">
+                        <!-- {{LISTINGS}} -->
+                    </div>
+                    <!-- Add your other existing product blocks here (or paste your current <div class="listing"> entries converted to .product-row). -->
+                </div>
+            </section>
+        </div>
+
+    </main>
+    <!-- ===== END grid wrapper ===== -->
+
+    <script src="js/MarketplaceTemplate.js"></script>
+
+    <!-- {{BANNER}} -->
 </body>
 </html>
 
