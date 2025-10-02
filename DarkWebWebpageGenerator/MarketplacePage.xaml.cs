@@ -62,8 +62,6 @@ namespace DarkWebWebpageGenerator
                 }
             };
 
-
-
             // Start with one empty listing
             _listings.Add(new Listing
             {
