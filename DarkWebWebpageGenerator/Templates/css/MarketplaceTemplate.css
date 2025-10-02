@@ -247,18 +247,18 @@ nav a {
     display: none;
     /* hidden by default */
     flex-direction: column;
-    margin-left: 1rem;
+    margin-left: 0rem;
     /* indent under category */
-    gap: 0.25rem;
+    gap: 0rem;
 }
 
 .subcategory-btn {
-    width: 95%;
-    background-color: #eef4ff;
+    width: 100%;
+    background-color: #FFFFFF;
     color: #225CC7;
-    border: 1px solid #225CC7;
-    border-radius: 6px;
-    padding: 0.5rem;
+    border: 0px;
+    padding: 1rem;
+    padding-left: 2rem;
     margin-top: 0.5rem;
     text-align: left;
     cursor: pointer;
