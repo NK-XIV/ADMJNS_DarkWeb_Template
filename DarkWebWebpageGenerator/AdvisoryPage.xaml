@@ -596,7 +596,11 @@
                                                                              AcceptsReturn="True"
                                                                              AcceptsTab="True"
                                                                              TextChanged="ContentRichTextBox_TextChanged"
-                                                                             Padding="8">
+                                                                             Loaded="ContentRichTextBox_Loaded"
+                                                                             Padding="8"
+                                                                             Block.LineHeight="Auto"
+                                                                             FontFamily="Segoe UI"
+                                                                             FontSize="14">
                                                                     <RichTextBox.Resources>
                                                                         <Style TargetType="ScrollBar">
                                                                             <Setter Property="Background" Value="#484B51"/>

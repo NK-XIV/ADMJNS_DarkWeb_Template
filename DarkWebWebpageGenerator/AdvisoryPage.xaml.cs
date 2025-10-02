@@ -878,5 +878,27 @@ namespace DarkWebWebpageGenerator
                 });
             }
         }
+
+        private void ContentRichTextBox_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.RichTextBox richTextBox)
+            {
+                // Ensure the RichTextBox has a proper document structure
+                if (richTextBox.Document == null)
+                {
+                    richTextBox.Document = new FlowDocument();
+                }
+                
+                // Clear any existing content and add a single paragraph
+                richTextBox.Document.Blocks.Clear();
+                richTextBox.Document.Blocks.Add(new Paragraph(new Run("Enter your content here...")));
+                
+                // Set proper line spacing
+                richTextBox.Document.LineHeight = double.NaN; // Auto line height
+                
+                // Ensure proper text wrapping
+                richTextBox.Document.PageWidth = richTextBox.ActualWidth > 0 ? richTextBox.ActualWidth - 20 : 400;
+            }
+        }
     }
 }
