@@ -62,15 +62,16 @@ namespace DarkWebWebpageGenerator
          \_____/                          \_____/
 ";
 
-            // Build banner HTML if requested
+            // Build banner HTML if requested - matches ForumPage styling exactly
             string bannerHtml = "";
             string bodyClass = "";
             if (includeBanner)
             {
                 bannerHtml = @"
-<!-- Exercise Banner -->
-<div id='exercise-banner'>
-    EXERCISE EXERCISE EXERCISE
+<!-- Exercise Banner - Top -->
+<div id='exercise-banner-top'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
 </div>";
                 bodyClass = " class='with-banner'";
             }
@@ -119,6 +120,18 @@ namespace DarkWebWebpageGenerator
                 }
             }
 
+            // Build bottom banner HTML if requested - matches ForumPage styling exactly
+            string bottomBannerHtml = "";
+            if (includeBanner)
+            {
+                bottomBannerHtml = @"
+<!-- Exercise Banner - Bottom -->
+<div id='exercise-banner-bottom'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
+</div>";
+            }
+
             // Build HTML content with advisory name as H1, metadata, sections as H2, ASCII art, link to CSS, and include JS
             string htmlContent = @"<!DOCTYPE html>
 <html>
@@ -131,7 +144,7 @@ namespace DarkWebWebpageGenerator
 <body" + bodyClass + @">" + bannerHtml + @"
 <h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>" + metadataHtml + @"
 " + sectionsHtml + @"
-<pre>" + asciiArt + @"</pre>
+<pre>" + asciiArt + @"</pre>" + bottomBannerHtml + @"
 </body>
 </html>";
 

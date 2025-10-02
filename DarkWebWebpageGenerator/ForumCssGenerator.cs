@@ -48,15 +48,15 @@ namespace DarkWebWebpageGenerator
         }
         
         /// <summary>
-        /// Gets the exercise banner CSS styles
+        /// Gets the exercise banner CSS styles with sticky positioning
         /// </summary>
         /// <returns>Exercise banner CSS as string</returns>
         private static string GetExerciseBannerCss()
         {
             return @"
-/* Exercise Banner CSS */
+/* Exercise Banner CSS - Sticky Positioning */
 
-/* Exercise Banner Styles - Top Banner (Fixed Position) */
+/* Exercise Banner Styles - Top Banner (Fixed to Top) */
 #exercise-banner-top {
     position: fixed;
     top: 0;
@@ -72,11 +72,14 @@ namespace DarkWebWebpageGenerator
     z-index: 9999;
     border-bottom: 2px solid #ffffff;
     margin: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Exercise Banner Styles - Bottom Banner (Static Position) */
+/* Exercise Banner Styles - Bottom Banner (Fixed to Bottom) */
 #exercise-banner-bottom {
-    position: static;
+    position: fixed;
+    bottom: 0;
+    left: 0;
     width: 100%;
     background-color: #cc0000;
     color: white;
@@ -85,8 +88,10 @@ namespace DarkWebWebpageGenerator
     font-size: 18px;
     font-weight: bold;
     padding: 10px 0;
+    z-index: 9999;
     border-top: 2px solid #ffffff;
-    margin: 20px 0 0 0;
+    margin: 0;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.3);
 }
 
 /* Main banner text styling for both banners */
@@ -94,6 +99,7 @@ namespace DarkWebWebpageGenerator
 #exercise-banner-bottom .banner-main {
     font-size: 18px;
     font-weight: bold;
+    line-height: 1.2;
 }
 
 /* Subtitle text styling for both banners */
@@ -102,13 +108,16 @@ namespace DarkWebWebpageGenerator
     font-size: 12px;
     font-weight: normal;
     margin-top: 2px;
+    line-height: 1.2;
 }
 
 /* Body padding adjustment when banners are present */
 body.with-banner {
     padding-top: 80px !important;
-    padding-bottom: 20px !important;
+    padding-bottom: 80px !important;
     margin: 0 !important;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
 /* Ensure no gaps between top banner and header */
@@ -120,6 +129,36 @@ body.with-banner header {
 /* Remove any default margins from the first element after body */
 body.with-banner > *:first-child:not(#exercise-banner-top) {
     margin-top: 0 !important;
+}
+
+/* Ensure main content doesn't overlap with fixed banners */
+body.with-banner main {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* Prevent content from being hidden behind bottom banner */
+body.with-banner > *:last-child:not(#exercise-banner-bottom) {
+    margin-bottom: 0 !important;
+}
+
+/* Ensure proper spacing for the content area */
+body.with-banner .content-col,
+body.with-banner main,
+body.with-banner .exp_post {
+    margin-bottom: 0 !important;
+    padding-bottom: 20px !important;
+}
+
+/* Handle scrollbar adjustments if needed */
+html {
+    overflow-x: hidden;
+}
+
+/* Ensure banners are always visible above other fixed elements */
+#exercise-banner-top,
+#exercise-banner-bottom {
+    pointer-events: auto;
 }";
         }
         
