@@ -1,6 +1,7 @@
 using Ionic.Zip;
 using Microsoft.VisualBasic;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -20,6 +21,8 @@ namespace DarkWebWebpageGenerator
         private ObservableCollection<Listing> _listings;
         public ICommand UploadImageCommand { get; }
 
+        public static Dictionary<string, List<string>> CategoryMap { get; private set; }
+
         public MarketplacePage()
         {
             InitializeComponent();
@@ -27,6 +30,46 @@ namespace DarkWebWebpageGenerator
             ListingsPanel.ItemsSource = _listings;
             UploadImageCommand = new RelayCommand<Listing>(UploadImage);
             this.DataContext = this;
+
+            // Initialize dictionary
+            CategoryMap = new Dictionary<string, List<string>>
+            {
+                { "Illicit Goods", new List<string>
+                    {
+                        "Counterfeit Goods (replica clothing, fake electronics)",
+                        "Stolen / Trafficked Property (resold electronics, stolen personal items)"
+                    }
+                },
+                { "Digital Contraband", new List<string>
+                    {
+                        "Stolen Personal Data (PII databases, leaked records)",
+                        "Account Access & Credentials (compromised online accounts)",
+                        "Pirated Media & Software (unauthorised copies, cracked software)"
+                    }
+                },
+                { "Fraud & Financial Instruments", new List<string>
+                    {
+                        "Counterfeit/Forged Documents (IDs, certificates — policy level)",
+                        "Fraud Servicing Items (scam kits, resume laundering services)",
+                        "Payment & Money-Movement Tools (escrow abuse, mule recruitment)"
+                    }
+                },
+                { "Illicit Services", new List<string>
+                    {
+                        "Social-engineering / Scam Services (scripts, SE kits)",
+                        "Forgery & Document Creation Services (for detection/legal study)",
+                        "Operational Support (shipping obfuscation, mule logistics)"
+                    }
+                },
+                { "Anonymity & Obfuscation Tools", new List<string>
+                    {
+                        "Financial Obfuscation (mixers, crypto-mixers)",
+                        "Communication/Anonymity Services (VPNs, proxies, anonymous email)"
+                    }
+                }
+            };
+
+
 
             // Start with one empty listing
             _listings.Add(new Listing

@@ -124,12 +124,17 @@
                                 </StackPanel>
 
                                 <TextBlock Text="Category:" Foreground="White"/>
-                                <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}"/>
+                                <ComboBox ItemsSource="{Binding DataContext.CategoryMap.Keys, RelativeSource={RelativeSource AncestorType=Page}}"
+          SelectedItem="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+          Width="250" Margin="0,2,0,8"/>
 
                                 <TextBlock Text="Sub-Category:" Foreground="White"/>
-                                <TextBox Text="{Binding SubCategory, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}"/>
+                                <ComboBox ItemsSource="{Binding SubCategories}"
+          SelectedItem="{Binding SubCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+          ToolTip="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"
+          Width="250" Margin="0,2,0,8"/>
 
                                 <TextBlock Text="Price (BTC):" Foreground="White"/>
                                 <TextBox Width="120"
