@@ -12,10 +12,45 @@ using System.ComponentModel;        // For INotifyPropertyChanged
 using System.Windows.Documents;     // For FlowDocument and text formatting
 using System.Collections.Generic;      // Add this using directive at the top
 using System.Windows.Media;         // Add this using directive for VisualTreeHelper
+using System.Globalization;
+using System.Windows.Data;
+using System.Linq; // Add this using directive at the top of the file
 using WpfRichTextBox = System.Windows.Controls.RichTextBox; // Alias for WPF RichTextBox
+using WpfToolBar = System.Windows.Controls.ToolBar; // Add an explicit using directive for WPF ToolBar
 
 namespace DarkWebWebpageGenerator
 {
+    /// <summary>
+    /// Boolean to Visibility converter for data binding
+    /// </summary>
+    public class BooleanToVisibilityConverter : IValueConverter
+    {
+        public static readonly BooleanToVisibilityConverter Instance = new BooleanToVisibilityConverter();
+        public static readonly BooleanToVisibilityConverter InverseInstance = new BooleanToVisibilityConverter { Inverse = true };
+
+        public bool Inverse { get; set; }
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is bool boolValue)
+            {
+                bool result = Inverse ? !boolValue : boolValue;
+                return result ? Visibility.Visible : Visibility.Collapsed;
+            }
+            return Visibility.Collapsed;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is Visibility visibility)
+            {
+                bool result = visibility == Visibility.Visible;
+                return Inverse ? !result : result;
+            }
+            return false;
+        }
+    }
+
     /// <summary>
     /// Interaction logic for AdvisoryPage.xaml
     /// </summary>
@@ -34,17 +69,99 @@ namespace DarkWebWebpageGenerator
         {
             Sections.Add(new AdvisorySection
             {
-                Title = $"Section {Sections.Count + 1}",
-                Content = "Enter your content here..."
+                Title = $"Section {Sections.Count + 1}"
             });
+        }
+
+        private void AddContentButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is AdvisorySection section)
+            {
+                section.ContentItems.Add(new ContentItem
+                {
+                    Content = "Enter your content here...",
+                    IsSubHeading = false
+                });
+            }
+        }
+
+        private void AddSubHeadingButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is AdvisorySection section)
+            {
+                section.ContentItems.Add(new ContentItem
+                {
+                    SubHeading = "Enter sub heading here...",
+                    IsSubHeading = true
+                });
+            }
+        }
+
+        private void MoveContentUpButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is ContentItem contentItem)
+            {
+                // Find the parent section
+                var section = FindParentSection(contentItem);
+                if (section != null)
+                {
+                    int index = section.ContentItems.IndexOf(contentItem);
+                    if (index > 0)
+                    {
+                        section.ContentItems.Move(index, index - 1);
+                    }
+                }
+            }
+        }
+
+        private void MoveContentDownButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is ContentItem contentItem)
+            {
+                // Find the parent section
+                var section = FindParentSection(contentItem);
+                if (section != null)
+                {
+                    int index = section.ContentItems.IndexOf(contentItem);
+                    if (index < section.ContentItems.Count - 1)
+                    {
+                        section.ContentItems.Move(index, index + 1);
+                    }
+                }
+            }
+        }
+
+        private void DeleteContentButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button button && button.DataContext is ContentItem contentItem)
+            {
+                // Find the parent section
+                var section = FindParentSection(contentItem);
+                if (section != null)
+                {
+                    section.ContentItems.Remove(contentItem);
+                }
+            }
+        }
+
+        private AdvisorySection FindParentSection(ContentItem contentItem)
+        {
+            foreach (var section in Sections)
+            {
+                if (section.ContentItems.Contains(contentItem))
+                {
+                    return section;
+                }
+            }
+            return null;
         }
 
         private void ContentRichTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (sender is System.Windows.Controls.RichTextBox richTextBox && richTextBox.DataContext is AdvisorySection section)
+            if (sender is System.Windows.Controls.RichTextBox richTextBox && richTextBox.DataContext is ContentItem contentItem)
             {
-                // Extract HTML content from the RichTextBox and store it in the section
-                section.Content = ExtractHtmlContentFromRichTextBox(richTextBox);
+                // Extract HTML content from the RichTextBox and store it in the content item
+                contentItem.Content = ExtractHtmlContentFromRichTextBox(richTextBox);
             }
         }
 
@@ -99,7 +216,7 @@ namespace DarkWebWebpageGenerator
                                 // Check for formatting
                                 bool isBold = run.FontWeight == FontWeights.Bold;
                                 bool isItalic = run.FontStyle == FontStyles.Italic;
-                                bool isUnderlined = run.TextDecorations.Contains(TextDecorations.Underline[0]);
+                                bool isUnderlined = run.TextDecorations != null && run.TextDecorations.Contains(TextDecorations.Underline[0]);
                                 
                                 if (isBold) htmlContent.Append("<strong>");
                                 if (isItalic) htmlContent.Append("<em>");
@@ -140,6 +257,25 @@ namespace DarkWebWebpageGenerator
                                             string linkText = new TextRange(hyperlink.ContentStart, hyperlink.ContentEnd).Text;
                                             string url = hyperlink.NavigateUri?.ToString() ?? "#";
                                             htmlContent.Append($"<a href=\"{System.Net.WebUtility.HtmlEncode(url)}\" target=\"_blank\">{System.Net.WebUtility.HtmlEncode(linkText)}</a>");
+                                        }
+                                        else if (inline is Run run)
+                                        {
+                                            string text = run.Text;
+                                            
+                                            // Check for formatting in list items
+                                            bool isBold = run.FontWeight == FontWeights.Bold;
+                                            bool isItalic = run.FontStyle == FontStyles.Italic;
+                                            bool isUnderlined = run.TextDecorations != null && run.TextDecorations.Contains(TextDecorations.Underline[0]);
+                                            
+                                            if (isBold) htmlContent.Append("<strong>");
+                                            if (isItalic) htmlContent.Append("<em>");
+                                            if (isUnderlined) htmlContent.Append("<u>");
+                                            
+                                            htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
+                                            
+                                            if (isUnderlined) htmlContent.Append("</u>");
+                                            if (isItalic) htmlContent.Append("</em>");
+                                            if (isBold) htmlContent.Append("</strong>");
                                         }
                                         else
                                         {
@@ -227,7 +363,7 @@ namespace DarkWebWebpageGenerator
                 UpdateAllSectionContent();
                 
                 // Create section data with titles and content
-                var sectionData = new List<(string Title, string Content)>(); // FIX: List<T> requires System.Collections.Generic
+                var sectionData = new List<(string Title, string Content)>();
 
                 foreach (var section in Sections)
                 {
@@ -299,18 +435,22 @@ namespace DarkWebWebpageGenerator
                             break;
                         }
 
-                        // Validate password - must contain at least one non-whitespace character
-                        if (string.IsNullOrWhiteSpace(password))
+                        // Validating password complexity: at least 8 characters, includes uppercase, lowercase, digit, and special char
+                        if (password.Length < 8 || 
+                            !password.Any(char.IsUpper) || 
+                            !password.Any(char.IsLower) || 
+                            !password.Any(char.IsDigit) || 
+                            !password.Any(ch => "!@#$%^&*()_+[]{}|;':\",./<>?".Contains(ch)))
                         {
                             var retryResult = System.Windows.MessageBox.Show(
-                                "Password cannot be empty or contain only whitespace characters. Please enter a valid password.\n\nWould you like to try again?",
+                                "Password must be at least 8 characters long and include upper/lowercase letters, digits, and special characters.\n\nWould you like to try again?",
                                 "Invalid Password",
                                 MessageBoxButton.YesNo,
                                 MessageBoxImage.Warning);
 
                             if (retryResult == MessageBoxResult.No)
                             {
-                                password = "";
+                                password = ""; // No password
                                 break;
                             }
                             // Continue loop to ask for password again
@@ -364,29 +504,80 @@ namespace DarkWebWebpageGenerator
             }
         }
 
-        // Formatting button event handlers
+        // Enhanced formatting button event handlers with toggle functionality
         private void BoldButton_Click(object sender, RoutedEventArgs e)
         {
-            // Find the focused RichTextBox and apply bold formatting
-            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb && sender is System.Windows.Controls.Button button)
             {
-                rtb.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold);
+                // Check current formatting state
+                var currentValue = rtb.Selection.GetPropertyValue(TextElement.FontWeightProperty);
+                bool isBold = currentValue != DependencyProperty.UnsetValue && 
+                             (FontWeight)currentValue == FontWeights.Bold;
+                
+                // Toggle bold formatting
+                if (isBold)
+                {
+                    rtb.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Normal);
+                    // Update button appearance to show it's off
+                    button.Background = new SolidColorBrush(Color.FromRgb(72, 75, 81)); // #484B51
+                }
+                else
+                {
+                    rtb.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold);
+                    // Update button appearance to show it's on
+                    button.Background = new SolidColorBrush(Color.FromRgb(114, 137, 218)); // #7289DA
+                }
             }
         }
 
         private void ItalicButton_Click(object sender, RoutedEventArgs e)
         {
-            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb && sender is System.Windows.Controls.Button button)
             {
-                rtb.Selection.ApplyPropertyValue(TextElement.FontStyleProperty, FontStyles.Italic);
+                // Check current formatting state
+                var currentValue = rtb.Selection.GetPropertyValue(TextElement.FontStyleProperty);
+                bool isItalic = currentValue != DependencyProperty.UnsetValue && 
+                               (FontStyle)currentValue == FontStyles.Italic;
+                
+                // Toggle italic formatting
+                if (isItalic)
+                {
+                    rtb.Selection.ApplyPropertyValue(TextElement.FontStyleProperty, FontStyles.Normal);
+                    // Update button appearance to show it's off
+                    button.Background = new SolidColorBrush(Color.FromRgb(72, 75, 81)); // #484B51
+                }
+                else
+                {
+                    rtb.Selection.ApplyPropertyValue(TextElement.FontStyleProperty, FontStyles.Italic);
+                    // Update button appearance to show it's on
+                    button.Background = new SolidColorBrush(Color.FromRgb(114, 137, 218)); // #7289DA
+                }
             }
         }
 
         private void UnderlineButton_Click(object sender, RoutedEventArgs e)
         {
-            if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
+            if (FindFocusedRichTextBox() is WpfRichTextBox rtb && sender is System.Windows.Controls.Button button)
             {
-                rtb.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, TextDecorations.Underline);
+                // Check current formatting state
+                var currentValue = rtb.Selection.GetPropertyValue(Inline.TextDecorationsProperty);
+                bool isUnderlined = currentValue != DependencyProperty.UnsetValue && 
+                                   currentValue is TextDecorationCollection decorations &&
+                                   decorations.Contains(TextDecorations.Underline[0]);
+                
+                // Toggle underline formatting
+                if (isUnderlined)
+                {
+                    rtb.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, null);
+                    // Update button appearance to show it's off
+                    button.Background = new SolidColorBrush(Color.FromRgb(72, 75, 81)); // #484B51
+                }
+                else
+                {
+                    rtb.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, TextDecorations.Underline);
+                    // Update button appearance to show it's on
+                    button.Background = new SolidColorBrush(Color.FromRgb(114, 137, 218)); // #7289DA
+                }
             }
         }
 
@@ -474,7 +665,7 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Updates all section content by extracting HTML content from their corresponding RichTextBoxes
+        /// Updates all section content by extracting HTML content from their corresponding RichTextBoxes and table data
         /// </summary>
         private void UpdateAllSectionContent()
         {
@@ -485,11 +676,14 @@ namespace DarkWebWebpageGenerator
                 
                 foreach (var rtb in richTextBoxes)
                 {
-                    if (rtb.DataContext is AdvisorySection section)
+                    if (rtb.DataContext is ContentItem contentItem && !contentItem.IsTable && !contentItem.IsSubHeading)
                     {
-                        section.Content = ExtractHtmlContentFromRichTextBox(rtb);
+                        contentItem.Content = ExtractHtmlContentFromRichTextBox(rtb);
                     }
                 }
+
+                // Update table data by ensuring all table cells are captured
+                UpdateAllTableData();
             }
             catch (Exception ex)
             {
@@ -499,8 +693,141 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Helper method to find all child controls of a specific type
+        /// Updates all table data by ensuring changes are captured from TextBox controls
         /// </summary>
+        private void UpdateAllTableData()
+        {
+            try
+            {
+                // Find all table TextBox controls and update their corresponding data
+                var tableTextBoxes = FindVisualChildren<System.Windows.Controls.TextBox>(SectionsPanel)
+                    .Where(tb => 
+                    {
+                        var contentItem = FindVisualParent<Border>(tb)?.DataContext as ContentItem;
+                        return contentItem?.IsTable == true;
+                    });
+
+                foreach (var textBox in tableTextBoxes)
+                {
+                    // Get the data context which should be the string value in the table
+                    var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
+                    if (contentItem?.IsTable == true && contentItem.TableData != null)
+                    {
+                        // Find the position of this textbox in the table structure
+                        var rowIndex = GetRowIndex(textBox, contentItem);
+                        var colIndex = GetColumnIndex(textBox, contentItem);
+                        
+                        if (rowIndex >= 0 && colIndex >= 0 && 
+                            rowIndex < contentItem.TableData.Count && 
+                            colIndex < contentItem.TableData[rowIndex].Count)
+                        {
+                            // Update the table data with current textbox value
+                            contentItem.TableData[rowIndex][colIndex] = textBox.Text ?? "";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating table data: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Helper method to find row index of a TextBox within a table
+        /// </summary>
+        private int GetRowIndex(System.Windows.Controls.TextBox textBox, ContentItem contentItem)
+        {
+            try
+            {
+                // Navigate up the visual tree to find the row container
+                var rowContainer = FindVisualParent<System.Windows.Controls.ItemsControl>(textBox);
+                if (rowContainer?.Parent is System.Windows.Controls.ItemsControl tableContainer)
+                {
+                    // Find which row this textbox belongs to
+                    for (int i = 0; i < contentItem.TableData.Count; i++)
+                    {
+                        var rowElement = tableContainer.ItemContainerGenerator.ContainerFromIndex(i) as FrameworkElement;
+                        if (rowElement != null && IsVisualChild(rowElement, textBox))
+                        {
+                            return i;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore errors in helper method
+            }
+            return -1;
+        }
+
+        /// <summary>
+        /// Helper method to find column index of a TextBox within a table row
+        /// </summary>
+        private int GetColumnIndex(System.Windows.Controls.TextBox textBox, ContentItem contentItem)
+        {
+            try
+            {
+                var rowContainer = FindVisualParent<System.Windows.Controls.ItemsControl>(textBox);
+                if (rowContainer != null)
+                {
+                    var rowIndex = GetRowIndex(textBox, contentItem);
+                    if (rowIndex >= 0 && rowIndex < contentItem.TableData.Count)
+                    {
+                        var row = contentItem.TableData[rowIndex];
+                        for (int j = 0; j < row.Count; j++)
+                        {
+                            var cellElement = rowContainer.ItemContainerGenerator.ContainerFromIndex(j) as FrameworkElement;
+                            if (cellElement != null && IsVisualChild(cellElement, textBox))
+                            {
+                                return j;
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore errors in helper method
+            }
+            return -1;
+        }
+
+        /// <summary>
+        /// Helper method to check if a child element is contained within a parent element
+        /// </summary>
+        private bool IsVisualChild(DependencyObject parent, DependencyObject child)
+        {
+            try
+            {
+                while (child != null && child != parent)
+                {
+                    child = VisualTreeHelper.GetParent(child);
+                }
+                return child == parent;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void TableCell_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.TextBox textBox)
+            {
+                // Find the parent ContentItem to trigger property change notification
+                var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
+                if (contentItem != null && contentItem.IsTable)
+                {
+                    // Force the Content property to recalculate by triggering property change
+                    contentItem.OnPropertyChanged(nameof(ContentItem.TableData));
+                }
+            }
+        }
+
+        // Add this helper method to your AdvisoryPage class
         private static IEnumerable<T> FindVisualChildren<T>(DependencyObject depObj) where T : DependencyObject
         {
             if (depObj != null)
@@ -508,9 +835,9 @@ namespace DarkWebWebpageGenerator
                 for (int i = 0; i < VisualTreeHelper.GetChildrenCount(depObj); i++)
                 {
                     DependencyObject child = VisualTreeHelper.GetChild(depObj, i);
-                    if (child != null && child is T)
+                    if (child is T t)
                     {
-                        yield return (T)child;
+                        yield return t;
                     }
 
                     foreach (T childOfChild in FindVisualChildren<T>(child))
@@ -518,6 +845,37 @@ namespace DarkWebWebpageGenerator
                         yield return childOfChild;
                     }
                 }
+            }
+        }
+
+        // Add this helper method to your AdvisoryPage class (or as a static utility if preferred)
+        private static T FindVisualParent<T>(DependencyObject child) where T : DependencyObject
+        {
+            DependencyObject parentObject = VisualTreeHelper.GetParent(child);
+            while (parentObject != null)
+            {
+                if (parentObject is T parent)
+                    return parent;
+                parentObject = VisualTreeHelper.GetParent(parentObject);
+            }
+            return null;
+        }
+
+        private void AddTableButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as System.Windows.Controls.Button;
+            var section = button?.DataContext as AdvisorySection;
+            if (section != null)
+            {
+                section.ContentItems.Add(new ContentItem
+                {
+                    IsTable = true,
+                    TableData = new ObservableCollection<ObservableCollection<string>>
+                    {
+                        new ObservableCollection<string> { "Header 1", "Header 2" },
+                        new ObservableCollection<string> { "Row 1 Col 1", "Row 1 Col 2" }
+                    }
+                });
             }
         }
     }

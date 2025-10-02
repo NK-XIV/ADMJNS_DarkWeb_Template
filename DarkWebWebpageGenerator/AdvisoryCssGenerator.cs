@@ -44,12 +44,107 @@ h2 {
     font-size: 1.5em;
 }
 
+/* Sub-heading style (h3) */
+h3 {
+    color: #ccc;
+    text-align: left;
+    font-family: monospace;
+    font-weight: bold;
+    margin: 15px 0 10px 0;
+    font-size: 1.3em;
+}
+
 /* Section content style */
 .section-content {
     color: #ccc;
     font-family: monospace;
     margin: 10px 0 20px 20px;
     line-height: 1.5;
+}
+
+/* Enhanced formatting styles for rich text content */
+.section-content p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+/* Bold text styling - ensuring visibility */
+.section-content strong,
+.section-content b,
+strong,
+b {
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+/* Italic text styling */
+.section-content em,
+.section-content i,
+em,
+i {
+    font-style: italic;
+    color: #f0f0f0;
+}
+
+/* Underlined text styling */
+.section-content u,
+u {
+    text-decoration: underline;
+    text-decoration-color: #7289DA;
+}
+
+/* Link styling within content */
+.section-content a,
+a {
+    color: #7289DA;
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+.section-content a:hover,
+a:hover {
+    color: #5B6EAE;
+    text-shadow: 0 0 2px rgba(114, 137, 218, 0.5);
+}
+
+/* List styling */
+.section-content ul,
+.section-content ol,
+ul,
+ol {
+    margin: 15px 0;
+    padding-left: 30px;
+    color: #ccc;
+}
+
+.section-content li,
+li {
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+/* Ensure nested formatting is preserved */
+.section-content li strong,
+.section-content li b,
+li strong,
+li b {
+    font-weight: bold;
+    color: #fff;
+}
+
+.section-content li em,
+.section-content li i,
+li em,
+li i {
+    font-style: italic;
+    color: #f0f0f0;
+}
+
+.section-content li u,
+li u {
+    text-decoration: underline;
+    text-decoration-color: #7289DA;
 }
 
 /* Advisory metadata styling */
@@ -123,7 +218,81 @@ h2 {
                 bannerCss = GetExerciseBannerCss();
             }
 
-            return baseCss + bannerCss;
+            string tableCss = @"
+/* Table styling */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0;
+    background: #2C2F33;
+    border: 1px solid #7289DA;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+table th,
+table td {
+    border: 1px solid #484B51;
+    padding: 12px 15px;
+    text-align: left;
+    font-family: monospace;
+    color: #ccc;
+    vertical-align: top;
+}
+
+table th {
+    background: #484B51;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 2px solid #7289DA;
+}
+
+table tr:nth-child(even) {
+    background: rgba(114, 137, 218, 0.1);
+}
+
+table tr:hover {
+    background: rgba(114, 137, 218, 0.2);
+}
+
+/* Ensure table text formatting is preserved */
+table th strong,
+table td strong,
+table th b,
+table td b {
+    font-weight: bold;
+    color: #fff;
+}
+
+table th em,
+table td em,
+table th i,
+table td i {
+    font-style: italic;
+    color: #f0f0f0;
+}
+
+table th u,
+table td u {
+    text-decoration: underline;
+    text-decoration-color: #7289DA;
+}
+
+table th a,
+table td a {
+    color: #7289DA;
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+table th a:hover,
+table td a:hover {
+    color: #5B6EAE;
+    text-shadow: 0 0 2px rgba(114, 137, 218, 0.5);
+}";
+
+            return baseCss + tableCss + bannerCss;
         }
 
         /// <summary>

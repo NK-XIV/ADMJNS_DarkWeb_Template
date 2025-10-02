@@ -294,7 +294,7 @@
                                     BorderBrush="#7289DA"
                                     BorderThickness="1">
                                 <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                                         <TextBlock Text="Section Title:"
                                                    Foreground="#F0F0F0"
                                                    FontSize="14"
@@ -311,90 +311,327 @@
                                                  Width="300"/>
                                     </StackPanel>
                                     
-                                    <!-- Rich Text Content Area -->
-                                    <StackPanel Margin="0,0,0,10">
-                                        <TextBlock Text="Content:"
-                                                   Foreground="#F0F0F0"
-                                                   FontSize="14"
-                                                   FontWeight="Bold"
-                                                   Margin="0,0,0,5"/>
+                                    <!-- Content Items Area -->
+                                    <StackPanel Margin="0,0,0,15">
+                                        <!-- Updated buttons row with Add Table button -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <Button Content="Add Content"
+                                                    Click="AddContentButton_Click"
+                                                    Padding="10,4"
+                                                    Margin="0,0,10,0"
+                                                    Background="#4CAF50"
+                                                    Foreground="#FFFFFF"
+                                                    BorderThickness="0"
+                                                    FontWeight="Bold"
+                                                    Cursor="Hand">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="{TemplateBinding Background}" 
+                                                                            CornerRadius="4"
+                                                                            BorderThickness="0">
+                                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                                          VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Background" Value="#45A049"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Content="Add Sub Heading"
+                                                    Click="AddSubHeadingButton_Click"
+                                                    Padding="10,4"
+                                                    Margin="0,0,10,0"
+                                                    Background="#FF9800"
+                                                    Foreground="#FFFFFF"
+                                                    BorderThickness="0"
+                                                    FontWeight="Bold"
+                                                    Cursor="Hand">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="{TemplateBinding Background}" 
+                                                                            CornerRadius="4"
+                                                                            BorderThickness="0">
+                                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                                          VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Background" Value="#F57C00"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Content="Add Table"
+                                                    Click="AddTableButton_Click"
+                                                    Padding="10,4"
+                                                    Background="#9C27B0"
+                                                    Foreground="#FFFFFF"
+                                                    BorderThickness="0"
+                                                    FontWeight="Bold"
+                                                    Cursor="Hand">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="{TemplateBinding Background}" 
+                                                                            CornerRadius="4"
+                                                                            BorderThickness="0">
+                                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                                          VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Background" Value="#7B1FA2"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </StackPanel>
                                         
-                                        <!-- Formatting Toolbar -->
-                                            <ToolBar Background="#2C2F33" 
-                                                 BorderBrush="#7289DA" 
-                                                 BorderThickness="1"
-                                                 Margin="0,0,0,2">
-                                            <ToolBar.Resources>
-                                                <Style TargetType="Button" x:Key="ToolbarButtonStyle">
-                                                    <Setter Property="Background" Value="#484B51"/>
-                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                                    <Setter Property="BorderThickness" Value="1"/>
-                                                    <Setter Property="BorderBrush" Value="#7289DA"/>
-                                                    <Setter Property="Margin" Value="2"/>
-                                                    <Style.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Background" Value="#7289DA"/>
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ToolBar.Resources>
-                                            <Button Content="B" 
-                                                    FontWeight="Bold" 
-                                                    Width="30" Height="30"
-                                                    ToolTip="Bold"
-                                                    Click="BoldButton_Click"
-                                                    Style="{StaticResource ToolbarButtonStyle}"/>
-                                            <Button Content="I" 
-                                                    FontStyle="Italic" 
-                                                    Width="30" Height="30"
-                                                    ToolTip="Italic"
-                                                    Click="ItalicButton_Click"
-                                                    Style="{StaticResource ToolbarButtonStyle}"/>
-                                            <Button Content="U" 
-                                                    Width="30" Height="30"
-                                                    ToolTip="Underline"
-                                                    Click="UnderlineButton_Click"
-                                                    Style="{StaticResource ToolbarButtonStyle}"/>
-                                            <Separator Background="#7289DA" Width="2"/>
-                                            <Button Content="•" 
-                                                    Width="30" Height="30"
-                                                    ToolTip="Bullet List"
-                                                    Click="BulletListButton_Click"
-                                                    Style="{StaticResource ToolbarButtonStyle}"/>
-                                            <Button Content="1." 
-                                                    Width="30" Height="30"
-                                                    ToolTip="Numbered List"
-                                                    Click="NumberListButton_Click"
-                                                    Style="{StaticResource ToolbarButtonStyle}"/>
-                                            <Separator Background="#7289DA" Width="2"/>
-                                            <Button Content="🔗" 
-                                                    Width="30" Height="30"
-                                                    ToolTip="Hyperlink"
-                                                    Click="HyperlinkButton_Click"
-                                                    Style="{StaticResource ToolbarButtonStyle}"/>
-                                        </ToolBar>
-                                        
-                                        <!-- Rich Text Box -->
-                                        <RichTextBox x:Name="ContentRichTextBox"
-                                                     Background="#2C2F33"
-                                                     Foreground="#FFFFFF"
-                                                     BorderBrush="#7289DA"
-                                                     BorderThickness="1"
-                                                     MinHeight="150"
-                                                     MaxHeight="300"
-                                                     VerticalScrollBarVisibility="Auto"
-                                                     HorizontalScrollBarVisibility="Auto"
-                                                     AcceptsReturn="True"
-                                                     AcceptsTab="True"
-                                                     TextChanged="ContentRichTextBox_TextChanged"
-                                                     Padding="8">
-                                            <RichTextBox.Resources>
-                                                <Style TargetType="ScrollBar">
-                                                    <Setter Property="Background" Value="#484B51"/>
-                                                    <Setter Property="Foreground" Value="#7289DA"/>
-                                                </Style>
-                                            </RichTextBox.Resources>
-                                        </RichTextBox>
+                                        <!-- Content Items List -->
+                                        <ItemsControl ItemsSource="{Binding ContentItems}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#2C2F33"
+                                                            CornerRadius="4"
+                                                            Padding="10"
+                                                            Margin="0,0,0,10"
+                                                            BorderBrush="#7289DA"
+                                                            BorderThickness="1">
+                                                        <StackPanel>
+                                                            <!-- Sub Heading Section (visible only for sub-heading items) -->
+                                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                                                <StackPanel.Style>
+                                                                    <Style TargetType="StackPanel">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsSubHeading}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </StackPanel.Style>
+                                                                <TextBlock Text="Sub Heading:"
+                                                                           Foreground="#F0F0F0"
+                                                                           FontSize="14"
+                                                                           FontWeight="Bold"
+                                                                           VerticalAlignment="Center"
+                                                                           Margin="0,0,10,0"/>
+                                                                <TextBox Text="{Binding SubHeading, UpdateSourceTrigger=PropertyChanged}"
+                                                                         Background="#2C2F33"
+                                                                         Foreground="#FFFFFF"
+                                                                         BorderBrush="#FF9800"
+                                                                         BorderThickness="2"
+                                                                         Padding="8"
+                                                                         FontSize="14"
+                                                                         FontWeight="Bold"
+                                                                         Width="300"/>
+                                                            </StackPanel>
+                                                            
+                                                            <!-- Table Section (visible only for table items) -->
+                                                            <StackPanel>
+                                                                <StackPanel.Style>
+                                                                    <Style TargetType="StackPanel">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsTable}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </StackPanel.Style>
+                                                                <TextBlock Text="Table Editor:"
+                                                                           Foreground="#F0F0F0"
+                                                                           FontSize="14"
+                                                                           FontWeight="Bold"
+                                                                           Margin="0,0,0,10"/>
+                                                                <Border Background="#2C2F33"
+                                                                        BorderBrush="#9C27B0"
+                                                                        BorderThickness="2"
+                                                                        CornerRadius="4"
+                                                                        Padding="10">
+                                                                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                                                        <ItemsControl ItemsSource="{Binding TableData}">
+                                                                            <ItemsControl.ItemsPanel>
+                                                                                <ItemsPanelTemplate>
+                                                                                    <StackPanel Orientation="Vertical"/>
+                                                                                </ItemsPanelTemplate>
+                                                                            </ItemsControl.ItemsPanel>
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <ItemsControl ItemsSource="{Binding}">
+                                                                                        <ItemsControl.ItemsPanel>
+                                                                                            <ItemsPanelTemplate>
+                                                                                                <StackPanel Orientation="Horizontal"/>
+                                                                                            </ItemsPanelTemplate>
+                                                                                        </ItemsControl.ItemsPanel>
+                                                                                        <ItemsControl.ItemTemplate>
+                                                                                            <DataTemplate>
+                                                                                                <TextBox Text="{Binding Path=., Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                                                                         Background="#484B51"
+                                                                                                         Foreground="#FFFFFF"
+                                                                                                         BorderBrush="#7289DA"
+                                                                                                         BorderThickness="1"
+                                                                                                         Padding="8"
+                                                                                                         Margin="2"
+                                                                                                         MinWidth="100"
+                                                                                                         MinHeight="30"
+                                                                                                         LostFocus="TableCell_LostFocus"/>
+                                                                                            </DataTemplate>
+                                                                                        </ItemsControl.ItemTemplate>
+                                                                                    </ItemsControl>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                    </ScrollViewer>
+                                                                </Border>
+                                                            </StackPanel>
+                                                            
+                                                            <!-- Regular Content Section (visible only for regular content items) -->
+                                                            <StackPanel>
+                                                                <StackPanel.Style>
+                                                                    <Style TargetType="StackPanel">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsSubHeading}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding IsTable}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </StackPanel.Style>
+                                                                <!-- Formatting Toolbar -->
+                                                                <ToolBar Background="#2C2F33" 
+                                                                         BorderBrush="#7289DA" 
+                                                                         BorderThickness="1"
+                                                                         Margin="0,0,0,5">
+                                                                    <ToolBar.Resources>
+                                                                        <Style TargetType="Button" x:Key="ToolbarButtonStyle">
+                                                                            <Setter Property="Background" Value="#484B51"/>
+                                                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                                            <Setter Property="BorderThickness" Value="1"/>
+                                                                            <Setter Property="BorderBrush" Value="#7289DA"/>
+                                                                            <Setter Property="Margin" Value="2"/>
+                                                                            <Style.Triggers>
+                                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                                    <Setter Property="Background" Value="#7289DA"/>
+                                                                                </Trigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </ToolBar.Resources>
+                                                                    <Button Content="B" 
+                                                                            FontWeight="Bold" 
+                                                                            Width="30" Height="30"
+                                                                            ToolTip="Bold"
+                                                                            Click="BoldButton_Click"
+                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                    <Button Content="I" 
+                                                                            FontStyle="Italic" 
+                                                                            Width="30" Height="30"
+                                                                            ToolTip="Italic"
+                                                                            Click="ItalicButton_Click"
+                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                    <Button Content="U" 
+                                                                            Width="30" Height="30"
+                                                                            ToolTip="Underline"
+                                                                            Click="UnderlineButton_Click"
+                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                    <Separator Background="#7289DA" Width="2"/>
+                                                                    <Button Content="•" 
+                                                                            Width="30" Height="30"
+                                                                            ToolTip="Bullet List"
+                                                                            Click="BulletListButton_Click"
+                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                    <Button Content="1." 
+                                                                            Width="30" Height="30"
+                                                                            ToolTip="Numbered List"
+                                                                            Click="NumberListButton_Click"
+                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                    <Separator Background="#7289DA" Width="2"/>
+                                                                    <Button Content="🔗" 
+                                                                            Width="30" Height="30"
+                                                                            ToolTip="Hyperlink"
+                                                                            Click="HyperlinkButton_Click"
+                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                </ToolBar>
+                                                                
+                                                                <!-- Rich Text Box -->
+                                                                <RichTextBox x:Name="ContentRichTextBox"
+                                                                             Background="#2C2F33"
+                                                                             Foreground="#FFFFFF"
+                                                                             BorderBrush="#7289DA"
+                                                                             BorderThickness="1"
+                                                                             MinHeight="100"
+                                                                             MaxHeight="200"
+                                                                             VerticalScrollBarVisibility="Auto"
+                                                                             HorizontalScrollBarVisibility="Auto"
+                                                                             AcceptsReturn="True"
+                                                                             AcceptsTab="True"
+                                                                             TextChanged="ContentRichTextBox_TextChanged"
+                                                                             Padding="8">
+                                                                    <RichTextBox.Resources>
+                                                                        <Style TargetType="ScrollBar">
+                                                                            <Setter Property="Background" Value="#484B51"/>
+                                                                            <Setter Property="Foreground" Value="#7289DA"/>
+                                                                        </Style>
+                                                                    </RichTextBox.Resources>
+                                                                </RichTextBox>
+                                                            </StackPanel>
+                                                            
+                                                            <!-- Content Item controls -->
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,0">
+                                                                <Button Content="Move Up" 
+                                                                        Padding="8,4" 
+                                                                        Margin="0,0,5,0"
+                                                                        Height="28"
+                                                                        Background="#484B51"
+                                                                        Foreground="#FFFFFF"
+                                                                        BorderBrush="#7289DA"
+                                                                        BorderThickness="1"
+                                                                        Click="MoveContentUpButton_Click"/>
+                                                                <Button Content="Move Down" 
+                                                                        Padding="8,4" 
+                                                                        Margin="0,0,5,0"
+                                                                        Height="28"
+                                                                        Background="#484B51"
+                                                                        Foreground="#FFFFFF"
+                                                                        BorderBrush="#7289DA"
+                                                                        BorderThickness="1"
+                                                                        Click="MoveContentDownButton_Click"/>
+                                                                <Button Content="Delete" 
+                                                                        Background="#E74C3C" 
+                                                                        Foreground="#FFFFFF" 
+                                                                        BorderThickness="1"
+                                                                        BorderBrush="#C0392B"
+                                                                        Padding="8,4" 
+                                                                        Height="28" 
+                                                                        Click="DeleteContentButton_Click"/>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
                                     
                                     <!-- Section controls -->
