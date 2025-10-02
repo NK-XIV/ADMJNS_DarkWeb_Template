@@ -54,13 +54,6 @@ namespace DarkWebWebpageGenerator
                         "Payment and Money-Movement Tools (escrow abuse, mule recruitment)"
                     }
                 },
-                { "Illicit Services", new List<string>
-                    {
-                        "Social-engineering / Scam Services (scripts, SE kits)",
-                        "Forgery and Document Creation Services (for detection/legal study)",
-                        "Operational Support (shipping obfuscation, mule logistics)"
-                    }
-                },
                 { "Anonymity and Obfuscation Tools", new List<string>
                     {
                         "Financial Obfuscation (mixers, crypto-mixers)",
@@ -227,45 +220,61 @@ namespace DarkWebWebpageGenerator
                 };
                 if (dialog.ShowDialog() != DialogResult.OK) return;
 
-                // ---- Prompt for password (required) ----
-                string password = "";
-                while (true)
+                // ---- Ask if user wants a password ----
+                var result = System.Windows.MessageBox.Show(
+                    "Do you want to password protect the ZIP export?",
+                    "Password Protection",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question
+                );
+
+                string password = null;
+
+                if (result == MessageBoxResult.Yes)
                 {
-                    password = Microsoft.VisualBasic.Interaction.InputBox(
-                        "Enter a password for the ZIP file (required):",
-                        "ZIP Password",
-                        ""
-                    );
-
-                    if (password == null)
+                    // Prompt for password
+                    while (true)
                     {
-                        System.Windows.MessageBox.Show("Export cancelled (password required).", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
+                        password = Microsoft.VisualBasic.Interaction.InputBox(
+                            "Enter a password for the ZIP file:",
+                            "ZIP Password",
+                            ""
+                        );
 
-                    if (string.IsNullOrWhiteSpace(password))
-                    {
-                        System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
-                            MessageBoxButton.OK, MessageBoxImage.Warning);
-                        continue;
-                    }
+                        if (password == null)
+                        {
+                            // user hit Cancel
+                            System.Windows.MessageBox.Show("Export cancelled.", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
 
-                    break;
+                        if (string.IsNullOrWhiteSpace(password))
+                        {
+                            System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                            continue;
+                        }
+
+                        break;
+                    }
                 }
 
                 // ---- Always password protected ----
                 using (var zip = new ZipFile())
                 {
-                    zip.Password = password;
-                    zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                    
+                    if (!string.IsNullOrWhiteSpace(password))
+                    {
+                        zip.Password = password;
+                        zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                    }
+
                     zip.AddFile(htmlPath, "");
                     zip.AddFile(cssPath, "css");
                     zip.AddFile(jsPath, "js");
 
-                    if (Directory.Exists(imagesFolder)) {
+                    if (Directory.Exists(imagesFolder))
+                    {
                         var files = Directory.GetFiles(imagesFolder);
-
                         foreach (var file in files)
                             zip.AddFile(file, "images");
                     }
