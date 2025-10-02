@@ -3,6 +3,8 @@ using System.Windows;
 using System.IO;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 
 namespace DarkWebWebpageGenerator
 {
@@ -13,12 +15,77 @@ namespace DarkWebWebpageGenerator
     {
         private readonly string _outputDir;
 
+        // Win32 API for getting proper screen working area
+        [DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO
+        {
+            public uint cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public uint dwFlags;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        private const uint MONITOR_DEFAULTTONEAREST = 2;
+
         public MainWindow()
         {
             InitializeComponent();
             _outputDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Output");
             if (!Directory.Exists(_outputDir))
                 Directory.CreateDirectory(_outputDir);
+
+            // Subscribe to state changed event to handle maximize behavior
+            this.StateChanged += MainWindow_StateChanged;
+        }
+
+        /// <summary>
+        /// Handles window state changes to properly handle maximized state for borderless window
+        /// </summary>
+        private void MainWindow_StateChanged(object sender, EventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                // Get the window handle
+                var hwnd = new WindowInteropHelper(this).Handle;
+                
+                // Get monitor info for the monitor containing this window
+                var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+                var monitorInfo = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+                
+                if (GetMonitorInfo(monitor, ref monitorInfo))
+                {
+                    var workArea = monitorInfo.rcWork;
+                    
+                    // Convert to WPF coordinates
+                    var source = PresentationSource.FromVisual(this);
+                    if (source?.CompositionTarget != null)
+                    {
+                        var transform = source.CompositionTarget.TransformFromDevice;
+                        var corner1 = transform.Transform(new Point(workArea.Left, workArea.Top));
+                        var corner2 = transform.Transform(new Point(workArea.Right, workArea.Bottom));
+
+                        this.Left = corner1.X;
+                        this.Top = corner1.Y;
+                        this.Width = corner2.X - corner1.X;
+                        this.Height = corner2.Y - corner1.Y;
+                    }
+                }
+            }
         }
 
         #region Window Control Event Handlers

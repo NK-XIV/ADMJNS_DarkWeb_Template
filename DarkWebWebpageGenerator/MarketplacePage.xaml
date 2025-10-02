@@ -87,7 +87,11 @@
         
 
         <!-- Listings Area -->
-        <ScrollViewer Grid.Row="1" Margin="20,0,20,0">
+        <ScrollViewer Grid.Row="1" 
+                      Margin="20,0,20,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto"
+                      Style="{StaticResource DarkScrollViewerStyle}">
             <ItemsControl x:Name="ListingsPanel">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

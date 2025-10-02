@@ -88,7 +88,11 @@
                                                 BorderBrush="#7289DA"
                                                 BorderThickness="1"
                                                 CornerRadius="4"/>
-                                        <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
+                                        <ScrollViewer Margin="4,6,4,6" 
+                                                      SnapsToDevicePixels="True"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Auto"
+                                                      Style="{StaticResource DarkScrollViewerStyle}">
                                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
                                         </ScrollViewer>
                                     </Grid>
@@ -191,7 +195,11 @@
         </StackPanel>
 
         <!-- Content Area -->
-        <ScrollViewer Grid.Row="1" Margin="20,0,20,0">
+        <ScrollViewer Grid.Row="1" 
+                      Margin="20,0,20,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto"
+                      Style="{StaticResource DarkScrollViewerStyle}">
             <StackPanel>
                 <!-- Advisory Name Input -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
@@ -389,10 +397,7 @@
                                                      TextChanged="ContentRichTextBox_TextChanged"
                                                      Padding="8">
                                             <RichTextBox.Resources>
-                                                <Style TargetType="ScrollBar">
-                                                    <Setter Property="Background" Value="#484B51"/>
-                                                    <Setter Property="Foreground" Value="#7289DA"/>
-                                                </Style>
+                                                <Style TargetType="ScrollViewer" BasedOn="{StaticResource DarkScrollViewerStyle}"/>
                                             </RichTextBox.Resources>
                                         </RichTextBox>
                                     </StackPanel>
