@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
+using System.Windows;  // for Application.Current
 
 namespace DarkWebWebpageGenerator
 {
@@ -24,10 +27,44 @@ namespace DarkWebWebpageGenerator
         public ImageSource Image { get => _image; set { _image = value; OnPropertyChanged(nameof(Image)); } }
 
         private string _category;
-        public string Category { get => _category; set { _category = value; OnPropertyChanged(nameof(Category)); } }
+        public string Category
+        {
+            get => _category;
+            set
+            {
+                if (_category != value)
+                {
+                    _category = value;
+                    OnPropertyChanged(nameof(Category));
+
+                    // Reset SubCategory when Category changes
+                    SubCategory = null;
+
+                    // Refresh the SubCategories list in the UI
+                    OnPropertyChanged(nameof(SubCategories));
+                }
+            }
+        }
 
         private string _subCategory;
         public string SubCategory { get => _subCategory; set { _subCategory = value; OnPropertyChanged(nameof(SubCategory)); } }
+
+        public IEnumerable<string> SubCategories
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Category))
+                    return Enumerable.Empty<string>();
+
+                if (MarketplacePage.CategoryMap != null &&
+                    MarketplacePage.CategoryMap.TryGetValue(Category, out var subs))
+                {
+                    return subs;
+                }
+
+                return Enumerable.Empty<string>();
+            }
+        }
 
         private decimal? _price;
         public decimal? Price { get => _price; set { _price = value; OnPropertyChanged(nameof(Price)); } }

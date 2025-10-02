@@ -1,6 +1,7 @@
 using Ionic.Zip;
 using Microsoft.VisualBasic;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -20,6 +21,8 @@ namespace DarkWebWebpageGenerator
         private ObservableCollection<Listing> _listings;
         public ICommand UploadImageCommand { get; }
 
+        public static Dictionary<string, List<string>> CategoryMap { get; private set; }
+
         public MarketplacePage()
         {
             InitializeComponent();
@@ -27,6 +30,47 @@ namespace DarkWebWebpageGenerator
             ListingsPanel.ItemsSource = _listings;
             UploadImageCommand = new RelayCommand<Listing>(UploadImage);
             this.DataContext = this;
+
+            // Initialize dictionary
+            CategoryMap = new Dictionary<string, List<string>>
+            {
+                { "Illicit Goods", new List<string>
+                    {
+                        "Counterfeit Goods (replica clothing, fake electronics)",
+                        "Stolen / Trafficked Property (resold electronics, stolen personal items)"
+                    }
+                },
+                { "Digital Contraband", new List<string>
+                    {
+                        "Stolen Personal Data (PII databases, leaked records)",
+                        "Account Access and Credentials (compromised online accounts)",
+                        "Pirated Media and Software (unauthorised copies, cracked software)"
+                    }
+                },
+                { "Fraud and Financial Instruments", new List<string>
+                    {
+                        "Counterfeit/Forged Documents (IDs, certificates)",
+                        "Fraud Servicing Items (scam kits, resume laundering services described for detection)",
+                        "Payment and Money-Movement Tools (escrow abuse, mule recruitment)"
+                    }
+                },
+                { "Anonymity and Obfuscation Tools", new List<string>
+                    {
+                        "Financial Obfuscation (mixers, crypto-mixers)",
+                        "Communication/Anonymity Services (VPNs, proxies, anonymous email)"
+                    }
+                }
+            };
+
+            // Start with one empty listing
+            _listings.Add(new Listing
+            {
+                ItemTitle = "",
+                Category = "",
+                SubCategory = "",
+                Price = null,
+                Description = "",
+            });
         }
 
         private bool ValidateAll()
@@ -81,6 +125,9 @@ namespace DarkWebWebpageGenerator
                 // ---- NoImage.png in export folder ----
                 bool fallbackCopied = false;
 
+                // Check if banner should be included
+                bool includeBanner = AddBannerCheckBox.IsChecked == true;
+
                 // ---- Build product rows ----
                 var sbListings = new StringBuilder();
                 foreach (var listing in _listings)
@@ -119,7 +166,7 @@ namespace DarkWebWebpageGenerator
                     }
 
                     sbListings.AppendLine($@"
-<div class='product-row' data-category='{listing.Category}'>
+<div class='product-row' data-category='{listing.Category}' data-subcategory='{listing.SubCategory}'>
   <img src='{imagePath}' alt='{listing.ItemTitle}' class='product-img'>
   <div class='product-info'>
     <h3 class='item-name'>{listing.ItemTitle}</h3>
@@ -134,6 +181,21 @@ namespace DarkWebWebpageGenerator
                 /// ---- Replace placeholder ----
                 string finalHtml = htmlTemplate.Replace("<!-- {{LISTINGS}} -->", sbListings.ToString());
                 File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
+
+                string bannerHtml = @"
+<div class=""exercise-banner"">
+  <span>EXERCISE andnbsp; EXERCISE andnbsp; EXERCISE</span><br>
+  <small>THIS IS NOT A REAL WEBSITE</small>
+</div>
+";
+
+                /// ---- Add banner if needed ---- ///
+                if (includeBanner)
+                {
+                    string bannerPlaceholder = "<!-- {{BANNER}} -->";
+                    finalHtml = finalHtml.Replace(bannerPlaceholder, bannerHtml);
+                    File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
+                }
 
                 // ---- Copy CSS/JS ----
                 string cssFolder = Path.Combine(tempDir, "css");
@@ -156,45 +218,61 @@ namespace DarkWebWebpageGenerator
                 };
                 if (dialog.ShowDialog() != DialogResult.OK) return;
 
-                // ---- Prompt for password (required) ----
-                string password = "";
-                while (true)
+                // ---- Ask if user wants a password ----
+                var result = System.Windows.MessageBox.Show(
+                    "Do you want to password protect the ZIP export?",
+                    "Password Protection",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question
+                );
+
+                string password = null;
+
+                if (result == MessageBoxResult.Yes)
                 {
-                    password = Microsoft.VisualBasic.Interaction.InputBox(
-                        "Enter a password for the ZIP file (required):",
-                        "ZIP Password",
-                        ""
-                    );
-
-                    if (password == null)
+                    // Prompt for password
+                    while (true)
                     {
-                        System.Windows.MessageBox.Show("Export cancelled (password required).", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
+                        password = Microsoft.VisualBasic.Interaction.InputBox(
+                            "Enter a password for the ZIP file:",
+                            "ZIP Password",
+                            ""
+                        );
 
-                    if (string.IsNullOrWhiteSpace(password))
-                    {
-                        System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
-                            MessageBoxButton.OK, MessageBoxImage.Warning);
-                        continue;
-                    }
+                        if (password == null)
+                        {
+                            // user hit Cancel
+                            System.Windows.MessageBox.Show("Export cancelled.", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
 
-                    break;
+                        if (string.IsNullOrWhiteSpace(password))
+                        {
+                            System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                            continue;
+                        }
+
+                        break;
+                    }
                 }
 
                 // ---- Always password protected ----
                 using (var zip = new ZipFile())
                 {
-                    zip.Password = password;
-                    zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                    
+                    if (!string.IsNullOrWhiteSpace(password))
+                    {
+                        zip.Password = password;
+                        zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                    }
+
                     zip.AddFile(htmlPath, "");
                     zip.AddFile(cssPath, "css");
                     zip.AddFile(jsPath, "js");
 
-                    if (Directory.Exists(imagesFolder)) {
+                    if (Directory.Exists(imagesFolder))
+                    {
                         var files = Directory.GetFiles(imagesFolder);
-
                         foreach (var file in files)
                             zip.AddFile(file, "images");
                     }

@@ -6,194 +6,116 @@
     <title>Dark Web Marketplace</title>
     <link rel="stylesheet" href="css/MarketplaceTemplate.css">
   <!-- Google Font for Convergence -->
-  <link href="https://fonts.googleapis.com/css2?family=Convergence&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Convergenceanddisplay=swap" rel="stylesheet">
 </head>
 <body>
-<header>
-  <h1>MARKET<br>PLACE</h1>
-  <nav>
-    <div class="nav-info">
-      <div><span class="label">Username:</span> <span>Chick Hicks</span></div>
-      <div><span class="label">Balance:</span> <span>12 345 <span class="btc">BTC</span></span></div>
-    </div>
-    <ul>
-      <li><a href="#">Account</a></li>
-      <li><a href="#">Support</a></li>
-      <li><a href="#">Logout</a></li>
-    </ul>
-  </nav>
-</header>
+    <!-- {{BANNER}} -->
+    <header>
+        <h1>MARKET<br>PLACE</h1>
+        <nav>
+            <div class="nav-info">
+                <div><span class="label">Username:</span> <span>Chick Hicks</span></div>
+                <div><span class="label">Balance:</span> <span>12 345 <span class="btc">BTC</span></span></div>
+            </div>
+            <ul>
+                <li><a href="#">Account</a></li>
+                <li><a href="#">Support</a></li>
+                <li><a href="#">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
 
-  <section class="searchBar">
-    <input type="text" id="searchBar" placeholder="Search">
-  </section>
-
- 
-
-<!-- ===== START: grid wrapper (replace the three sibling elements: filters, categories-box, productGrid) ===== -->
-<main class="marketplace-layout">
-
-  <!-- LEFT column: filters stacked with categories-box (keeps your existing markup inside) -->
-  <div class="left-column">
-    <!-- your original filters element (paste its contents here or keep the element) -->
-    <aside class="filters">
-      <div class="filters-header">
-        <h2>Filters</h2>
-      </div>
-      <div class="filters-body">
-        <button class="filter-btn" data-category="Price min:">PriceMin</button>
-        <button class="filter-btn" data-category="Rating">Rating</button>
-        <button class="filter-btn" data-category="Date listed">DateListed</button>
-        <button class="filter-btn" data-category="Availability">Availability</button>
-      </div>
-    </aside>
-
-    <!-- your existing categories-box below filters -->
-    <aside class="categories-box">
-      <div class="categories-header">
-        <h2>Categories</h2>
-      </div>
-      <div class="categories-body">
-      <div class="category-wrapper">
-        <button class="category-btn">Category 1</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 1.1</button>
-          <button class="subcategory-btn">Subcategory 1.2</button>
-        </div>
-      </div>
-
-      <div class="category-wrapper">
-        <button class="category-btn">Category 2</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 2.1</button>
-          <button class="subcategory-btn">Subcategory 2.2</button>
-        </div>
-      </div>
-
-      <div class="category-wrapper">
-        <button class="category-btn">Category 3</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 3.1</button>
-          <button class="subcategory-btn">Subcategory 3.2</button>
-        </div>
-      </div>
-
-      <div class="category-wrapper">
-        <button class="category-btn">Category 4</button>
-        <div class="subcategories">
-          <button class="subcategory-btn">Subcategory 4.1</button>
-          <button class="subcategory-btn">Subcategory 4.2</button>
-        </div>
-      </div>
-    </div>
-    </aside>
-  </div>
-
-  <!-- RIGHT column: selected-categories + product-display (we'll wrap your productGrid inside product-display-box) -->
-  <div class="right-column">
-    <!-- Selected categories (keeps existing id selectedCategoriesList if you are using JS) -->
-    <section class="selected-categories">
-
-      <div id="selectedCategoriesList"></div>
-      <button id="clearCategories">Clear All</button>
+    <section class="searchBar">
+        <input type="text" id="searchBar" placeholder="Search">
     </section>
 
-    <!-- Product display box: wrap your existing main#productGrid contents into here -->
-    <section class="product-display-box">
 
-      <!-- keep your productGrid contents, but move into this container (I convert the existing main to a container div) -->
-      <div id="productGrid" class="product-list">
-        <!-- Example items - replace these with the exact product divs you already have -->
-          <div id="productGrid" class="product-list">
-              <!-- {{LISTINGS}} -->
-          </div>
-        <!-- Add your other existing product blocks here (or paste your current <div class="listing"> entries converted to .product-row). -->
-      </div>
-    </section>
-  </div>
 
-</main>
-<!-- ===== END grid wrapper ===== -->
+    <!-- ===== START: grid wrapper (replace the three sibling elements: filters, categories-box, productGrid) ===== -->
+    <main class="marketplace-layout">
 
-  <script src="js/MarketplaceTemplate.js"></script>
+        <!-- LEFT column: filters stacked with categories-box (keeps your existing markup inside) -->
+        <div class="left-column">
+            <!-- your original filters element (paste its contents here or keep the element) -->
+            <aside class="filters">
+                <div class="filters-header">
+                    <h2>Filters</h2>
+                </div>
+                <div class="filters-body">
+                    <button class="filter-btn" data-category="Price min:">PriceMin</button>
+                    <button class="filter-btn" data-category="Rating">Rating</button>
+                    <button class="filter-btn" data-category="Date listed">DateListed</button>
+                    <button class="filter-btn" data-category="Availability">Availability</button>
+                </div>
+            </aside>
 
+            <!-- your existing categories-box below filters -->
+            <aside class="categories-box">
+                <div class="categories-header">
+                    <h2>Categories</h2>
+                </div>
+                <div class="categories-body">
+                    <div class="category-wrapper">
+                        <button class="category-btn">Illicit Goods</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Counterfeit Goods (replica clothing, fake electronics)</button>
+                            <button class="subcategory-btn">Stolen / Trafficked Property (resold electronics, stolen personal items)</button>
+                        </div>
+                    </div>
+
+                    <div class="category-wrapper">
+                        <button class="category-btn">Digital Contraband</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Stolen Personal Data (PII databases, leaked records)</button>
+                            <button class="subcategory-btn">Account Access and Credentials (compromised online accounts)</button>
+                            <button class="subcategory-btn">Pirated Media and Software (unauthorised copies, cracked software)</button>
+                        </div>
+                    </div>
+
+                    <div class="category-wrapper">
+                        <button class="category-btn">Fraud and Financial Instruments</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Counterfeit/Forged Documents (IDs, certificates)</button>
+                            <button class="subcategory-btn">Fraud Servicing Items (scam kits, resume laundering services described for detection)</button>
+                            <button class="subcategory-btn">Payment and Money-Movement Tools (escrow abuse, mule recruitment)</button>
+                        </div>
+                    </div>
+
+                    <div class="category-wrapper">
+                        <button class="category-btn">Anonymity and Obfuscation Tools</button>
+                        <div class="subcategories">
+                            <button class="subcategory-btn">Financial Obfuscation (mixers, crypto-mixers)</button>
+                            <button class="subcategory-btn">Communication/Anonymity Services (VPNs, proxies, anonymous email)</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- RIGHT column: selected-categories + product-display (we'll wrap your productGrid inside product-display-box) -->
+        <div class="right-column">
+            <!-- Selected categories (keeps existing id selectedCategoriesList if you are using JS) -->
+            <section class="selected-categories">
+
+                <div id="selectedCategoriesList"></div>
+                <button id="clearCategories">Clear All</button>
+            </section>
+
+            <!-- Product display box: wrap your existing main#productGrid contents into here -->
+            <section class="product-display-box">
+
+                <!-- Example items - replace these with the exact product divs you already have -->
+                <div id="productGrid" class="product-list">
+                    <!-- {{LISTINGS}} -->
+                </div>
+            </section>
+        </div>
+
+    </main>
+    <!-- ===== END grid wrapper ===== -->
+
+    <script src="js/MarketplaceTemplate.js"></script>
+
+    <!-- {{BANNER}} -->
 </body>
 </html>
-
-<!--
- <aside class="filters">
-  <div class="filters-header">
-    <h2>Filters</h2>
-  </div>
-  <div class="filters-body">
-    <button class="filter-btn" data-category="Price min:">PriceMin</button>
-    <button class="filter-btn" data-category="Rating">Rating</button>
-    <button class="filter-btn" data-category="Date listed">DateListed</button>
-    <button class="filter-btn" data-category="Availability">Availability</button>
-  </div>
-</aside>
-
-<aside class="categories-box">
-  <div class="categories-header">
-    <h2>Categories</h2>
-  </div>
-  <div class="categories-body">
-    <button class="category-btn">Category 1</button>
-    <button class="category-btn">Category 2</button>
-    <button class="category-btn">Category 3</button>
-    <button class="category-btn">Category 4</button>
-  </div>
-</aside>
-<!-- ===== Selected Categories Section ===== --
-<section class="selected-categories">
-  <h2>Selected Categories</h2>
-  <div id="selectedCategoriesList">None</div>
-</section>
-
-<!-- ===== Product Display Section ===== --
-<section class="product-display-box">
-  <h2>Products</h2>
-  <div class="product-list">
-
-    <div class="product-row" data-category="Electronics">
-      <div class="product-info">
-        <h3 class="item-name">Swinburne ID</h3>
-        <p><strong>Seller:</strong> DarkVendor01</p>
-        <p><strong>From:</strong> AU | <strong>To:</strong> Worldwide</p>
-        <p><strong>Category:</strong> Electronics</p>
-      </div>
-      <button class="buy-btn">Buy Now</button>
-    </div>
-
-    <div class="product-row" data-category="Books">
-      <div class="product-info">
-        <h3 class="item-name">Stolen Kahoot Passwords</h3>
-        <p><strong>Seller:</strong> ShadowDealer</p>
-        <p><strong>From:</strong> US | <strong>To:</strong> Global</p>
-        <p><strong>Category:</strong> Books</p>
-      </div>
-      <button class="buy-btn">Buy Now</button>
-    </div>
-
-    <div class="product-row" data-category="Services">
-      <div class="product-info">
-        <h3 class="item-name">Medicare Credentials</h3>
-        <p><strong>Seller:</strong> HealthLeak</p>
-        <p><strong>From:</strong> AU | <strong>To:</strong> AU</p>
-        <p><strong>Category:</strong> Services</p>
-      </div>
-      <button class="buy-btn">Buy Now</button>
-    </div>
-
-    <div class="product-row" data-category="Software">
-      <div class="product-info">
-        <h3 class="item-name">Bank Details</h3>
-        <p><strong>Seller:</strong> CryptoKing</p>
-        <p><strong>From:</strong> UK | <strong>To:</strong> EU</p>
-        <p><strong>Category:</strong> Software</p>
-      </div>
-      <button class="buy-btn">Buy Now</button>
-    </div>
-
-  </div>
-</section>
