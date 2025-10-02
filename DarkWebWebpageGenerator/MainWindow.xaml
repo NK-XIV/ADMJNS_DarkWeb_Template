@@ -218,7 +218,7 @@
                                                 Height="200" 
                                                 CornerRadius="6"
                                                 Margin="0,0,0,15">
-                                            <Image Source="pack://application:,,,/Images/marketplace-preview.jpg" 
+                                            <Image Source="pack://application:,,,/Images/marketplace-preview.png" 
                                                    Stretch="Uniform" 
                                                    Margin="10"/>
                                         </Border>
@@ -247,7 +247,7 @@
                                                 Height="200" 
                                                 CornerRadius="6"
                                                 Margin="0,0,0,15">
-                                            <Image Source="pack://application:,,,/Images/forum-preview.jpg" 
+                                            <Image Source="pack://application:,,,/Images/forum-preview.png" 
                                                    Stretch="Uniform" 
                                                    Margin="10"/>
                                         </Border>
@@ -276,7 +276,7 @@
                                                 Height="200" 
                                                 CornerRadius="6"
                                                 Margin="0,0,0,15">
-                                            <Image Source="pack://application:,,,/Images/advisory-preview.jpg" 
+                                            <Image Source="pack://application:,,,/Images/advisory-preview.png" 
                                                    Stretch="Uniform" 
                                                    Margin="10"/>
                                         </Border>

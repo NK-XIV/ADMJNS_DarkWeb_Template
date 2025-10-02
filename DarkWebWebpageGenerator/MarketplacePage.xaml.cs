@@ -27,6 +27,19 @@ namespace DarkWebWebpageGenerator
             ListingsPanel.ItemsSource = _listings;
             UploadImageCommand = new RelayCommand<Listing>(UploadImage);
             this.DataContext = this;
+
+            // Start with one empty listing
+            _listings.Add(new Listing
+            {
+                ItemTitle = "",
+                Category = "",
+                SubCategory = "",
+                Price = null,
+                Description = "",
+                SellerName = "",
+                SourceCountry = "",
+                DestinationCountry = ""
+            });
         }
 
         private bool ValidateAll()
