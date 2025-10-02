@@ -296,6 +296,7 @@ main {
 
 /* Sidebar (filters + categories) */
 aside {
+  padding-left: 10px;
   width: 250px; /* adjust to your design */
   flex-shrink: 0;
   display: flex;
@@ -377,6 +378,14 @@ aside {
   overflow-y: auto;
 }
 
+#productGrid {
+    max-height: 57vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 /* Product list and row styling (wide rectangular rows) */
 .product-list {
   display: flex;
@@ -442,7 +451,7 @@ aside {
   .marketplace-layout {
     grid-template-columns: 1fr; /* single column */
   }
-  .left-column { order: 0; }   /* filters appear above */
+  .left-column { order: 0; max-height: vh; }   /* filters appear above */
   .right-column { order: 1; }
   .buy-btn { width: 100%; flex: 1 1 auto; height: 48px; }
 }

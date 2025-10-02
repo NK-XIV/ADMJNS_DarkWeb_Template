@@ -36,9 +36,6 @@ namespace DarkWebWebpageGenerator
                 SubCategory = "",
                 Price = null,
                 Description = "",
-                SellerName = "",
-                SourceCountry = "",
-                DestinationCountry = ""
             });
         }
 
