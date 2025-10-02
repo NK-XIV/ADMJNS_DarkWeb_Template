@@ -43,25 +43,25 @@ namespace DarkWebWebpageGenerator
                 { "Digital Contraband", new List<string>
                     {
                         "Stolen Personal Data (PII databases, leaked records)",
-                        "Account Access & Credentials (compromised online accounts)",
-                        "Pirated Media & Software (unauthorised copies, cracked software)"
+                        "Account Access and Credentials (compromised online accounts)",
+                        "Pirated Media and Software (unauthorised copies, cracked software)"
                     }
                 },
-                { "Fraud & Financial Instruments", new List<string>
+                { "Fraud and Financial Instruments", new List<string>
                     {
-                        "Counterfeit/Forged Documents (IDs, certificates — policy level)",
-                        "Fraud Servicing Items (scam kits, resume laundering services)",
-                        "Payment & Money-Movement Tools (escrow abuse, mule recruitment)"
+                        "Counterfeit/Forged Documents (IDs, certificates)",
+                        "Fraud Servicing Items (scam kits, resume laundering services described for detection)",
+                        "Payment and Money-Movement Tools (escrow abuse, mule recruitment)"
                     }
                 },
                 { "Illicit Services", new List<string>
                     {
                         "Social-engineering / Scam Services (scripts, SE kits)",
-                        "Forgery & Document Creation Services (for detection/legal study)",
+                        "Forgery and Document Creation Services (for detection/legal study)",
                         "Operational Support (shipping obfuscation, mule logistics)"
                     }
                 },
-                { "Anonymity & Obfuscation Tools", new List<string>
+                { "Anonymity and Obfuscation Tools", new List<string>
                     {
                         "Financial Obfuscation (mixers, crypto-mixers)",
                         "Communication/Anonymity Services (VPNs, proxies, anonymous email)"
@@ -175,7 +175,7 @@ namespace DarkWebWebpageGenerator
                     }
 
                     sbListings.AppendLine($@"
-<div class='product-row' data-category='{listing.Category}'>
+<div class='product-row' data-category='{listing.Category}' data-subcategory='{listing.SubCategory}'>
   <img src='{imagePath}' alt='{listing.ItemTitle}' class='product-img'>
   <div class='product-info'>
     <h3 class='item-name'>{listing.ItemTitle}</h3>
@@ -193,7 +193,7 @@ namespace DarkWebWebpageGenerator
 
                 string bannerHtml = @"
 <div class=""exercise-banner"">
-  <span>EXERCISE &nbsp; EXERCISE &nbsp; EXERCISE</span><br>
+  <span>EXERCISE andnbsp; EXERCISE andnbsp; EXERCISE</span><br>
   <small>THIS IS NOT A REAL WEBSITE</small>
 </div>
 ";
