@@ -167,6 +167,8 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <local:IsFirstRowConverter x:Key="IsFirstRowConverter"/>
     </Page.Resources>
     
     <Grid Background="#2C2F33">
@@ -478,7 +480,7 @@
                                                                         CornerRadius="4"
                                                                         Padding="10">
                                                                     <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                                                                        <ItemsControl ItemsSource="{Binding TableData}">
+                                                                        <ItemsControl ItemsSource="{Binding TableData}" AlternationCount="999">
                                                                             <ItemsControl.ItemsPanel>
                                                                                 <ItemsPanelTemplate>
                                                                                     <StackPanel Orientation="Vertical"/>
@@ -486,7 +488,7 @@
                                                                             </ItemsControl.ItemsPanel>
                                                                             <ItemsControl.ItemTemplate>
                                                                                 <DataTemplate>
-                                                                                    <ItemsControl ItemsSource="{Binding}">
+                                                                                    <ItemsControl ItemsSource="{Binding}" x:Name="RowItemsControl">
                                                                                         <ItemsControl.ItemsPanel>
                                                                                             <ItemsPanelTemplate>
                                                                                                 <StackPanel Orientation="Horizontal"/>
@@ -497,13 +499,39 @@
                                                                                                 <TextBox Text="{Binding Path=., Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                                                                          Background="#484B51"
                                                                                                          Foreground="#FFFFFF"
-                                                                                                         BorderBrush="#7289DA"
-                                                                                                         BorderThickness="1"
                                                                                                          Padding="8"
                                                                                                          Margin="2"
                                                                                                          MinWidth="100"
                                                                                                          MinHeight="30"
-                                                                                                         LostFocus="TableCell_LostFocus"/>
+                                                                                                         LostFocus="TableCell_LostFocus">
+                                                                                                    <TextBox.Style>
+                                                                                                        <Style TargetType="TextBox">
+                                                                                                            <!-- Default style for all cells -->
+                                                                                                            <Setter Property="BorderBrush" Value="#7289DA"/>
+                                                                                                            <Setter Property="BorderThickness" Value="1"/>
+                                                                                                            <Style.Triggers>
+                                                                                                                <!-- Header row styling: only when IncludeTableHeader is true AND this is first row -->
+                                                                                                                <MultiDataTrigger>
+                                                                                                                    <MultiDataTrigger.Conditions>
+                                                                                                                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=Border, AncestorLevel=2}, Path=DataContext.IncludeTableHeader}" Value="True"/>
+                                                                                                                        <Condition Value="True">
+                                                                                                                            <Condition.Binding>
+                                                                                                                                <MultiBinding Converter="{StaticResource IsFirstRowConverter}">
+                                                                                                                                    <Binding RelativeSource="{RelativeSource AncestorType=Border, AncestorLevel=2}" Path="DataContext.TableData"/>
+                                                                                                                                    <Binding RelativeSource="{RelativeSource AncestorType=ItemsControl, AncestorLevel=1}" Path="DataContext"/>
+                                                                                                                                </MultiBinding>
+                                                                                                                            </Condition.Binding>
+                                                                                                                        </Condition>
+                                                                                                                    </MultiDataTrigger.Conditions>
+                                                                                                                    <Setter Property="BorderBrush" Value="#FF9800"/>
+                                                                                                                    <Setter Property="BorderThickness" Value="3"/>
+                                                                                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                                                                                    <Setter Property="Background" Value="#5A4F47"/>
+                                                                                                                </MultiDataTrigger>
+                                                                                                            </Style.Triggers>
+                                                                                                        </Style>
+                                                                                                    </TextBox.Style>
+                                                                                                </TextBox>
                                                                                             </DataTemplate>
                                                                                         </ItemsControl.ItemTemplate>
                                                                                     </ItemsControl>

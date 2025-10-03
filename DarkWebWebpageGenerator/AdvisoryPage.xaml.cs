@@ -194,13 +194,13 @@ namespace DarkWebWebpageGenerator
             {
                 var document = richTextBox.Document;
                 var htmlContent = new StringBuilder();
-                
+
                 foreach (Block block in document.Blocks)
                 {
                     if (block is Paragraph paragraph)
                     {
                         htmlContent.Append("<p>");
-                        
+
                         foreach (Inline inline in paragraph.Inlines)
                         {
                             if (inline is Hyperlink hyperlink)
@@ -212,18 +212,18 @@ namespace DarkWebWebpageGenerator
                             else if (inline is Run run)
                             {
                                 string text = run.Text;
-                                
+
                                 // Check for formatting
                                 bool isBold = run.FontWeight == FontWeights.Bold;
                                 bool isItalic = run.FontStyle == FontStyles.Italic;
                                 bool isUnderlined = run.TextDecorations != null && run.TextDecorations.Contains(TextDecorations.Underline[0]);
-                                
+
                                 if (isBold) htmlContent.Append("<strong>");
                                 if (isItalic) htmlContent.Append("<em>");
                                 if (isUnderlined) htmlContent.Append("<u>");
-                                
+
                                 htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
-                                
+
                                 if (isUnderlined) htmlContent.Append("</u>");
                                 if (isItalic) htmlContent.Append("</em>");
                                 if (isBold) htmlContent.Append("</strong>");
@@ -235,14 +235,14 @@ namespace DarkWebWebpageGenerator
                                 htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
                             }
                         }
-                        
+
                         htmlContent.Append("</p>");
                     }
                     else if (block is List list)
                     {
                         bool isOrdered = list.MarkerStyle == TextMarkerStyle.Decimal;
                         htmlContent.Append(isOrdered ? "<ol>" : "<ul>");
-                        
+
                         foreach (ListItem item in list.ListItems)
                         {
                             htmlContent.Append("<li>");
@@ -261,18 +261,18 @@ namespace DarkWebWebpageGenerator
                                         else if (inline is Run run)
                                         {
                                             string text = run.Text;
-                                            
+
                                             // Check for formatting in list items
                                             bool isBold = run.FontWeight == FontWeights.Bold;
                                             bool isItalic = run.FontStyle == FontStyles.Italic;
                                             bool isUnderlined = run.TextDecorations != null && run.TextDecorations.Contains(TextDecorations.Underline[0]);
-                                            
+
                                             if (isBold) htmlContent.Append("<strong>");
                                             if (isItalic) htmlContent.Append("<em>");
                                             if (isUnderlined) htmlContent.Append("<u>");
-                                            
+
                                             htmlContent.Append(System.Net.WebUtility.HtmlEncode(text));
-                                            
+
                                             if (isUnderlined) htmlContent.Append("</u>");
                                             if (isItalic) htmlContent.Append("</em>");
                                             if (isBold) htmlContent.Append("</strong>");
@@ -287,11 +287,11 @@ namespace DarkWebWebpageGenerator
                             }
                             htmlContent.Append("</li>");
                         }
-                        
+
                         htmlContent.Append(isOrdered ? "</ol>" : "</ul>");
                     }
                 }
-                
+
                 return htmlContent.ToString();
             }
             catch
@@ -348,20 +348,20 @@ namespace DarkWebWebpageGenerator
             try
             {
                 // Get advisory name from the advisory name textbox or use default
-                string advisoryName = !string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text) 
-                    ? AdvisoryNameTextBox.Text 
+                string advisoryName = !string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text)
+                    ? AdvisoryNameTextBox.Text
                     : "Security Advisory";
-                
+
                 // Get severity level and status from comboboxes
                 string severityLevel = ((ComboBoxItem)SeverityLevelComboBox.SelectedItem)?.Content?.ToString() ?? "Critical";
                 string status = ((ComboBoxItem)StatusComboBox.SelectedItem)?.Content?.ToString() ?? "Active";
-                
+
                 // Check if banner should be included
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
-                
+
                 // Update section content from RichTextBoxes before export
                 UpdateAllSectionContent();
-                
+
                 // Create section data with titles and content
                 var sectionData = new List<(string Title, string Content)>();
 
@@ -372,7 +372,7 @@ namespace DarkWebWebpageGenerator
 
                 // Generate HTML content using the advisory generators with full content, banner option, severity, and status
                 string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray(), includeBanner, severityLevel, status);
-                
+
                 // Generate CSS content using the CSS generator with banner option
                 string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);
 
@@ -427,7 +427,7 @@ namespace DarkWebWebpageGenerator
                         // Prompt user for ZIP password
                         password = Interaction.InputBox(
                             "Enter a password for the ZIP file:", "ZIP Password", "");
-                        
+
                         // If user cancels password input, treat as no password
                         if (password == null)
                         {
@@ -436,10 +436,10 @@ namespace DarkWebWebpageGenerator
                         }
 
                         // Validating password complexity: at least 8 characters, includes uppercase, lowercase, digit, and special char
-                        if (password.Length < 8 || 
-                            !password.Any(char.IsUpper) || 
-                            !password.Any(char.IsLower) || 
-                            !password.Any(char.IsDigit) || 
+                        if (password.Length < 8 ||
+                            !password.Any(char.IsUpper) ||
+                            !password.Any(char.IsLower) ||
+                            !password.Any(char.IsDigit) ||
                             !password.Any(ch => "!@#$%^&*()_+[]{}|;':\",./<>?".Contains(ch)))
                         {
                             var retryResult = System.Windows.MessageBox.Show(
@@ -472,12 +472,12 @@ namespace DarkWebWebpageGenerator
                         zip.Password = password;
                         zip.Encryption = EncryptionAlgorithm.WinZipAes256;
                     }
-                    
+
                     // Add files to ZIP with proper folder structure
                     zip.AddFile(htmlPath, "");                    // HTML in root
                     zip.AddFile(cssPath, "css");                  // CSS in css/ folder
                     zip.AddFile(jsPath, "js");                    // JS in js/ folder
-                    
+
                     zip.Save(dialog.FileName);
                 }
 
@@ -490,10 +490,10 @@ namespace DarkWebWebpageGenerator
                 Directory.Delete(tempDir);
 
                 // Show success message
-                string successMessage = !string.IsNullOrWhiteSpace(password) ? 
-                    "Exported successfully with password protection!" : 
+                string successMessage = !string.IsNullOrWhiteSpace(password) ?
+                    "Exported successfully with password protection!" :
                     "Exported successfully!";
-                
+
                 System.Windows.MessageBox.Show(successMessage, "Export",
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
             }
@@ -511,9 +511,9 @@ namespace DarkWebWebpageGenerator
             {
                 // Check current formatting state
                 var currentValue = rtb.Selection.GetPropertyValue(TextElement.FontWeightProperty);
-                bool isBold = currentValue != DependencyProperty.UnsetValue && 
+                bool isBold = currentValue != DependencyProperty.UnsetValue &&
                              (FontWeight)currentValue == FontWeights.Bold;
-                
+
                 // Toggle bold formatting
                 if (isBold)
                 {
@@ -536,9 +536,9 @@ namespace DarkWebWebpageGenerator
             {
                 // Check current formatting state
                 var currentValue = rtb.Selection.GetPropertyValue(TextElement.FontStyleProperty);
-                bool isItalic = currentValue != DependencyProperty.UnsetValue && 
+                bool isItalic = currentValue != DependencyProperty.UnsetValue &&
                                (FontStyle)currentValue == FontStyles.Italic;
-                
+
                 // Toggle italic formatting
                 if (isItalic)
                 {
@@ -561,10 +561,10 @@ namespace DarkWebWebpageGenerator
             {
                 // Check current formatting state
                 var currentValue = rtb.Selection.GetPropertyValue(Inline.TextDecorationsProperty);
-                bool isUnderlined = currentValue != DependencyProperty.UnsetValue && 
+                bool isUnderlined = currentValue != DependencyProperty.UnsetValue &&
                                    currentValue is TextDecorationCollection decorations &&
                                    decorations.Contains(TextDecorations.Underline[0]);
-                
+
                 // Toggle underline formatting
                 if (isUnderlined)
                 {
@@ -610,18 +610,18 @@ namespace DarkWebWebpageGenerator
             {
                 // Prompt user for the URL
                 string url = Interaction.InputBox(
-                    "Enter the website URL:", 
-                    "Create Hyperlink", 
+                    "Enter the website URL:",
+                    "Create Hyperlink",
                     "https://example.com");
-                    
+
                 if (!string.IsNullOrWhiteSpace(url))
                 {
                     // Prompt user for the link text (what will be displayed)
                     string linkText = Interaction.InputBox(
-                        "Enter the text to display for the link:", 
-                        "Link Display Text", 
+                        "Enter the text to display for the link:",
+                        "Link Display Text",
                         "Click here");
-                        
+
                     if (!string.IsNullOrWhiteSpace(linkText))
                     {
                         try
@@ -631,14 +631,14 @@ namespace DarkWebWebpageGenerator
                             {
                                 NavigateUri = new System.Uri(url.Trim())
                             };
-                            
+
                             // Add click event to open the link in browser
-                            hyperlink.RequestNavigate += (s, args) => 
+                            hyperlink.RequestNavigate += (s, args) =>
                             {
                                 System.Diagnostics.Process.Start(args.Uri.ToString());
                                 args.Handled = true;
                             };
-                            
+
                             // Clear any selected text and insert the hyperlink
                             rtb.Selection.Text = "";
                             if (rtb.CaretPosition.Paragraph != null)
@@ -649,9 +649,9 @@ namespace DarkWebWebpageGenerator
                         catch (UriFormatException)
                         {
                             System.Windows.MessageBox.Show(
-                                "Invalid URL format. Please enter a valid URL starting with http:// or https://", 
-                                "Error", 
-                                MessageBoxButton.OK, 
+                                "Invalid URL format. Please enter a valid URL starting with http:// or https://",
+                                "Error",
+                                MessageBoxButton.OK,
                                 MessageBoxImage.Warning);
                         }
                     }
@@ -673,7 +673,7 @@ namespace DarkWebWebpageGenerator
             {
                 // Find all RichTextBox controls in the SectionsPanel
                 var richTextBoxes = FindVisualChildren<System.Windows.Controls.RichTextBox>(SectionsPanel);
-                
+
                 foreach (var rtb in richTextBoxes)
                 {
                     if (rtb.DataContext is ContentItem contentItem && !contentItem.IsTable && !contentItem.IsSubHeading)
@@ -701,7 +701,7 @@ namespace DarkWebWebpageGenerator
             {
                 // Find all table TextBox controls and update their corresponding data
                 var tableTextBoxes = FindVisualChildren<System.Windows.Controls.TextBox>(SectionsPanel)
-                    .Where(tb => 
+                    .Where(tb =>
                     {
                         var contentItem = FindVisualParent<Border>(tb)?.DataContext as ContentItem;
                         return contentItem?.IsTable == true;
@@ -716,9 +716,9 @@ namespace DarkWebWebpageGenerator
                         // Find the position of this textbox in the table structure
                         var rowIndex = GetRowIndex(textBox, contentItem);
                         var colIndex = GetColumnIndex(textBox, contentItem);
-                        
-                        if (rowIndex >= 0 && colIndex >= 0 && 
-                            rowIndex < contentItem.TableData.Count && 
+
+                        if (rowIndex >= 0 && colIndex >= 0 &&
+                            rowIndex < contentItem.TableData.Count &&
                             colIndex < contentItem.TableData[rowIndex].Count)
                         {
                             // Update the table data with current textbox value
@@ -874,10 +874,10 @@ namespace DarkWebWebpageGenerator
                     int rows = tableDialog.Rows;
                     int columns = tableDialog.Columns;
                     bool includeHeader = tableDialog.IncludeHeader;
-                    
+
                     // Create table data with specified dimensions
                     var tableData = new ObservableCollection<ObservableCollection<string>>();
-                    
+
                     for (int i = 0; i < rows; i++)
                     {
                         var row = new ObservableCollection<string>();
@@ -898,7 +898,7 @@ namespace DarkWebWebpageGenerator
                         }
                         tableData.Add(row);
                     }
-                    
+
                     section.ContentItems.Add(new ContentItem
                     {
                         IsTable = true,
@@ -920,17 +920,42 @@ namespace DarkWebWebpageGenerator
                 {
                     richTextBox.Document = new FlowDocument();
                 }
-                
+
                 // Clear any existing content and add a single paragraph
                 richTextBox.Document.Blocks.Clear();
                 richTextBox.Document.Blocks.Add(new Paragraph(new Run("")));
-                
+
                 // Set proper line spacing
                 richTextBox.Document.LineHeight = double.NaN; // Auto line height
-                
+
                 // Ensure proper text wrapping
                 richTextBox.Document.PageWidth = richTextBox.ActualWidth > 0 ? richTextBox.ActualWidth - 20 : 400;
             }
+        }
+    }
+
+    /// <summary>
+    /// Converter to determine if a table row is a header row
+    /// </summary>
+    public class IsHeaderRowConverter : IMultiValueConverter
+    {
+        public static readonly IsHeaderRowConverter Instance = new IsHeaderRowConverter();
+
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (values.Length >= 2 &&
+                values[0] is ObservableCollection<ObservableCollection<string>> tableData &&
+                values[1] is ObservableCollection<string> currentRow)
+            {
+                // Check if current row is the first row in the table data
+                return tableData.Count > 0 && tableData[0] == currentRow;
+            }
+            return false;
+        }
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
         }
     }
 }
