@@ -31,6 +31,10 @@ namespace DarkWebWebpageGenerator
                 
                 string cssTemplate = File.ReadAllText(cssTemplatePath, Encoding.UTF8);
                 
+                // Add image styles
+                string imageStyles = GetImageStyles();
+                cssTemplate += imageStyles;
+                
                 // Add the Advisory-style exercise banner CSS only if includeBanner is true
                 if (includeBanner)
                 {
@@ -48,12 +52,59 @@ namespace DarkWebWebpageGenerator
         }
         
         /// <summary>
+        /// Gets the image styles for posts and comments
+        /// </summary>
+        /// <returns>Image CSS styles as string</returns>
+        private static string GetImageStyles()
+        {
+            return @"
+
+/* Image Styles for Posts and Comments */
+.post-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: block;
+}
+
+.comment-image {
+    max-width: 300px;
+    height: auto;
+    border-radius: 6px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: block;
+}
+
+/* Responsive image behavior */
+@media (max-width: 768px) {
+    .post-image,
+    .comment-image {
+        max-width: 100%;
+    }
+}
+
+/* Image hover effects */
+.post-image:hover,
+.comment-image:hover {
+    transform: scale(1.02);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+}";
+        }
+        
+        /// <summary>
         /// Gets the exercise banner CSS styles with sticky positioning
         /// </summary>
         /// <returns>Exercise banner CSS as string</returns>
         private static string GetExerciseBannerCss()
         {
             return @"
+
 /* Exercise Banner CSS - Sticky Positioning */
 
 /* Exercise Banner Styles - Top Banner (Fixed to Top) */
@@ -191,7 +242,10 @@ pre {{
                 bannerCss = GetExerciseBannerCss();
             }
 
-            string forumStyles = @"
+            // Add image styles
+            string imageStyles = GetImageStyles();
+
+            string forumStyles = @"/
 
 /* Basic forum styles */
 header {{
@@ -247,7 +301,7 @@ nav a:hover {{
     margin-top: 2rem;
 }}";
 
-            return baseCss + bannerCss + forumStyles;
+            return baseCss + bannerCss + imageStyles + forumStyles;
         }
     }
 }

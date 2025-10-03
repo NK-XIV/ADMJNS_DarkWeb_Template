@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows.Media;
 
 namespace DarkWebWebpageGenerator
 {
@@ -195,6 +196,21 @@ namespace DarkWebWebpageGenerator
         {
             get => _isValid;
             set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        // Image upload functionality
+        private ImageSource _image;
+        public ImageSource Image
+        {
+            get => _image;
+            set { _image = value; OnPropertyChanged(nameof(Image)); }
+        }
+
+        private string _imageFileName;
+        public string ImageFileName
+        {
+            get => _imageFileName;
+            set { _imageFileName = value; OnPropertyChanged(nameof(ImageFileName)); }
         }
 
         private ObservableCollection<PostTag> _tags;
@@ -414,6 +430,21 @@ namespace DarkWebWebpageGenerator
         {
             get => _isValid;
             set { _isValid = value; OnPropertyChanged(nameof(IsValid)); }
+        }
+
+        // Image upload functionality for comments
+        private ImageSource _image;
+        public ImageSource Image
+        {
+            get => _image;
+            set { _image = value; OnPropertyChanged(nameof(Image)); }
+        }
+
+        private string _imageFileName;
+        public string ImageFileName
+        {
+            get => _imageFileName;
+            set { _imageFileName = value; OnPropertyChanged(nameof(ImageFileName)); }
         }
 
         public ForumComment()

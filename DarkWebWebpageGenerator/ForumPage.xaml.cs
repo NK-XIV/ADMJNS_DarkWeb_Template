@@ -3,12 +3,17 @@ using Microsoft.VisualBasic;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Forms;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace DarkWebWebpageGenerator
 {
@@ -19,14 +24,86 @@ namespace DarkWebWebpageGenerator
     {
         private List<string> _lastValidationErrors = new List<string>();
 
+        public ICommand UploadPostImageCommand { get; }
+        public ICommand UploadCommentImageCommand { get; }
+
         public ForumPage()
         {
             InitializeComponent();
+
+            // Initialize image upload commands
+            UploadPostImageCommand = new RelayCommand<ForumPost>(UploadPostImage);
+            UploadCommentImageCommand = new RelayCommand<ForumComment>(UploadCommentImage);
 
             // Use the static data manager collections
             PostsPanel.ItemsSource = ForumDataManager.Posts;
             CommentsPanel.ItemsSource = ForumDataManager.Comments;
             NavigationPanel.ItemsSource = ForumDataManager.NavigationItems;
+
+            // Set data context for command binding
+            this.DataContext = this;
+        }
+
+        private void UploadPostImage(ForumPost post)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select Image for Post",
+                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            };
+
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+
+                    post.Image = bitmap;
+                    post.ImageFileName = Path.GetFileName(dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Failed to load image:\n{ex.Message}",
+                        "Image Load Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        private void UploadCommentImage(ForumComment comment)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select Image for Comment",
+                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            };
+
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+
+                    comment.Image = bitmap;
+                    comment.ImageFileName = Path.GetFileName(dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Failed to load image:\n{ex.Message}",
+                        "Image Load Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         private bool ValidateAll()
@@ -53,6 +130,7 @@ namespace DarkWebWebpageGenerator
             // Validate posts (including timestamp validation)
             foreach (var post in ForumDataManager.Posts)
             {
+                bool postValid = true;
                 string[] postProps = { "Subject", "Username", "Content", "Timestamp" };
                 foreach (var p in postProps)
                 {
@@ -60,15 +138,17 @@ namespace DarkWebWebpageGenerator
                     if (!string.IsNullOrEmpty(err))
                     {
                         ok = false;
+                        postValid = false;
                         errorMessages.Add($"Post {post.Position + 1} {p}: {err}");
                     }
                 }
-                post.IsValid = ok;
+                post.IsValid = postValid;
             }
 
             // Validate comments (including timestamp validation)
             foreach (var comment in ForumDataManager.Comments)
             {
+                bool commentValid = true;
                 string[] commentProps = { "Username", "Content", "Timestamp" };
                 foreach (var p in commentProps)
                 {
@@ -76,10 +156,11 @@ namespace DarkWebWebpageGenerator
                     if (!string.IsNullOrEmpty(err))
                     {
                         ok = false;
+                        commentValid = false;
                         errorMessages.Add($"Comment {comment.Position + 1} {p}: {err}");
                     }
                 }
-                comment.IsValid = ok;
+                comment.IsValid = commentValid;
             }
 
             // Validate tags
@@ -130,7 +211,7 @@ namespace DarkWebWebpageGenerator
         /// <summary>
         /// Exports the forum page content as HTML, CSS, and JavaScript files inside a ZIP archive.
         /// Uses the forum template files and inserts UI inputs into them.
-        /// Creates proper folder structure: css/ for stylesheets, js/ for scripts.
+        /// Creates proper folder structure: css/ for stylesheets, js/ for scripts, images/ for uploaded images.
         /// </summary>
         public void exportPage()
         {
@@ -167,13 +248,18 @@ namespace DarkWebWebpageGenerator
                 // Create subdirectories for proper folder structure
                 string cssDir = Path.Combine(tempDir, "css");
                 string jsDir = Path.Combine(tempDir, "js");
+                string imagesDir = Path.Combine(tempDir, "images");
                 Directory.CreateDirectory(cssDir);
                 Directory.CreateDirectory(jsDir);
+                Directory.CreateDirectory(imagesDir);
 
                 // Define paths for HTML, CSS, and JS files with proper folder structure
                 string htmlPath = Path.Combine(tempDir, "forumtemplate.html");
                 string cssPath = Path.Combine(cssDir, "forumtemplate.css");   // CSS goes in css/ folder
                 string jsPath = Path.Combine(jsDir, "forumtemplate.js");      // JS goes in js/ folder
+
+                // Process and save uploaded images
+                ProcessAndSaveImages(imagesDir);
 
                 // Write HTML, CSS, and JS files
                 File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
@@ -243,6 +329,16 @@ namespace DarkWebWebpageGenerator
                     zip.AddFile(cssPath, "css");                  // CSS in css/ folder
                     zip.AddFile(jsPath, "js");                    // JS in js/ folder
                     
+                    // Add images if any exist
+                    if (Directory.Exists(imagesDir) && Directory.GetFiles(imagesDir).Length > 0)
+                    {
+                        var imageFiles = Directory.GetFiles(imagesDir);
+                        foreach (var imageFile in imageFiles)
+                        {
+                            zip.AddFile(imageFile, "images");     // Images in images/ folder
+                        }
+                    }
+                    
                     zip.Save(dialog.FileName);
                 }
 
@@ -250,6 +346,18 @@ namespace DarkWebWebpageGenerator
                 File.Delete(htmlPath);
                 File.Delete(cssPath);
                 File.Delete(jsPath);
+                
+                // Clean up image files
+                if (Directory.Exists(imagesDir))
+                {
+                    var imageFiles = Directory.GetFiles(imagesDir);
+                    foreach (var imageFile in imageFiles)
+                    {
+                        File.Delete(imageFile);
+                    }
+                    Directory.Delete(imagesDir);
+                }
+                
                 Directory.Delete(cssDir);
                 Directory.Delete(jsDir);
                 Directory.Delete(tempDir);
@@ -267,6 +375,82 @@ namespace DarkWebWebpageGenerator
             {
                 System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Processes and saves uploaded images to the images directory
+        /// </summary>
+        private void ProcessAndSaveImages(string imagesDir)
+        {
+            try
+            {
+                // Process post images
+                foreach (var post in ForumDataManager.Posts)
+                {
+                    if (post.Image != null && post.Image is BitmapSource bitmapSource)
+                    {
+                        string safeFileName = GetSafeFileName(post.Subject ?? "post", post.Position);
+                        string imagePath = Path.Combine(imagesDir, $"{safeFileName}.png");
+                        
+                        SaveBitmapSourceToPng(bitmapSource, imagePath);
+                        
+                        // Update the image file name for HTML generation
+                        post.ImageFileName = $"{safeFileName}.png";
+                    }
+                }
+
+                // Process comment images
+                foreach (var comment in ForumDataManager.Comments)
+                {
+                    if (comment.Image != null && comment.Image is BitmapSource bitmapSource)
+                    {
+                        string safeFileName = GetSafeFileName(comment.Username ?? "comment", comment.Position);
+                        string imagePath = Path.Combine(imagesDir, $"{safeFileName}_comment.png");
+                        
+                        SaveBitmapSourceToPng(bitmapSource, imagePath);
+                        
+                        // Update the image file name for HTML generation
+                        comment.ImageFileName = $"{safeFileName}_comment.png";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show($"Failed to process images: {ex.Message}", 
+                    "Image Processing Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Generates a safe file name from a given string
+        /// </summary>
+        private string GetSafeFileName(string input, int position)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                input = "image";
+
+            // Remove invalid file name characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            var safeFileName = string.Join("_", input.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+            
+            // Limit length and add position to ensure uniqueness
+            if (safeFileName.Length > 20)
+                safeFileName = safeFileName.Substring(0, 20);
+                
+            return $"{safeFileName}_{position}";
+        }
+
+        /// <summary>
+        /// Saves a BitmapSource to a PNG file
+        /// </summary>
+        private void SaveBitmapSourceToPng(BitmapSource bitmapSource, string filePath)
+        {
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(bitmapSource));
+                encoder.Save(fileStream);
             }
         }
 
@@ -489,6 +673,25 @@ namespace DarkWebWebpageGenerator
                     break;
                 }
             }
+        }
+
+        /// <summary>
+        /// Relay command implementation for image upload commands
+        /// </summary>
+        public class RelayCommand<T> : ICommand
+        {
+            private readonly Action<T> _execute;
+            private readonly Func<T, bool> _canExecute;
+
+            public RelayCommand(Action<T> execute, Func<T, bool> canExecute = null)
+            {
+                _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+                _canExecute = canExecute;
+            }
+
+            public bool CanExecute(object parameter) => _canExecute?.Invoke((T)parameter) ?? true;
+            public void Execute(object parameter) => _execute((T)parameter);
+            public event EventHandler CanExecuteChanged { add { } remove { } }
         }
     }
 }

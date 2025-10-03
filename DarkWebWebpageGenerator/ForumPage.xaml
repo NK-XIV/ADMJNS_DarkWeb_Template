@@ -160,7 +160,42 @@
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
                                              Height="100" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,2,0,8"/>
 
-                                    <!-- Add this section in the post template, after the Content TextBox and before the footer buttons -->
+                                    <!-- Image Upload Section for Posts -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
+                                        <TextBlock Text="Image:" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <Button Content="Upload Image"
+                                                Command="{Binding DataContext.UploadPostImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="8,4"
+                                                Background="#6C757D"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                ToolTip="Upload an image to include with this post"/>
+                                        <TextBlock Text="{Binding ImageFileName}" 
+                                                   Foreground="#A8A8A8" 
+                                                   VerticalAlignment="Center" 
+                                                   Margin="10,0,0,0"
+                                                   FontStyle="Italic"/>
+                                    </StackPanel>
+
+                                    <!-- Image Preview for Posts -->
+                                    <Border Visibility="{Binding Image, Converter={x:Static local:BooleanToVisibilityConverter.Instance}}"
+                                            Background="#2A2D3A"
+                                            CornerRadius="4"
+                                            Padding="8"
+                                            Margin="0,0,0,8"
+                                            BorderBrush="#3A3F45"
+                                            BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="Image Preview:" Foreground="#AAA" FontSize="12" Margin="0,0,0,4"/>
+                                            <Image Source="{Binding Image}" 
+                                                   MaxWidth="300" 
+                                                   MaxHeight="200" 
+                                                   Stretch="Uniform"
+                                                   HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                    </Border>
+
                                     <TextBlock Text="Tags:" Foreground="White" Margin="0,8,0,4"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <TextBlock Text="Post Tags:" Foreground="White" VerticalAlignment="Center"/>
@@ -314,6 +349,44 @@
                                     <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
                                              Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,2,0,6"/>
+
+                                    <!-- Image Upload Section for Comments -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
+                                        <TextBlock Text="Image:" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <Button Content="Upload Image"
+                                                Command="{Binding DataContext.UploadCommentImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="6,3"
+                                                Background="#6C757D"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                FontSize="11"
+                                                ToolTip="Upload an image to include with this comment"/>
+                                        <TextBlock Text="{Binding ImageFileName}" 
+                                                   Foreground="#A8A8A8" 
+                                                   VerticalAlignment="Center" 
+                                                   Margin="8,0,0,0"
+                                                   FontStyle="Italic"
+                                                   FontSize="11"/>
+                                    </StackPanel>
+
+                                    <!-- Image Preview for Comments -->
+                                    <Border Visibility="{Binding Image, Converter={x:Static local:BooleanToVisibilityConverter.Instance}}"
+                                            Background="#1F222A"
+                                            CornerRadius="4"
+                                            Padding="6"
+                                            Margin="0,0,0,6"
+                                            BorderBrush="#3A3F45"
+                                            BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="Image Preview:" Foreground="#AAA" FontSize="11" Margin="0,0,0,3"/>
+                                            <Image Source="{Binding Image}" 
+                                                   MaxWidth="200" 
+                                                   MaxHeight="150" 
+                                                   Stretch="Uniform"
+                                                   HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                    </Border>
 
                                     <!-- Comment Footer buttons -->
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">

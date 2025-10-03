@@ -136,8 +136,8 @@ namespace DarkWebWebpageGenerator
             // Replace post author and timestamp
             htmlTemplate = ReplacePostAuthorAndTimestamp(htmlTemplate, mainPost.Username, mainPost.Timestamp);
 
-            // Replace post content
-            htmlTemplate = ReplacePostText(htmlTemplate, mainPost.Content);
+            // Replace post content with image support
+            htmlTemplate = ReplacePostText(htmlTemplate, mainPost.Content, mainPost.Image, mainPost.ImageFileName);
 
             // Replace tags
             htmlTemplate = ReplacePostTags(htmlTemplate, mainPost);
@@ -179,16 +179,26 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Replaces the post content text in the template
+        /// Replaces the post content text in the template with image support
         /// </summary>
-        private static string ReplacePostText(string htmlTemplate, string content)
+        private static string ReplacePostText(string htmlTemplate, string content, System.Windows.Media.ImageSource image, string imageFileName)
         {
             if (string.IsNullOrWhiteSpace(content))
                 return htmlTemplate;
 
+            // Build content with image if available
+            var contentBuilder = new StringBuilder();
+            contentBuilder.Append(content.Trim());
+            
+            if (image != null && !string.IsNullOrEmpty(imageFileName))
+            {
+                contentBuilder.AppendLine();
+                contentBuilder.AppendLine($"<br><img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">");
+            }
+
             // Look for the paragraph after the timestamp span but before the tags
             string pattern = @"(</span>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
-            string replacement = $"$1{content.Trim()}$3";
+            string replacement = $"$1{contentBuilder}$3";
             
             return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -249,12 +259,21 @@ namespace DarkWebWebpageGenerator
                     // Format the timestamp for display
                     string formattedTimestamp = FormatTimestamp(comment.Timestamp, "Replied");
 
+                    // Build comment content with image support
+                    var commentContentBuilder = new StringBuilder();
+                    commentContentBuilder.AppendLine($"                <strong>{comment.Username.Trim()}:</strong>");
+                    commentContentBuilder.AppendLine($"                <p>{comment.Content.Trim()}</p>");
+                    
+                    if (comment.Image != null && !string.IsNullOrEmpty(comment.ImageFileName))
+                    {
+                        commentContentBuilder.AppendLine($"                <img src=\"images/{comment.ImageFileName}\" alt=\"Comment Image\" class=\"comment-image\">");
+                    }
+                    
+                    commentContentBuilder.AppendLine($"                <p class=\"timestamp\">{formattedTimestamp}</p>");
+
                     commentsBuilder.AppendLine($@"
             <section class=""reply-box"">
-                <strong>{comment.Username.Trim()}:</strong>
-                <p>{comment.Content.Trim()}</p>
-                <p class=""timestamp"">{formattedTimestamp}</p>
-            </section>");
+{commentContentBuilder}            </section>");
                 }
             }
 
