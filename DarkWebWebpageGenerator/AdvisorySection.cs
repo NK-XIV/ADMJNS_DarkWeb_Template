@@ -10,6 +10,7 @@ namespace DarkWebWebpageGenerator
         private string _subHeading;
         private bool _isSubHeading;
         private bool _isTable;
+        private bool _includeTableHeader;
         private ObservableCollection<ObservableCollection<string>> _tableData;
         private int _tableRows;
         private int _tableColumns;
@@ -51,6 +52,16 @@ namespace DarkWebWebpageGenerator
             {
                 _isTable = value;
                 OnPropertyChanged(nameof(IsTable));
+            }
+        }
+
+        public bool IncludeTableHeader
+        {
+            get => _includeTableHeader;
+            set
+            {
+                _includeTableHeader = value;
+                OnPropertyChanged(nameof(IncludeTableHeader));
             }
         }
 
@@ -143,8 +154,8 @@ namespace DarkWebWebpageGenerator
                             var row = item.TableData[i];
                             for (int j = 0; j < row.Count; j++)
                             {
-                                // Use th for first row (header), td for others
-                                string tag = (i == 0) ? "th" : "td";
+                                // Use th for first row only if IncludeTableHeader is true, td for others
+                                string tag = (item.IncludeTableHeader && i == 0) ? "th" : "td";
                                 string cellContent = System.Net.WebUtility.HtmlEncode(row[j] ?? "");
                                 sb.AppendLine($"<{tag}>{cellContent}</{tag}>");
                             }

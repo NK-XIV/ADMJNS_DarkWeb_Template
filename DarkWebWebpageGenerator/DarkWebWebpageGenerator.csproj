@@ -65,6 +65,9 @@
     </ApplicationDefinition>
     <Compile Include="AdvisorySection.cs" />
     <Compile Include="RichTextBoxHelper.cs" />
+    <Compile Include="TableCreationDialog.xaml.cs">
+      <DependentUpon>TableCreationDialog.xaml</DependentUpon>
+    </Compile>
     <Page Include="AdvisoryPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -99,6 +102,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="MarketplacePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="TableCreationDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

@@ -69,7 +69,7 @@ namespace DarkWebWebpageGenerator
         {
             Sections.Add(new AdvisorySection
             {
-                Title = $"Section {Sections.Count + 1}"
+                Title = $""
             });
         }
 
@@ -79,7 +79,7 @@ namespace DarkWebWebpageGenerator
             {
                 section.ContentItems.Add(new ContentItem
                 {
-                    Content = "Enter your content here...",
+                    Content = "",
                     IsSubHeading = false
                 });
             }
@@ -91,7 +91,7 @@ namespace DarkWebWebpageGenerator
             {
                 section.ContentItems.Add(new ContentItem
                 {
-                    SubHeading = "Enter sub heading here...",
+                    SubHeading = "",
                     IsSubHeading = true
                 });
             }
@@ -867,15 +867,47 @@ namespace DarkWebWebpageGenerator
             var section = button?.DataContext as AdvisorySection;
             if (section != null)
             {
-                section.ContentItems.Add(new ContentItem
+                // Show dialog to get table dimensions
+                var tableDialog = new TableCreationDialog();
+                if (tableDialog.ShowDialog() == true)
                 {
-                    IsTable = true,
-                    TableData = new ObservableCollection<ObservableCollection<string>>
+                    int rows = tableDialog.Rows;
+                    int columns = tableDialog.Columns;
+                    bool includeHeader = tableDialog.IncludeHeader;
+                    
+                    // Create table data with specified dimensions
+                    var tableData = new ObservableCollection<ObservableCollection<string>>();
+                    
+                    for (int i = 0; i < rows; i++)
                     {
-                        new ObservableCollection<string> { "Header 1", "Header 2" },
-                        new ObservableCollection<string> { "Row 1 Col 1", "Row 1 Col 2" }
+                        var row = new ObservableCollection<string>();
+                        for (int j = 0; j < columns; j++)
+                        {
+                            // Use appropriate cell content based on header setting
+                            string cellValue;
+                            if (includeHeader && i == 0)
+                            {
+                                cellValue = $"";
+                            }
+                            else
+                            {
+                                int dataRowNumber = includeHeader ? i : i + 1;
+                                cellValue = $"";
+                            }
+                            row.Add(cellValue);
+                        }
+                        tableData.Add(row);
                     }
-                });
+                    
+                    section.ContentItems.Add(new ContentItem
+                    {
+                        IsTable = true,
+                        TableData = tableData,
+                        TableRows = rows,
+                        TableColumns = columns,
+                        IncludeTableHeader = includeHeader
+                    });
+                }
             }
         }
 
@@ -891,7 +923,7 @@ namespace DarkWebWebpageGenerator
                 
                 // Clear any existing content and add a single paragraph
                 richTextBox.Document.Blocks.Clear();
-                richTextBox.Document.Blocks.Add(new Paragraph(new Run("Enter your content here...")));
+                richTextBox.Document.Blocks.Add(new Paragraph(new Run("")));
                 
                 // Set proper line spacing
                 richTextBox.Document.LineHeight = double.NaN; // Auto line height
