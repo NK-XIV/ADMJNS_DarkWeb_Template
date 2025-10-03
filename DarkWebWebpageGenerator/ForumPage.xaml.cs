@@ -24,6 +24,11 @@ namespace DarkWebWebpageGenerator
     {
         private List<string> _lastValidationErrors = new List<string>();
 
+        // Maximum image dimensions for forum images
+        private const int MAX_IMAGE_WIDTH = 800;
+        private const int MAX_IMAGE_HEIGHT = 600;
+        private const long MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+
         public ICommand UploadPostImageCommand { get; }
         public ICommand UploadCommentImageCommand { get; }
 
@@ -56,6 +61,17 @@ namespace DarkWebWebpageGenerator
             {
                 try
                 {
+                    // Check file size first
+                    var fileInfo = new FileInfo(dialog.FileName);
+                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
+                    {
+                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
+                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
+                        System.Windows.MessageBox.Show($"Image file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
+                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
                     var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
@@ -63,6 +79,24 @@ namespace DarkWebWebpageGenerator
                     bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     bitmap.EndInit();
                     bitmap.Freeze();
+
+                    // Check if resizing is needed
+                    if (bitmap.PixelWidth > MAX_IMAGE_WIDTH || bitmap.PixelHeight > MAX_IMAGE_HEIGHT)
+                    {
+                        var result = System.Windows.MessageBox.Show(
+                            $"The selected image is {bitmap.PixelWidth}×{bitmap.PixelHeight} pixels, which exceeds the maximum size of {MAX_IMAGE_WIDTH}×{MAX_IMAGE_HEIGHT} pixels.\n\n" +
+                            "Would you like to automatically resize it to fit within the maximum dimensions?",
+                            "Image Too Large", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+                        if (result == MessageBoxResult.Yes)
+                        {
+                            bitmap = ResizeImage(bitmap, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
+                        }
+                        else
+                        {
+                            return; // User chose not to resize
+                        }
+                    }
 
                     post.Image = bitmap;
                     post.ImageFileName = Path.GetFileName(dialog.FileName);
@@ -87,6 +121,17 @@ namespace DarkWebWebpageGenerator
             {
                 try
                 {
+                    // Check file size first
+                    var fileInfo = new FileInfo(dialog.FileName);
+                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
+                    {
+                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
+                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
+                        System.Windows.MessageBox.Show($"Image file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
+                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
                     var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
@@ -94,6 +139,24 @@ namespace DarkWebWebpageGenerator
                     bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     bitmap.EndInit();
                     bitmap.Freeze();
+
+                    // Check if resizing is needed
+                    if (bitmap.PixelWidth > MAX_IMAGE_WIDTH || bitmap.PixelHeight > MAX_IMAGE_HEIGHT)
+                    {
+                        var result = System.Windows.MessageBox.Show(
+                            $"The selected image is {bitmap.PixelWidth}×{bitmap.PixelHeight} pixels, which exceeds the maximum size of {MAX_IMAGE_WIDTH}×{MAX_IMAGE_HEIGHT} pixels.\n\n" +
+                            "Would you like to automatically resize it to fit within the maximum dimensions?",
+                            "Image Too Large", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+                        if (result == MessageBoxResult.Yes)
+                        {
+                            bitmap = ResizeImage(bitmap, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
+                        }
+                        else
+                        {
+                            return; // User chose not to resize
+                        }
+                    }
 
                     comment.Image = bitmap;
                     comment.ImageFileName = Path.GetFileName(dialog.FileName);
@@ -104,6 +167,34 @@ namespace DarkWebWebpageGenerator
                         "Image Load Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
+        }
+
+        /// <summary>
+        /// Resizes a BitmapImage to fit within the specified maximum dimensions while maintaining aspect ratio
+        /// </summary>
+        private BitmapImage ResizeImage(BitmapImage originalImage, int maxWidth, int maxHeight)
+        {
+            // Calculate the scaling factor to maintain aspect ratio
+            double scaleX = (double)maxWidth / originalImage.PixelWidth;
+            double scaleY = (double)maxHeight / originalImage.PixelHeight;
+            double scale = Math.Min(scaleX, scaleY);
+
+            // Calculate new dimensions
+            int newWidth = (int)(originalImage.PixelWidth * scale);
+            int newHeight = (int)(originalImage.PixelHeight * scale);
+
+            // Create a new BitmapImage with the calculated dimensions
+            var resizedBitmap = new BitmapImage();
+            resizedBitmap.BeginInit();
+            resizedBitmap.UriSource = originalImage.UriSource;
+            resizedBitmap.DecodePixelWidth = newWidth;
+            resizedBitmap.DecodePixelHeight = newHeight;
+            resizedBitmap.CacheOption = BitmapCacheOption.OnLoad;
+            resizedBitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            resizedBitmap.EndInit();
+            resizedBitmap.Freeze();
+
+            return resizedBitmap;
         }
 
         private bool ValidateAll()
@@ -220,7 +311,23 @@ namespace DarkWebWebpageGenerator
                 // Get the banner setting from the checkbox
                 bool includeBanner = IncludeBannerCheckBox.IsChecked ?? true;
 
-                // Generate HTML content using the template and UI inputs
+                // Create temporary directory for files before zipping
+                string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+                Directory.CreateDirectory(tempDir);
+
+                // Create subdirectories for proper folder structure
+                string cssDir = Path.Combine(tempDir, "css");
+                string jsDir = Path.Combine(tempDir, "js");
+                string imagesDir = Path.Combine(tempDir, "images");
+                Directory.CreateDirectory(cssDir);
+                Directory.CreateDirectory(jsDir);
+                Directory.CreateDirectory(imagesDir);
+
+                // Process and save uploaded images FIRST (before HTML generation)
+                // This ensures the original filenames are preserved
+                ProcessAndSaveImages(imagesDir);
+
+                // Generate HTML content using the template and UI inputs (AFTER images are processed)
                 string htmlContent = ForumHtmlGenerator.GenerateHtml();
                 
                 // Generate CSS content using the CSS generator with banner toggle
@@ -241,25 +348,10 @@ namespace DarkWebWebpageGenerator
                 if (dialog.ShowDialog() != DialogResult.OK)
                     return;
 
-                // Create temporary directory for files before zipping
-                string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-                Directory.CreateDirectory(tempDir);
-
-                // Create subdirectories for proper folder structure
-                string cssDir = Path.Combine(tempDir, "css");
-                string jsDir = Path.Combine(tempDir, "js");
-                string imagesDir = Path.Combine(tempDir, "images");
-                Directory.CreateDirectory(cssDir);
-                Directory.CreateDirectory(jsDir);
-                Directory.CreateDirectory(imagesDir);
-
                 // Define paths for HTML, CSS, and JS files with proper folder structure
                 string htmlPath = Path.Combine(tempDir, "forumtemplate.html");
                 string cssPath = Path.Combine(cssDir, "forumtemplate.css");   // CSS goes in css/ folder
                 string jsPath = Path.Combine(jsDir, "forumtemplate.js");      // JS goes in js/ folder
-
-                // Process and save uploaded images
-                ProcessAndSaveImages(imagesDir);
 
                 // Write HTML, CSS, and JS files
                 File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
@@ -379,39 +471,90 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Processes and saves uploaded images to the images directory
+        /// Processes and saves uploaded images to the images directory using original filenames
         /// </summary>
         private void ProcessAndSaveImages(string imagesDir)
         {
             try
             {
+                // Keep track of used filenames to handle duplicates
+                var usedFilenames = new HashSet<string>();
+
                 // Process post images
                 foreach (var post in ForumDataManager.Posts)
                 {
-                    if (post.Image != null && post.Image is BitmapSource bitmapSource)
+                    if (post.Image != null && post.Image is BitmapSource bitmapSource && !string.IsNullOrEmpty(post.ImageFileName))
                     {
-                        string safeFileName = GetSafeFileName(post.Subject ?? "post", post.Position);
-                        string imagePath = Path.Combine(imagesDir, $"{safeFileName}.png");
+                        // Use original filename, but ensure uniqueness
+                        string originalFileName = Path.GetFileNameWithoutExtension(post.ImageFileName);
+                        string extension = Path.GetExtension(post.ImageFileName);
                         
-                        SaveBitmapSourceToPng(bitmapSource, imagePath);
+                        // If no extension or unsupported, use .png
+                        if (string.IsNullOrEmpty(extension) || 
+                            !new[] { ".jpg", ".jpeg", ".png", ".bmp", ".gif" }.Contains(extension.ToLower()))
+                        {
+                            extension = ".png";
+                        }
+
+                        string finalFileName = post.ImageFileName;
+                        int counter = 1;
                         
-                        // Update the image file name for HTML generation
-                        post.ImageFileName = $"{safeFileName}.png";
+                        // Handle duplicate filenames
+                        while (usedFilenames.Contains(finalFileName.ToLower()))
+                        {
+                            finalFileName = $"{originalFileName}_{counter}{extension}";
+                            counter++;
+                        }
+                        
+                        usedFilenames.Add(finalFileName.ToLower());
+                        
+                        string imagePath = Path.Combine(imagesDir, finalFileName);
+                        SaveBitmapSourceToFile(bitmapSource, imagePath, extension);
+                        
+                        // Update the ImageFileName only if it changed due to duplicate handling
+                        if (finalFileName != post.ImageFileName)
+                        {
+                            post.ImageFileName = finalFileName;
+                        }
                     }
                 }
 
                 // Process comment images
                 foreach (var comment in ForumDataManager.Comments)
                 {
-                    if (comment.Image != null && comment.Image is BitmapSource bitmapSource)
+                    if (comment.Image != null && comment.Image is BitmapSource bitmapSource && !string.IsNullOrEmpty(comment.ImageFileName))
                     {
-                        string safeFileName = GetSafeFileName(comment.Username ?? "comment", comment.Position);
-                        string imagePath = Path.Combine(imagesDir, $"{safeFileName}_comment.png");
+                        // Use original filename, but ensure uniqueness
+                        string originalFileName = Path.GetFileNameWithoutExtension(comment.ImageFileName);
+                        string extension = Path.GetExtension(comment.ImageFileName);
                         
-                        SaveBitmapSourceToPng(bitmapSource, imagePath);
+                        // If no extension or unsupported, use .png
+                        if (string.IsNullOrEmpty(extension) || 
+                            !new[] { ".jpg", ".jpeg", ".png", ".bmp", ".gif" }.Contains(extension.ToLower()))
+                        {
+                            extension = ".png";
+                        }
+
+                        string finalFileName = comment.ImageFileName;
+                        int counter = 1;
                         
-                        // Update the image file name for HTML generation
-                        comment.ImageFileName = $"{safeFileName}_comment.png";
+                        // Handle duplicate filenames
+                        while (usedFilenames.Contains(finalFileName.ToLower()))
+                        {
+                            finalFileName = $"{originalFileName}_{counter}{extension}";
+                            counter++;
+                        }
+                        
+                        usedFilenames.Add(finalFileName.ToLower());
+                        
+                        string imagePath = Path.Combine(imagesDir, finalFileName);
+                        SaveBitmapSourceToFile(bitmapSource, imagePath, extension);
+                        
+                        // Update the ImageFileName only if it changed due to duplicate handling
+                        if (finalFileName != comment.ImageFileName)
+                        {
+                            comment.ImageFileName = finalFileName;
+                        }
                     }
                 }
             }
@@ -419,6 +562,38 @@ namespace DarkWebWebpageGenerator
             {
                 System.Windows.MessageBox.Show($"Failed to process images: {ex.Message}", 
                     "Image Processing Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Saves a BitmapSource to a file with the appropriate encoder based on extension
+        /// </summary>
+        private void SaveBitmapSourceToFile(BitmapSource bitmapSource, string filePath, string extension)
+        {
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                BitmapEncoder encoder;
+                
+                switch (extension.ToLower())
+                {
+                    case ".jpg":
+                    case ".jpeg":
+                        encoder = new JpegBitmapEncoder();
+                        break;
+                    case ".bmp":
+                        encoder = new BmpBitmapEncoder();
+                        break;
+                    case ".gif":
+                        encoder = new GifBitmapEncoder();
+                        break;
+                    case ".png":
+                    default:
+                        encoder = new PngBitmapEncoder();
+                        break;
+                }
+                
+                encoder.Frames.Add(BitmapFrame.Create(bitmapSource));
+                encoder.Save(fileStream);
             }
         }
 
