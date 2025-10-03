@@ -649,17 +649,7 @@
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-
                 </ItemsControl>
-                
-                <!-- Existing content placeholder -->
-                <TextBlock Text="Advisory summary placeholder."
-                           Foreground="#B0B0B0"
-                           FontSize="16"
-                           FontStyle="Italic"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Margin="0,20"/>
             </StackPanel>
         </ScrollViewer>
 
