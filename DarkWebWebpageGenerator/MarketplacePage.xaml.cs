@@ -184,7 +184,7 @@ namespace DarkWebWebpageGenerator
 
                 string bannerHtml = @"
 <div class=""exercise-banner"">
-  <span>EXERCISE, EXERCISE, EXERCISE</span><br>
+  <span>EXERCISE EXERCISE EXERCISE</span><br>
   <small>THIS IS NOT A REAL WEBSITE</small>
 </div>
 ";
