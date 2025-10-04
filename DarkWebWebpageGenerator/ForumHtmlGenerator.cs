@@ -207,7 +207,7 @@ namespace DarkWebWebpageGenerator
             // Replace post title
             htmlTemplate = ReplacePostTitle(htmlTemplate, mainPost.Subject);
 
-            // Replace post author and timestamp with profile picture
+            // Replace post author and timestamp with profile picture (using unified structure)
             htmlTemplate = ReplacePostAuthorAndTimestamp(htmlTemplate, mainPost.Username, mainPost.Timestamp, mainPost.ProfilePicture, mainPost.ProfilePictureFileName);
 
             // Replace post content with image support
@@ -235,7 +235,7 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Replaces the post author and timestamp in the template with profile picture support
+        /// Replaces the post author and timestamp in the template with profile picture support (unified with comment structure)
         /// </summary>
         private static string ReplacePostAuthorAndTimestamp(string htmlTemplate, string username, DateTime timestamp, System.Windows.Media.ImageSource profilePicture, string profilePictureFileName)
         {
@@ -245,23 +245,33 @@ namespace DarkWebWebpageGenerator
             // Format the timestamp for display
             string formattedTimestamp = FormatTimestamp(timestamp, "Posted");
 
-            // Build profile picture HTML
+            // Build profile picture HTML using the same structure as comments
             string profilePictureHtml = "";
             if (profilePicture != null && !string.IsNullOrEmpty(profilePictureFileName))
             {
-                profilePictureHtml = $"<img src=\"images/{profilePictureFileName}\" alt=\"{username} profile\" class=\"profile-picture\">";
+                profilePictureHtml = $"<img src=\"images/{profilePictureFileName}\" alt=\"{username} profile\" class=\"profile-picture profile-picture-post\">";
             }
             else
             {
                 // Use default profile picture or initials with random color
                 string initials = GetUserInitials(username);
                 string randomColor = GenerateRandomColor(username);
-                profilePictureHtml = $"<div class=\"profile-picture-placeholder\" style=\"background-color: {randomColor};\">{initials}</div>";
+                profilePictureHtml = $"<div class=\"profile-picture-placeholder profile-picture-post\" style=\"background-color: {randomColor};\">{initials}</div>";
             }
 
-            // Look for the author paragraph and timestamp span, and replace both with profile picture
+            // Create unified post header structure similar to comments
+            string postHeaderHtml = $@"
+                <div class=""post-header"">
+                    {profilePictureHtml}
+                    <div class=""post-info"">
+                        <strong class=""post-author"">{username.Trim()}</strong>
+                        <span class=""post-timestamp"">{formattedTimestamp}</span>
+                    </div>
+                </div>";
+
+            // Look for the author paragraph and timestamp span, and replace both with unified header structure
             string pattern = @"(<p\s+class=[""']author[""']>Posted\s+by\s+<strong>)(.*?)(</strong></p><span\s+class=[""']timestamp[""']>)(.*?)(</span>)";
-            string replacement = $"$1<div class=\"author-info\">{profilePictureHtml}<div class=\"author-details\"><span class=\"author-name\">{username.Trim()}</span><br><span class=\"timestamp-text\">{formattedTimestamp}</span></div></div>$3$5";
+            string replacement = postHeaderHtml;
             
             return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -276,19 +286,30 @@ namespace DarkWebWebpageGenerator
 
             // Build content with image if available
             var contentBuilder = new StringBuilder();
-            contentBuilder.Append(content.Trim());
+            contentBuilder.Append($"<p class=\"post-content\">{content.Trim()}</p>");
             
             if (image != null && !string.IsNullOrEmpty(imageFileName))
             {
                 contentBuilder.AppendLine();
-                contentBuilder.AppendLine($"<br><img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">");
+                contentBuilder.AppendLine($"<img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">");
             }
 
-            // Look for the paragraph after the timestamp span but before the tags
-            string pattern = @"(</span>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
+            // Look for the content paragraph and replace it
+            // Updated pattern to work with the new post header structure
+            string pattern = @"(</div>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
+            // Fallback pattern for original structure without profile pictures
+            string fallbackPattern = @"(</span>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
+            
             string replacement = $"$1{contentBuilder}$3";
             
-            return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            // Try the new pattern first, then fall back to the original
+            var result = Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            if (result == htmlTemplate) // No replacement occurred
+            {
+                result = Regex.Replace(htmlTemplate, fallbackPattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            }
+            
+            return result;
         }
 
         /// <summary>

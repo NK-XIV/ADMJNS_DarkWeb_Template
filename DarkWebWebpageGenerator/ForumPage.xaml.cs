@@ -29,8 +29,14 @@ namespace DarkWebWebpageGenerator
         private const int MAX_IMAGE_HEIGHT = 600;
         private const long MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
+        // Maximum dimensions for profile pictures (smaller than regular images)
+        private const int MAX_PROFILE_PICTURE_WIDTH = 200;
+        private const int MAX_PROFILE_PICTURE_HEIGHT = 200;
+
         public ICommand UploadPostImageCommand { get; }
         public ICommand UploadCommentImageCommand { get; }
+        public ICommand UploadPostProfilePictureCommand { get; }
+        public ICommand UploadCommentProfilePictureCommand { get; }
 
         public ForumPage()
         {
@@ -39,6 +45,8 @@ namespace DarkWebWebpageGenerator
             // Initialize image upload commands
             UploadPostImageCommand = new RelayCommand<ForumPost>(UploadPostImage);
             UploadCommentImageCommand = new RelayCommand<ForumComment>(UploadCommentImage);
+            UploadPostProfilePictureCommand = new RelayCommand<ForumPost>(UploadPostProfilePicture);
+            UploadCommentProfilePictureCommand = new RelayCommand<ForumComment>(UploadCommentProfilePicture);
 
             // Use the static data manager collections
             PostsPanel.ItemsSource = ForumDataManager.Posts;
@@ -47,6 +55,102 @@ namespace DarkWebWebpageGenerator
 
             // Set data context for command binding
             this.DataContext = this;
+        }
+
+        private void UploadPostProfilePicture(ForumPost post)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select Profile Picture for Post",
+                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            };
+
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // Check file size first
+                    var fileInfo = new FileInfo(dialog.FileName);
+                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
+                    {
+                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
+                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
+                        System.Windows.MessageBox.Show($"Profile picture file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
+                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+
+                    // Automatically resize profile pictures to fit within profile picture dimensions
+                    if (bitmap.PixelWidth > MAX_PROFILE_PICTURE_WIDTH || bitmap.PixelHeight > MAX_PROFILE_PICTURE_HEIGHT)
+                    {
+                        bitmap = ResizeImage(bitmap, MAX_PROFILE_PICTURE_WIDTH, MAX_PROFILE_PICTURE_HEIGHT);
+                    }
+
+                    post.ProfilePicture = bitmap;
+                    post.ProfilePictureFileName = "profile_" + Path.GetFileName(dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Failed to load profile picture:\n{ex.Message}",
+                        "Profile Picture Load Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        private void UploadCommentProfilePicture(ForumComment comment)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select Profile Picture for Comment",
+                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            };
+
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // Check file size first
+                    var fileInfo = new FileInfo(dialog.FileName);
+                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
+                    {
+                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
+                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
+                        System.Windows.MessageBox.Show($"Profile picture file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
+                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+
+                    // Automatically resize profile pictures to fit within profile picture dimensions
+                    if (bitmap.PixelWidth > MAX_PROFILE_PICTURE_WIDTH || bitmap.PixelHeight > MAX_PROFILE_PICTURE_HEIGHT)
+                    {
+                        bitmap = ResizeImage(bitmap, MAX_PROFILE_PICTURE_WIDTH, MAX_PROFILE_PICTURE_HEIGHT);
+                    }
+
+                    comment.ProfilePicture = bitmap;
+                    comment.ProfilePictureFileName = "profile_" + Path.GetFileName(dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Failed to load profile picture:\n{ex.Message}",
+                        "Profile Picture Load Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         private void UploadPostImage(ForumPost post)
@@ -483,38 +587,31 @@ namespace DarkWebWebpageGenerator
                 // Process post images
                 foreach (var post in ForumDataManager.Posts)
                 {
+                    // Handle regular post images
                     if (post.Image != null && post.Image is BitmapSource bitmapSource && !string.IsNullOrEmpty(post.ImageFileName))
                     {
-                        // Use original filename, but ensure uniqueness
-                        string originalFileName = Path.GetFileNameWithoutExtension(post.ImageFileName);
-                        string extension = Path.GetExtension(post.ImageFileName);
-                        
-                        // If no extension or unsupported, use .png
-                        if (string.IsNullOrEmpty(extension) || 
-                            !new[] { ".jpg", ".jpeg", ".png", ".bmp", ".gif" }.Contains(extension.ToLower()))
-                        {
-                            extension = ".png";
-                        }
-
-                        string finalFileName = post.ImageFileName;
-                        int counter = 1;
-                        
-                        // Handle duplicate filenames
-                        while (usedFilenames.Contains(finalFileName.ToLower()))
-                        {
-                            finalFileName = $"{originalFileName}_{counter}{extension}";
-                            counter++;
-                        }
-                        
-                        usedFilenames.Add(finalFileName.ToLower());
-                        
+                        string finalFileName = GetUniqueFileName(post.ImageFileName, usedFilenames);
                         string imagePath = Path.Combine(imagesDir, finalFileName);
-                        SaveBitmapSourceToFile(bitmapSource, imagePath, extension);
+                        SaveBitmapSourceToFile(bitmapSource, imagePath, Path.GetExtension(finalFileName));
                         
-                        // Update the ImageFileName only if it changed due to duplicate handling
+                        // Update filename if it changed
                         if (finalFileName != post.ImageFileName)
                         {
                             post.ImageFileName = finalFileName;
+                        }
+                    }
+
+                    // Handle post profile pictures
+                    if (post.ProfilePicture != null && post.ProfilePicture is BitmapSource profileBitmapSource && !string.IsNullOrEmpty(post.ProfilePictureFileName))
+                    {
+                        string finalFileName = GetUniqueFileName(post.ProfilePictureFileName, usedFilenames);
+                        string imagePath = Path.Combine(imagesDir, finalFileName);
+                        SaveBitmapSourceToFile(profileBitmapSource, imagePath, Path.GetExtension(finalFileName));
+                        
+                        // Update filename if it changed
+                        if (finalFileName != post.ProfilePictureFileName)
+                        {
+                            post.ProfilePictureFileName = finalFileName;
                         }
                     }
                 }
@@ -522,38 +619,31 @@ namespace DarkWebWebpageGenerator
                 // Process comment images
                 foreach (var comment in ForumDataManager.Comments)
                 {
+                    // Handle regular comment images
                     if (comment.Image != null && comment.Image is BitmapSource bitmapSource && !string.IsNullOrEmpty(comment.ImageFileName))
                     {
-                        // Use original filename, but ensure uniqueness
-                        string originalFileName = Path.GetFileNameWithoutExtension(comment.ImageFileName);
-                        string extension = Path.GetExtension(comment.ImageFileName);
-                        
-                        // If no extension or unsupported, use .png
-                        if (string.IsNullOrEmpty(extension) || 
-                            !new[] { ".jpg", ".jpeg", ".png", ".bmp", ".gif" }.Contains(extension.ToLower()))
-                        {
-                            extension = ".png";
-                        }
-
-                        string finalFileName = comment.ImageFileName;
-                        int counter = 1;
-                        
-                        // Handle duplicate filenames
-                        while (usedFilenames.Contains(finalFileName.ToLower()))
-                        {
-                            finalFileName = $"{originalFileName}_{counter}{extension}";
-                            counter++;
-                        }
-                        
-                        usedFilenames.Add(finalFileName.ToLower());
-                        
+                        string finalFileName = GetUniqueFileName(comment.ImageFileName, usedFilenames);
                         string imagePath = Path.Combine(imagesDir, finalFileName);
-                        SaveBitmapSourceToFile(bitmapSource, imagePath, extension);
+                        SaveBitmapSourceToFile(bitmapSource, imagePath, Path.GetExtension(finalFileName));
                         
-                        // Update the ImageFileName only if it changed due to duplicate handling
+                        // Update filename if it changed
                         if (finalFileName != comment.ImageFileName)
                         {
                             comment.ImageFileName = finalFileName;
+                        }
+                    }
+
+                    // Handle comment profile pictures
+                    if (comment.ProfilePicture != null && comment.ProfilePicture is BitmapSource profileBitmapSource && !string.IsNullOrEmpty(comment.ProfilePictureFileName))
+                    {
+                        string finalFileName = GetUniqueFileName(comment.ProfilePictureFileName, usedFilenames);
+                        string imagePath = Path.Combine(imagesDir, finalFileName);
+                        SaveBitmapSourceToFile(profileBitmapSource, imagePath, Path.GetExtension(finalFileName));
+                        
+                        // Update filename if it changed
+                        if (finalFileName != comment.ProfilePictureFileName)
+                        {
+                            comment.ProfilePictureFileName = finalFileName;
                         }
                     }
                 }
@@ -563,6 +653,35 @@ namespace DarkWebWebpageGenerator
                 System.Windows.MessageBox.Show($"Failed to process images: {ex.Message}", 
                     "Image Processing Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+
+        /// <summary>
+        /// Gets a unique filename by handling duplicates
+        /// </summary>
+        private string GetUniqueFileName(string originalFileName, HashSet<string> usedFilenames)
+        {
+            string fileName = Path.GetFileNameWithoutExtension(originalFileName);
+            string extension = Path.GetExtension(originalFileName);
+            
+            // If no extension or unsupported, use .png
+            if (string.IsNullOrEmpty(extension) || 
+                !new[] { ".jpg", ".jpeg", ".png", ".bmp", ".gif" }.Contains(extension.ToLower()))
+            {
+                extension = ".png";
+            }
+
+            string finalFileName = originalFileName;
+            int counter = 1;
+            
+            // Handle duplicate filenames
+            while (usedFilenames.Contains(finalFileName.ToLower()))
+            {
+                finalFileName = $"{fileName}_{counter}{extension}";
+                counter++;
+            }
+            
+            usedFilenames.Add(finalFileName.ToLower());
+            return finalFileName;
         }
 
         /// <summary>
