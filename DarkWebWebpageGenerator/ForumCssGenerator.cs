@@ -35,6 +35,10 @@ namespace DarkWebWebpageGenerator
                 string imageStyles = GetImageStyles();
                 cssTemplate += imageStyles;
                 
+                // Add profile picture styles
+                string profilePictureStyles = GetProfilePictureStyles();
+                cssTemplate += profilePictureStyles;
+                
                 // Add the Advisory-style exercise banner CSS only if includeBanner is true
                 if (includeBanner)
                 {
@@ -93,6 +97,148 @@ namespace DarkWebWebpageGenerator
 .comment-image:hover {
     transform: scale(1.02);
     transition: transform 0.2s ease;
+    cursor: pointer;
+}";
+        }
+
+        /// <summary>
+        /// Gets the profile picture styles for posts and comments
+        /// </summary>
+        /// <returns>Profile picture CSS styles as string</returns>
+        private static string GetProfilePictureStyles()
+        {
+            return @"
+
+/* Profile Picture Styles */
+.profile-picture {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.profile-picture-comment {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+}
+
+.profile-picture-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* Background color is now set inline via random generation */
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #ddd;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.profile-picture-placeholder.profile-picture-comment {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+/* Author info layout for posts */
+.author-info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.author-details {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.author-name {
+    font-weight: bold;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.timestamp-text {
+    font-size: 0.85rem;
+    color: #777;
+    margin-top: 2px;
+}
+
+/* Comment header layout */
+.comment-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.comment-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.comment-author {
+    font-size: 0.9rem;
+    color: #333;
+    margin-bottom: 2px;
+}
+
+.comment-timestamp {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.comment-content {
+    margin: 0;
+    margin-left: 40px; /* Align with profile picture */
+    line-height: 1.5;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .profile-picture {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .profile-picture-placeholder {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+    
+    .profile-picture-comment,
+    .profile-picture-placeholder.profile-picture-comment {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+    
+    .comment-content {
+        margin-left: 36px;
+    }
+}
+
+/* Hover effects for profile pictures */
+.profile-picture:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+}
+
+.profile-picture-placeholder:hover {
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
     cursor: pointer;
 }";
         }
@@ -245,7 +391,10 @@ pre {{
             // Add image styles
             string imageStyles = GetImageStyles();
 
-            string forumStyles = @"/
+            // Add profile picture styles
+            string profilePictureStyles = GetProfilePictureStyles();
+
+            string forumStyles = @"
 
 /* Basic forum styles */
 header {{
@@ -301,7 +450,7 @@ nav a:hover {{
     margin-top: 2rem;
 }}";
 
-            return baseCss + bannerCss + imageStyles + forumStyles;
+            return baseCss + bannerCss + imageStyles + profilePictureStyles + forumStyles;
         }
     }
 }

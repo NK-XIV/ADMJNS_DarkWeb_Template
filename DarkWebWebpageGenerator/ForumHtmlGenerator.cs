@@ -11,6 +11,8 @@ namespace DarkWebWebpageGenerator
     /// </summary>
     public static class ForumHtmlGenerator
     {
+        private static readonly Random _random = new Random();
+
         /// <summary>
         /// Generates HTML content for the Forum page using the template file and UI inputs
         /// </summary>
@@ -42,6 +44,78 @@ namespace DarkWebWebpageGenerator
                 // Fallback to ASCII art if template loading fails
                 return GenerateFallbackHtml($"Error loading template: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Generates a random color based on username for consistent coloring
+        /// </summary>
+        /// <param name="username">The username to generate color for</param>
+        /// <returns>Hex color string (e.g., "#FF5733")</returns>
+        private static string GenerateRandomColor(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                username = "default";
+
+            // Use username hash for consistent color per user
+            int hash = username.GetHashCode();
+            var seededRandom = new Random(Math.Abs(hash));
+
+            // Generate a vibrant color by ensuring good saturation and brightness
+            int hue = seededRandom.Next(0, 360);
+            int saturation = seededRandom.Next(60, 100); // 60-100% saturation for vibrant colors
+            int lightness = seededRandom.Next(35, 65);   // 35-65% lightness for good contrast with white text
+
+            // Convert HSL to RGB
+            var rgb = HslToRgb(hue, saturation, lightness);
+            
+            return $"#{rgb.r:X2}{rgb.g:X2}{rgb.b:X2}";
+        }
+
+        /// <summary>
+        /// Converts HSL color values to RGB
+        /// </summary>
+        private static (byte r, byte g, byte b) HslToRgb(int h, int s, int l)
+        {
+            double hue = h / 360.0;
+            double saturation = s / 100.0;
+            double lightness = l / 100.0;
+
+            double c = (1 - Math.Abs(2 * lightness - 1)) * saturation;
+            double x = c * (1 - Math.Abs((hue * 6) % 2 - 1));
+            double m = lightness - c / 2;
+
+            double r, g, b;
+
+            if (hue < 1.0 / 6)
+            {
+                r = c; g = x; b = 0;
+            }
+            else if (hue < 2.0 / 6)
+            {
+                r = x; g = c; b = 0;
+            }
+            else if (hue < 3.0 / 6)
+            {
+                r = 0; g = c; b = x;
+            }
+            else if (hue < 4.0 / 6)
+            {
+                r = 0; g = x; b = c;
+            }
+            else if (hue < 5.0 / 6)
+            {
+                r = x; g = 0; b = c;
+            }
+            else
+            {
+                r = c; g = 0; b = x;
+            }
+
+            return (
+                (byte)Math.Round((r + m) * 255),
+                (byte)Math.Round((g + m) * 255),
+                (byte)Math.Round((b + m) * 255)
+            );
         }
 
         /// <summary>
@@ -133,8 +207,8 @@ namespace DarkWebWebpageGenerator
             // Replace post title
             htmlTemplate = ReplacePostTitle(htmlTemplate, mainPost.Subject);
 
-            // Replace post author and timestamp
-            htmlTemplate = ReplacePostAuthorAndTimestamp(htmlTemplate, mainPost.Username, mainPost.Timestamp);
+            // Replace post author and timestamp with profile picture
+            htmlTemplate = ReplacePostAuthorAndTimestamp(htmlTemplate, mainPost.Username, mainPost.Timestamp, mainPost.ProfilePicture, mainPost.ProfilePictureFileName);
 
             // Replace post content with image support
             htmlTemplate = ReplacePostText(htmlTemplate, mainPost.Content, mainPost.Image, mainPost.ImageFileName);
@@ -161,9 +235,9 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Replaces the post author and timestamp in the template
+        /// Replaces the post author and timestamp in the template with profile picture support
         /// </summary>
-        private static string ReplacePostAuthorAndTimestamp(string htmlTemplate, string username, DateTime timestamp)
+        private static string ReplacePostAuthorAndTimestamp(string htmlTemplate, string username, DateTime timestamp, System.Windows.Media.ImageSource profilePicture, string profilePictureFileName)
         {
             if (string.IsNullOrWhiteSpace(username))
                 return htmlTemplate;
@@ -171,9 +245,23 @@ namespace DarkWebWebpageGenerator
             // Format the timestamp for display
             string formattedTimestamp = FormatTimestamp(timestamp, "Posted");
 
-            // Look for the author paragraph and timestamp span, and replace both
+            // Build profile picture HTML
+            string profilePictureHtml = "";
+            if (profilePicture != null && !string.IsNullOrEmpty(profilePictureFileName))
+            {
+                profilePictureHtml = $"<img src=\"images/{profilePictureFileName}\" alt=\"{username} profile\" class=\"profile-picture\">";
+            }
+            else
+            {
+                // Use default profile picture or initials with random color
+                string initials = GetUserInitials(username);
+                string randomColor = GenerateRandomColor(username);
+                profilePictureHtml = $"<div class=\"profile-picture-placeholder\" style=\"background-color: {randomColor};\">{initials}</div>";
+            }
+
+            // Look for the author paragraph and timestamp span, and replace both with profile picture
             string pattern = @"(<p\s+class=[""']author[""']>Posted\s+by\s+<strong>)(.*?)(</strong></p><span\s+class=[""']timestamp[""']>)(.*?)(</span>)";
-            string replacement = $"$1{username.Trim()}$3{formattedTimestamp}$5";
+            string replacement = $"$1<div class=\"author-info\">{profilePictureHtml}<div class=\"author-details\"><span class=\"author-name\">{username.Trim()}</span><br><span class=\"timestamp-text\">{formattedTimestamp}</span></div></div>$3$5";
             
             return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -238,7 +326,7 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Replaces comments/replies in the template
+        /// Replaces comments/replies in the template with profile picture support
         /// </summary>
         private static string ReplaceComments(string htmlTemplate)
         {
@@ -260,17 +348,35 @@ namespace DarkWebWebpageGenerator
                     // Format the timestamp for display
                     string formattedTimestamp = FormatTimestamp(comment.Timestamp, "Replied");
 
-                    // Build comment content with image support
+                    // Build profile picture HTML for comment
+                    string profilePictureHtml = "";
+                    if (comment.ProfilePicture != null && !string.IsNullOrEmpty(comment.ProfilePictureFileName))
+                    {
+                        profilePictureHtml = $"<img src=\"images/{comment.ProfilePictureFileName}\" alt=\"{comment.Username} profile\" class=\"profile-picture profile-picture-comment\">";
+                    }
+                    else
+                    {
+                        // Use default profile picture or initials with random color
+                        string initials = GetUserInitials(comment.Username);
+                        string randomColor = GenerateRandomColor(comment.Username);
+                        profilePictureHtml = $"<div class=\"profile-picture-placeholder profile-picture-comment\" style=\"background-color: {randomColor};\">{initials}</div>";
+                    }
+
+                    // Build comment content with image support and profile picture
                     var commentContentBuilder = new StringBuilder();
-                    commentContentBuilder.AppendLine($"                <strong>{comment.Username.Trim()}:</strong>");
-                    commentContentBuilder.AppendLine($"                <p>{comment.Content.Trim()}</p>");
+                    commentContentBuilder.AppendLine($"                <div class=\"comment-header\">");
+                    commentContentBuilder.AppendLine($"                    {profilePictureHtml}");
+                    commentContentBuilder.AppendLine($"                    <div class=\"comment-info\">");
+                    commentContentBuilder.AppendLine($"                        <strong class=\"comment-author\">{comment.Username.Trim()}:</strong>");
+                    commentContentBuilder.AppendLine($"                        <span class=\"comment-timestamp\">{formattedTimestamp}</span>");
+                    commentContentBuilder.AppendLine($"                    </div>");
+                    commentContentBuilder.AppendLine($"                </div>");
+                    commentContentBuilder.AppendLine($"                <p class=\"comment-content\">{comment.Content.Trim()}</p>");
                     
                     if (comment.Image != null && !string.IsNullOrEmpty(comment.ImageFileName))
                     {
                         commentContentBuilder.AppendLine($"                <img src=\"images/{comment.ImageFileName}\" alt=\"Comment Image\" class=\"comment-image\">");
                     }
-                    
-                    commentContentBuilder.AppendLine($"                <p class=\"timestamp\">{formattedTimestamp}</p>");
 
                     commentsBuilder.AppendLine($@"
             <section class=""reply-box"">
@@ -281,6 +387,35 @@ namespace DarkWebWebpageGenerator
             // Replace the existing reply-box section(s)
             string replyPattern = @"(\s*<section\s+class=[""']reply-box[""'][^>]*>.*?</section>)";
             return Regex.Replace(htmlTemplate, replyPattern, commentsBuilder.ToString(), RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Gets user initials from username for placeholder profile pictures
+        /// </summary>
+        /// <param name="username">The username to extract initials from</param>
+        /// <returns>User initials (1-2 characters)</returns>
+        private static string GetUserInitials(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                return "?";
+
+            // Split by common delimiters and take first letter of each part (max 2)
+            var parts = username.Split(new char[] { ' ', '_', '-', '.', '@' }, StringSplitOptions.RemoveEmptyEntries);
+            
+            if (parts.Length >= 2)
+            {
+                return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpper();
+            }
+            else if (parts.Length == 1 && parts[0].Length >= 2)
+            {
+                return parts[0].Substring(0, 2).ToUpper();
+            }
+            else if (parts.Length == 1 && parts[0].Length == 1)
+            {
+                return parts[0].ToUpper();
+            }
+            
+            return username.Substring(0, Math.Min(2, username.Length)).ToUpper();
         }
 
         /// <summary>

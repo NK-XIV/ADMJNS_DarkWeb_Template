@@ -213,6 +213,21 @@ namespace DarkWebWebpageGenerator
             set { _imageFileName = value; OnPropertyChanged(nameof(ImageFileName)); }
         }
 
+        // Profile picture functionality
+        private ImageSource _profilePicture;
+        public ImageSource ProfilePicture
+        {
+            get => _profilePicture;
+            set { _profilePicture = value; OnPropertyChanged(nameof(ProfilePicture)); }
+        }
+
+        private string _profilePictureFileName;
+        public string ProfilePictureFileName
+        {
+            get => _profilePictureFileName;
+            set { _profilePictureFileName = value; OnPropertyChanged(nameof(ProfilePictureFileName)); }
+        }
+
         private ObservableCollection<PostTag> _tags;
         public ObservableCollection<PostTag> Tags
         {
@@ -445,6 +460,21 @@ namespace DarkWebWebpageGenerator
         {
             get => _imageFileName;
             set { _imageFileName = value; OnPropertyChanged(nameof(ImageFileName)); }
+        }
+
+        // Profile picture functionality for comments
+        private ImageSource _profilePicture;
+        public ImageSource ProfilePicture
+        {
+            get => _profilePicture;
+            set { _profilePicture = value; OnPropertyChanged(nameof(ProfilePicture)); }
+        }
+
+        private string _profilePictureFileName;
+        public string ProfilePictureFileName
+        {
+            get => _profilePictureFileName;
+            set { _profilePictureFileName = value; OnPropertyChanged(nameof(ProfilePictureFileName)); }
         }
 
         public ForumComment()
