@@ -455,7 +455,7 @@ namespace DarkWebWebpageGenerator
                 // Define paths for HTML, CSS, and JS files with proper folder structure
                 string htmlPath = Path.Combine(tempDir, "forumtemplate.html");
                 string cssPath = Path.Combine(cssDir, "forumtemplate.css");   // CSS goes in css/ folder
-                string jsPath = Path.Combine(jsDir, "forumtemplate.js");      // JS goes in js/ folder
+                string jsPath = Path.Combine(jsDir, "forumtemplate.js");      // JS in js/ folder
 
                 // Write HTML, CSS, and JS files
                 File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
@@ -570,7 +570,7 @@ namespace DarkWebWebpageGenerator
             catch (Exception ex)
             {
                 System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                    System.Windows.MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -583,6 +583,9 @@ namespace DarkWebWebpageGenerator
             {
                 // Keep track of used filenames to handle duplicates
                 var usedFilenames = new HashSet<string>();
+
+                // Always copy the default profile image first
+                CopyDefaultProfileImage(imagesDir, usedFilenames);
 
                 // Process post images
                 foreach (var post in ForumDataManager.Posts)
@@ -656,6 +659,65 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
+        /// Copies the default profile image to the export images directory
+        /// </summary>
+        private void CopyDefaultProfileImage(string imagesDir, HashSet<string> usedFilenames)
+        {
+            try
+            {
+                // Use the same pattern as the marketplace - look in the application's base directory
+                string sourceImagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "default-profile.png");
+                
+                System.Diagnostics.Debug.WriteLine($"Looking for default-profile.png at: {sourceImagePath}");
+                
+                // If default image file exists, copy it
+                if (File.Exists(sourceImagePath))
+                {
+                    string destPath = Path.Combine(imagesDir, "default-profile.png");
+                    File.Copy(sourceImagePath, destPath, true);
+                    usedFilenames.Add("default-profile.png");
+                    System.Diagnostics.Debug.WriteLine($"Successfully copied default profile image from: {sourceImagePath} to: {destPath}");
+                }
+                else
+                {
+                    // If no default image file exists, show where we looked
+                    usedFilenames.Add("default-profile.png");
+                    System.Diagnostics.Debug.WriteLine($"No default profile image found at: {sourceImagePath}");
+                    
+                    System.Windows.MessageBox.Show($"Could not find default-profile.png at:\n{sourceImagePath}\n\nApplication base directory is:\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                        "Default Image Not Found", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                // If copying fails, show error and just track the filename
+                System.Diagnostics.Debug.WriteLine($"Failed to copy default profile image: {ex.Message}");
+                usedFilenames.Add("default-profile.png");
+                
+                System.Windows.MessageBox.Show($"Failed to copy default profile image: {ex.Message}", 
+                    "Copy Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Creates a simple default profile image programmatically
+        /// </summary>
+        private void CreateDefaultProfileImage(string imagesDir, HashSet<string> usedFilenames)
+        {
+            // This method is no longer used - we don't create programmatic images
+            // Just track the filename for consistency
+            try
+            {
+                usedFilenames.Add("default-profile.png");
+                System.Diagnostics.Debug.WriteLine("Skipping programmatic default profile image creation");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to track default profile image filename: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Gets a unique filename by handling duplicates
         /// </summary>
         private string GetUniqueFileName(string originalFileName, HashSet<string> usedFilenames)
@@ -711,38 +773,6 @@ namespace DarkWebWebpageGenerator
                         break;
                 }
                 
-                encoder.Frames.Add(BitmapFrame.Create(bitmapSource));
-                encoder.Save(fileStream);
-            }
-        }
-
-        /// <summary>
-        /// Generates a safe file name from a given string
-        /// </summary>
-        private string GetSafeFileName(string input, int position)
-        {
-            if (string.IsNullOrWhiteSpace(input))
-                input = "image";
-
-            // Remove invalid file name characters
-            var invalidChars = Path.GetInvalidFileNameChars();
-            var safeFileName = string.Join("_", input.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-            
-            // Limit length and add position to ensure uniqueness
-            if (safeFileName.Length > 20)
-                safeFileName = safeFileName.Substring(0, 20);
-                
-            return $"{safeFileName}_{position}";
-        }
-
-        /// <summary>
-        /// Saves a BitmapSource to a PNG file
-        /// </summary>
-        private void SaveBitmapSourceToPng(BitmapSource bitmapSource, string filePath)
-        {
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                var encoder = new PngBitmapEncoder();
                 encoder.Frames.Add(BitmapFrame.Create(bitmapSource));
                 encoder.Save(fileStream);
             }

@@ -253,10 +253,8 @@ namespace DarkWebWebpageGenerator
             }
             else
             {
-                // Use default profile picture or initials with random color
-                string initials = GetUserInitials(username);
-                string randomColor = GenerateRandomColor(username);
-                profilePictureHtml = $"<div class=\"profile-picture-placeholder profile-picture-post\" style=\"background-color: {randomColor};\">{initials}</div>";
+                // Use default profile picture image for the original poster instead of initials
+                profilePictureHtml = $"<img src=\"images/default-profile.png\" alt=\"{username} profile\" class=\"profile-picture profile-picture-post\">";
             }
 
             // Create unified post header structure similar to comments
