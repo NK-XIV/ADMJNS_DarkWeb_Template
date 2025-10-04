@@ -66,6 +66,7 @@
     <Compile Include="AdvisorySection.cs" />
     <Compile Include="DarkWebWebpageGenerator\IsFirstRowConverter.cs" />
     <Compile Include="RichTextBoxHelper.cs" />
+    <Compile Include="TableCellValue.cs" />
     <Compile Include="TableCreationDialog.xaml.cs">
       <DependentUpon>TableCreationDialog.xaml</DependentUpon>
     </Compile>

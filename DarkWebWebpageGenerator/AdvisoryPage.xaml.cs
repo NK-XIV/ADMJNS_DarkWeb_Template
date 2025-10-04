@@ -347,6 +347,29 @@ namespace DarkWebWebpageGenerator
         {
             try
             {
+                // DEBUG: Log all table data before export
+                System.Diagnostics.Debug.WriteLine("=== EXPORT DEBUG: Checking table data ===");
+                foreach (var section in Sections)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Section: {section.Title}");
+                    foreach (var contentItem in section.ContentItems)
+                    {
+                        if (contentItem.IsTable)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"  Found table with {contentItem.TableData?.Count ?? 0} rows:");
+                            if (contentItem.TableData != null)
+                            {
+                                for (int i = 0; i < contentItem.TableData.Count; i++)
+                                {
+                                    var row = contentItem.TableData[i];
+                                    System.Diagnostics.Debug.WriteLine($"    Row {i}: [{string.Join(", ", row.Select(cell => $"'{cell?.Value}'"))}]");
+                                }
+                            }
+                        }
+                    }
+                }
+                System.Diagnostics.Debug.WriteLine("=== END EXPORT DEBUG ===");
+                
                 // Get advisory name from the advisory name textbox or use default
                 string advisoryName = !string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text)
                     ? AdvisoryNameTextBox.Text
@@ -359,19 +382,12 @@ namespace DarkWebWebpageGenerator
                 // Check if banner should be included
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
 
-                // Update section content from RichTextBoxes before export
+                // Update section content from RichTextBoxes and tables before export
                 UpdateAllSectionContent();
 
-                // Create section data with titles and content
-                var sectionData = new List<(string Title, string Content)>();
-
-                foreach (var section in Sections)
-                {
-                    sectionData.Add((section.Title ?? "", section.Content ?? ""));
-                }
-
-                // Generate HTML content using the advisory generators with full content, banner option, severity, and status
-                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithContent(advisoryName, sectionData.ToArray(), includeBanner, severityLevel, status);
+                // Generate HTML content using the advisory generators with full AdvisorySection objects
+                // This ensures tables and other content items are properly processed
+                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithSections(advisoryName, Sections, includeBanner, severityLevel, status);
 
                 // Generate CSS content using the CSS generator with banner option
                 string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);
@@ -699,113 +715,91 @@ namespace DarkWebWebpageGenerator
         {
             try
             {
-                // Find all table TextBox controls and update their corresponding data
-                var tableTextBoxes = FindVisualChildren<System.Windows.Controls.TextBox>(SectionsPanel)
-                    .Where(tb =>
-                    {
-                        var contentItem = FindVisualParent<Border>(tb)?.DataContext as ContentItem;
-                        return contentItem?.IsTable == true;
-                    });
-
-                foreach (var textBox in tableTextBoxes)
+                System.Diagnostics.Debug.WriteLine("=== UpdateAllTableData START ===");
+                
+                // Find all ContentItems that are tables
+                var tableContentItems = new List<ContentItem>();
+                foreach (var section in Sections)
                 {
-                    // Get the data context which should be the string value in the table
-                    var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
-                    if (contentItem?.IsTable == true && contentItem.TableData != null)
+                    foreach (var contentItem in section.ContentItems)
                     {
-                        // Find the position of this textbox in the table structure
-                        var rowIndex = GetRowIndex(textBox, contentItem);
-                        var colIndex = GetColumnIndex(textBox, contentItem);
-
-                        if (rowIndex >= 0 && colIndex >= 0 &&
-                            rowIndex < contentItem.TableData.Count &&
-                            colIndex < contentItem.TableData[rowIndex].Count)
+                        if (contentItem.IsTable)
                         {
-                            // Update the table data with current textbox value
-                            contentItem.TableData[rowIndex][colIndex] = textBox.Text ?? "";
+                            tableContentItems.Add(contentItem);
+                            System.Diagnostics.Debug.WriteLine($"  Found table with {contentItem.TableData?.Count ?? 0} rows");
                         }
                     }
                 }
+                
+                System.Diagnostics.Debug.WriteLine($"Found {tableContentItems.Count} table content items");
+                
+                // Force update any focused TextBox first
+                var focusedElement = System.Windows.Input.Keyboard.FocusedElement as FrameworkElement;
+                if (focusedElement is System.Windows.Controls.TextBox focusedTextBox)
+                {
+                    var binding = focusedTextBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty);
+                    binding?.UpdateSource();
+                    System.Diagnostics.Debug.WriteLine("Updated focused TextBox binding");
+                }
+
+                // Find all table TextBoxes and force their binding updates
+                var allTextBoxes = FindVisualChildren<System.Windows.Controls.TextBox>(SectionsPanel);
+                var tableTextBoxes = allTextBoxes.Where(tb => IsInTableContext(tb)).ToList();
+                
+                System.Diagnostics.Debug.WriteLine($"Found {tableTextBoxes.Count} table TextBoxes");
+                
+                foreach (var textBox in tableTextBoxes)
+                {
+                    var binding = textBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty);
+                    binding?.UpdateSource();
+                }
+
+                // Log table content for debugging and force property change notifications
+                foreach (var tableItem in tableContentItems)
+                {
+                    if (tableItem.TableData != null)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Table has {tableItem.TableData.Count} rows:");
+                        for (int i = 0; i < tableItem.TableData.Count; i++)
+                        {
+                            var row = tableItem.TableData[i];
+                            System.Diagnostics.Debug.WriteLine($"  Row {i}: [{string.Join(", ", row.Select(cell => $"'{cell?.Value}'"))}]");
+                        }
+                        
+                        // Force property change notification to ensure export recognizes the data
+                        tableItem.OnPropertyChanged(nameof(ContentItem.TableData));
+                    }
+                }
+                
+                System.Diagnostics.Debug.WriteLine("=== UpdateAllTableData END ===");
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error updating table data: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
             }
         }
 
         /// <summary>
-        /// Helper method to find row index of a TextBox within a table
+        /// Helper method to determine if a TextBox is within a table context
         /// </summary>
-        private int GetRowIndex(System.Windows.Controls.TextBox textBox, ContentItem contentItem)
+        private bool IsInTableContext(System.Windows.Controls.TextBox textBox)
         {
             try
             {
-                // Navigate up the visual tree to find the row container
-                var rowContainer = FindVisualParent<System.Windows.Controls.ItemsControl>(textBox);
-                if (rowContainer?.Parent is System.Windows.Controls.ItemsControl tableContainer)
+                // Walk up the visual tree to find if this TextBox is within a table structure
+                DependencyObject current = textBox;
+                while (current != null)
                 {
-                    // Find which row this textbox belongs to
-                    for (int i = 0; i < contentItem.TableData.Count; i++)
+                    current = VisualTreeHelper.GetParent(current);
+                    
+                    // Look for the Border that contains table items (based on XAML structure)
+                    if (current is Border border && border.DataContext is ContentItem contentItem)
                     {
-                        var rowElement = tableContainer.ItemContainerGenerator.ContainerFromIndex(i) as FrameworkElement;
-                        if (rowElement != null && IsVisualChild(rowElement, textBox))
-                        {
-                            return i;
-                        }
+                        return contentItem.IsTable;
                     }
                 }
-            }
-            catch
-            {
-                // Ignore errors in helper method
-            }
-            return -1;
-        }
-
-        /// <summary>
-        /// Helper method to find column index of a TextBox within a table row
-        /// </summary>
-        private int GetColumnIndex(System.Windows.Controls.TextBox textBox, ContentItem contentItem)
-        {
-            try
-            {
-                var rowContainer = FindVisualParent<System.Windows.Controls.ItemsControl>(textBox);
-                if (rowContainer != null)
-                {
-                    var rowIndex = GetRowIndex(textBox, contentItem);
-                    if (rowIndex >= 0 && rowIndex < contentItem.TableData.Count)
-                    {
-                        var row = contentItem.TableData[rowIndex];
-                        for (int j = 0; j < row.Count; j++)
-                        {
-                            var cellElement = rowContainer.ItemContainerGenerator.ContainerFromIndex(j) as FrameworkElement;
-                            if (cellElement != null && IsVisualChild(cellElement, textBox))
-                            {
-                                return j;
-                            }
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // Ignore errors in helper method
-            }
-            return -1;
-        }
-
-        /// <summary>
-        /// Helper method to check if a child element is contained within a parent element
-        /// </summary>
-        private bool IsVisualChild(DependencyObject parent, DependencyObject child)
-        {
-            try
-            {
-                while (child != null && child != parent)
-                {
-                    child = VisualTreeHelper.GetParent(child);
-                }
-                return child == parent;
+                return false;
             }
             catch
             {
@@ -817,11 +811,95 @@ namespace DarkWebWebpageGenerator
         {
             if (sender is System.Windows.Controls.TextBox textBox)
             {
+                System.Diagnostics.Debug.WriteLine($"TableCell_LostFocus: TextBox value = '{textBox.Text}'");
+                
+                // Force the binding to update immediately
+                var binding = textBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty);
+                binding?.UpdateSource();
+                
                 // Find the parent ContentItem to trigger property change notification
                 var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
                 if (contentItem != null && contentItem.IsTable)
                 {
+                    System.Diagnostics.Debug.WriteLine("Triggering TableData property change notification");
                     // Force the Content property to recalculate by triggering property change
+                    contentItem.OnPropertyChanged(nameof(ContentItem.TableData));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Manually updates the table cell value when binding fails
+        /// </summary>
+        private void UpdateTableCellValue(System.Windows.Controls.TextBox textBox)
+        {
+            try
+            {
+                // Find the parent table structure
+                var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
+                if (contentItem == null || !contentItem.IsTable || contentItem.TableData == null)
+                    return;
+
+                // Find which row this TextBox belongs to by walking up the visual tree
+                var rowItemsControl = FindVisualParent<ItemsControl>(textBox);
+                if (rowItemsControl == null) return;
+
+                // Get the row data context (ObservableCollection<string>)
+                var rowData = rowItemsControl.DataContext as ObservableCollection<TableCellValue>;
+                if (rowData == null) return;
+
+                // Find the row index
+                int rowIndex = contentItem.TableData.IndexOf(rowData);
+                if (rowIndex == -1) return;
+
+                // Find which column this TextBox belongs to
+                var parentPanel = FindVisualParent<StackPanel>(textBox);
+                if (parentPanel == null) return;
+
+                // Get all TextBoxes in this row
+                var textBoxesInRow = FindVisualChildren<System.Windows.Controls.TextBox>(parentPanel).ToList();
+                int colIndex = textBoxesInRow.IndexOf(textBox);
+
+                if (colIndex >= 0 && colIndex < rowData.Count)
+                {
+                    // Update the cell value directly
+                    rowData[colIndex] = textBox.Text;
+                    System.Diagnostics.Debug.WriteLine($"  MANUAL UPDATE: Set cell [{rowIndex},{colIndex}] = '{textBox.Text}'");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in UpdateTableCellValue: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Enhanced TextChanged handler with manual update fallback
+        /// </summary>
+        private void TableCell_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.TextBox textBox)
+            {
+                System.Diagnostics.Debug.WriteLine($"TableCell_TextChanged: TextBox value = '{textBox.Text}'");
+                
+                // The DataContext should now be a TableCellValue object
+                if (textBox.DataContext is TableCellValue cellValue)
+                {
+                    System.Diagnostics.Debug.WriteLine($"  DataContext is TableCellValue: '{cellValue.Value}'");
+                }
+                
+                // Update the binding source immediately on text change
+                var binding = textBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty);
+                if (binding != null)
+                {
+                    binding.UpdateSource();
+                    System.Diagnostics.Debug.WriteLine($"  Binding updated");
+                }
+                
+                // Find the parent ContentItem and trigger change notification
+                var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
+                if (contentItem != null && contentItem.IsTable)
+                {
                     contentItem.OnPropertyChanged(nameof(ContentItem.TableData));
                 }
             }
@@ -875,26 +953,16 @@ namespace DarkWebWebpageGenerator
                     int columns = tableDialog.Columns;
                     bool includeHeader = tableDialog.IncludeHeader;
 
-                    // Create table data with specified dimensions
-                    var tableData = new ObservableCollection<ObservableCollection<string>>();
+                    // Create table data with specified dimensions using TableCellValue
+                    var tableData = new ObservableCollection<ObservableCollection<TableCellValue>>();
 
                     for (int i = 0; i < rows; i++)
                     {
-                        var row = new ObservableCollection<string>();
+                        var row = new ObservableCollection<TableCellValue>();
                         for (int j = 0; j < columns; j++)
                         {
-                            // Use appropriate cell content based on header setting
-                            string cellValue;
-                            if (includeHeader && i == 0)
-                            {
-                                cellValue = $"";
-                            }
-                            else
-                            {
-                                int dataRowNumber = includeHeader ? i : i + 1;
-                                cellValue = $"";
-                            }
-                            row.Add(cellValue);
+                            // Create empty TableCellValue objects
+                            row.Add(new TableCellValue(""));
                         }
                         tableData.Add(row);
                     }
@@ -944,8 +1012,8 @@ namespace DarkWebWebpageGenerator
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values.Length >= 2 &&
-                values[0] is ObservableCollection<ObservableCollection<string>> tableData &&
-                values[1] is ObservableCollection<string> currentRow)
+                values[0] is ObservableCollection<ObservableCollection<TableCellValue>> tableData &&
+                values[1] is ObservableCollection<TableCellValue> currentRow)
             {
                 // Check if current row is the first row in the table data
                 return tableData.Count > 0 && tableData[0] == currentRow;

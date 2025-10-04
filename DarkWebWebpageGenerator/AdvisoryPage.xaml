@@ -488,7 +488,7 @@
                                                                             </ItemsControl.ItemsPanel>
                                                                             <ItemsControl.ItemTemplate>
                                                                                 <DataTemplate>
-                                                                                    <ItemsControl ItemsSource="{Binding}" x:Name="RowItemsControl">
+                                                                                    <ItemsControl ItemsSource="{Binding}" x:Name="RowItemsControl" AlternationCount="999">
                                                                                         <ItemsControl.ItemsPanel>
                                                                                             <ItemsPanelTemplate>
                                                                                                 <StackPanel Orientation="Horizontal"/>
@@ -496,14 +496,16 @@
                                                                                         </ItemsControl.ItemsPanel>
                                                                                         <ItemsControl.ItemTemplate>
                                                                                             <DataTemplate>
-                                                                                                <TextBox Text="{Binding Path=., Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                                                                <TextBox Text="{Binding Path=Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                                                          Background="#484B51"
                                                                                                          Foreground="#FFFFFF"
                                                                                                          Padding="8"
                                                                                                          Margin="2"
                                                                                                          MinWidth="100"
                                                                                                          MinHeight="30"
-                                                                                                         LostFocus="TableCell_LostFocus">
+                                                                                                         TextChanged="TableCell_TextChanged"
+                                                                                                         LostFocus="TableCell_LostFocus"
+                                                                                                         Tag="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=1}, Path=(ItemsControl.AlternationIndex)}">
                                                                                                     <TextBox.Style>
                                                                                                         <Style TargetType="TextBox">
                                                                                                             <!-- Default style for all cells -->

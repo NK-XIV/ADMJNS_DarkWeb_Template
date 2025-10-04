@@ -154,7 +154,7 @@ namespace DarkWebWebpageGenerator
                     string cellTag = isHeaderCell ? "th" : "td";
                     
                     // Get cell content and encode it for HTML safety
-                    string cellContent = WebUtility.HtmlEncode(row[colIndex] ?? "");
+                    string cellContent = WebUtility.HtmlEncode(row[colIndex]?.Value ?? ""); // Updated to use .Value
                     
                     // Handle empty cells with a non-breaking space to maintain table structure
                     if (string.IsNullOrWhiteSpace(cellContent))
@@ -162,7 +162,7 @@ namespace DarkWebWebpageGenerator
                         cellContent = "&nbsp;";
                     }
 
-                    System.Diagnostics.Debug.WriteLine($"  Cell [{rowIndex},{colIndex}]: '{row[colIndex]}' -> <{cellTag}>{cellContent}</{cellTag}>");
+                    System.Diagnostics.Debug.WriteLine($"  Cell [{rowIndex},{colIndex}]: '{row[colIndex]?.Value}' -> <{cellTag}>{cellContent}</{cellTag}>");
                     html.AppendLine($"<{cellTag}>{cellContent}</{cellTag}>");
                 }
 
@@ -204,7 +204,7 @@ namespace DarkWebWebpageGenerator
 ( . .        .~                                 ~.      .         )
        ()\/_____                           _____\/()   .    .  ).
 (         .-''      ~~~~~~~~~~~~~~~~~~~~~~~~~~~     ``-.  ...
-.  . . .-~              __________________              ~-.  .    /
+.  . .-~              __________________              ~-.  .    /
 .   ..`~~/~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~\~~'    . ) .
 . .| | | #### #### || | | | [] | | | || #### #### | | | .
 (   ;__\|___________|++++++++++++++++++|___________|/__;.   .
