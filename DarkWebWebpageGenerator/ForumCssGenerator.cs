@@ -35,6 +35,10 @@ namespace DarkWebWebpageGenerator
                 string imageStyles = GetImageStyles();
                 cssTemplate += imageStyles;
                 
+                // Add profile picture styles
+                string profilePictureStyles = GetProfilePictureStyles();
+                cssTemplate += profilePictureStyles;
+                
                 // Add the Advisory-style exercise banner CSS only if includeBanner is true
                 if (includeBanner)
                 {
@@ -57,9 +61,7 @@ namespace DarkWebWebpageGenerator
         /// <returns>Image CSS styles as string</returns>
         private static string GetImageStyles()
         {
-            return @"
-
-/* Image Styles for Posts and Comments */
+            return @"/** Image Styles for Posts and Comments **/
 .post-image {
     max-width: 100%;
     height: auto;
@@ -96,6 +98,247 @@ namespace DarkWebWebpageGenerator
     cursor: pointer;
 }";
         }
+
+        /// <summary>
+        /// Gets the profile picture styles for posts and comments - unified structure
+        /// </summary>
+        /// <returns>Profile picture CSS styles as string</returns>
+        private static string GetProfilePictureStyles()
+        {
+            return @"/** Profile Picture Styles - Unified for Posts and Comments */
+.profile-picture {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+    margin-right: 10px;
+    flex-shrink: 0;
+    background-color: #f0f0f0;
+}
+
+.profile-picture-comment {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+}
+
+.profile-picture-post {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+}
+
+/* Profile picture placeholder for users without uploaded images */
+.profile-picture-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* Background color is now set inline via random generation */
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #ddd;
+    margin-right: 10px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.profile-picture-placeholder.profile-picture-comment {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+.profile-picture-placeholder.profile-picture-post {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    margin-right: 10px;
+}
+
+/* Unified header layout for posts and comments */
+.post-header,
+.comment-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.post-info,
+.comment-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.post-author,
+.comment-author {
+    font-size: 0.9rem;
+    color: #333;
+    margin-bottom: 2px;
+}
+
+.post-timestamp,
+.comment-timestamp {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+/* Content alignment for consistent structure */
+.post-content {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.comment-content {
+    margin: 0;
+    margin-left: 40px; /* Align with profile picture */
+    line-height: 1.5;
+}
+
+/* Enhanced styling for profile images */
+.profile-picture-image {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+    margin-right: 10px;
+    flex-shrink: 0;
+    background-color: #f0f0f0;
+    transition: all 0.2s ease;
+}
+
+.profile-picture-image.profile-picture-comment {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+}
+
+.profile-picture-image.profile-picture-post {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+}
+
+/* Responsive adjustments for all profile picture types */
+@media (max-width: 768px) {
+    .profile-picture,
+    .profile-picture-image {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .profile-picture-placeholder {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+    
+    .profile-picture-comment,
+    .profile-picture-image.profile-picture-comment,
+    .profile-picture-placeholder.profile-picture-comment {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+    
+    .profile-picture-post,
+    .profile-picture-image.profile-picture-post,
+    .profile-picture-placeholder.profile-picture-post {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+    
+    .comment-content {
+        margin-left: 36px;
+    }
+}
+
+/* Enhanced hover effects for profile pictures */
+.profile-picture:hover,
+.profile-picture-image:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+    border-color: #007bff;
+}
+
+.profile-picture-placeholder:hover {
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+    cursor: pointer;
+    border-color: #007bff;
+}
+
+/* Border styling for profile pictures with images */
+.profile-picture-image.has-image {
+    border-color: #28a745;
+    box-shadow: 0 0 0 1px rgba(40, 167, 69, 0.25);
+}
+
+/* Loading state for profile pictures */
+.profile-picture-loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: profileLoading 1.5s infinite;
+}
+
+@keyframes profileLoading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Profile picture error state */
+.profile-picture-error {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+}
+
+/* Accessibility improvements */
+.profile-picture-image:focus,
+.profile-picture-placeholder:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .profile-picture,
+    .profile-picture-image,
+    .profile-picture-placeholder {
+        border-width: 3px;
+        border-color: #000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .profile-picture:hover,
+    .profile-picture-image:hover,
+    .profile-picture-placeholder:hover {
+        transform: none;
+        transition: none;
+    }
+    
+    .profile-picture-loading {
+        animation: none;
+        background: #f0f0f0;
+    }
+}";
+        }
         
         /// <summary>
         /// Gets the exercise banner CSS styles with sticky positioning
@@ -103,9 +346,7 @@ namespace DarkWebWebpageGenerator
         /// <returns>Exercise banner CSS as string</returns>
         private static string GetExerciseBannerCss()
         {
-            return @"
-
-/* Exercise Banner CSS - Sticky Positioning */
+            return @"/** Exercise Banner CSS - Sticky Positioning */
 
 /* Exercise Banner Styles - Top Banner (Fixed to Top) */
 #exercise-banner-top {
@@ -245,9 +486,10 @@ pre {{
             // Add image styles
             string imageStyles = GetImageStyles();
 
-            string forumStyles = @"/
+            // Add profile picture styles
+            string profilePictureStyles = GetProfilePictureStyles();
 
-/* Basic forum styles */
+            string forumStyles = @"/** Basic forum styles */
 header {{
     background-color: #f46f6f;
     border-bottom: 1px solid #e0e0e0;
@@ -301,7 +543,7 @@ nav a:hover {{
     margin-top: 2rem;
 }}";
 
-            return baseCss + bannerCss + imageStyles + forumStyles;
+            return baseCss + bannerCss + imageStyles + profilePictureStyles + forumStyles;
         }
     }
 }

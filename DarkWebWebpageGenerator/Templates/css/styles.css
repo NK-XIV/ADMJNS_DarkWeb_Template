@@ -1,0 +1,104 @@
+:root {
+  --nav: #151633;
+  --navText: #cbd5e1;
+  --banner: #cfe1eb;
+  --panel: #f3f4f6;
+  --line: #e5e7eb;
+  --accent: #1e40af;
+  --radius: 8px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #fff;
+  color: #111;
+  line-height: 1.5;
+}
+
+/* Top navigation */
+.topbar {
+  background: var(--nav);
+  color: var(--navText);
+}
+
+.topbar .wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-weight: 700;
+  color: #fff;
+}
+
+.nav {
+  display: flex;
+  gap: 24px;
+}
+
+.nav a {
+  color: var(--navText);
+  text-decoration: none;
+  font-weight: 500;
+}
+.nav a:hover {
+  color: #fff;
+}
+
+/* Banner header */
+.banner {
+  background: var(--banner);
+  padding: 40px 0;
+  border-bottom: 1px solid var(--line);
+}
+.banner .wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.banner h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+.banner .eyebrow {
+  font-size: 14px;
+  color: #555;
+}
+.banner .intro {
+  max-width: 720px;
+  font-size: 16px;
+}
+
+/* Main content */
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+
+.title {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+/* References */
+.refs a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.refs a:hover {
+  text-decoration: underline;
+}
