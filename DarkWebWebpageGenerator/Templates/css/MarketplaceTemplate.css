@@ -5,12 +5,17 @@
     font-style: normal;
 }
 
+html, body{
+    min-height: 90vh;
+}
+
 body {
     margin: 0;
     font-family: 'Convergence', sans-serif;
     color: #000000;
     background: conic-gradient(from 180deg at 50% 50%, #BED5FF 0%, #DBE8FF 10%, #B8CDF5 25%, #B4CEFF 37%, #7EABFF 40%, #DAE7FF 43%, #EEF4FF 51%, #BCD2FB 63%, #A1C2FF 73%, #92B8FE 80%, #E0EBFF 86%, #CADDFF 91%, #BDD4FF 100%);
-    max-height: 100vh;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 header {
@@ -163,7 +168,7 @@ nav a {
     border: 1px solid #225CC7;
     border-radius: 6px;
     background-color: #DBE8FF;
-    color: #225CC7;
+    color: #000000;
     cursor: pointer;
     font-size: 1rem;
     text-align: left;
@@ -174,17 +179,15 @@ nav a {
 
     .filter-btn.active {
         background-color: #225CC7;
-        color: #FFFFFF;
+        color: #000000;
     }
 
 .categories-box {
-    width: fill;
-    height: fit-content;
-    max-height: 35.4vh;
+    flex: 1;
     display: flex;
     flex-direction: column;
     border-radius: 8px;
-    flex-shrink: 0;
+    overflow-y: auto;
     margin-top: 1rem;
     /* space between stacked boxes */
 }
@@ -195,11 +198,14 @@ nav a {
     color: #FFFFFF;
     padding: 0.75rem;
     text-align: left;
+    flex-shrink: 0;
 }
 
     .categories-header h2 {
         margin: 0;
-        font-size: 1.2rem;
+        font-size: 1.8rem;
+        font-weight: normal;
+        font-family: 'Convergence', sans-serif;
     }
 
 /* Bodies */
@@ -222,7 +228,7 @@ nav a {
     width: 100%;
     border: 0px;
     background-color: #FFFFFF;
-    color: #225CC7;
+    color: #000000;
     cursor: pointer;
     font-size: 1rem;
     text-align: left;
@@ -234,13 +240,12 @@ nav a {
 }
 
     .category-btn.active {
-        background-color: #dbe8ff;
-        color: #225CC7;
+        background-color: #c2d9ff;
+        color: #000000;
     }
 
     .category-btn:hover {
-        background-color: #dbe8ff;
-        color: #225CC7;
+        background-color: #c2d9ff;
     }
 
 .subcategories {
@@ -255,7 +260,7 @@ nav a {
 .subcategory-btn {
     width: 100%;
     background-color: #FFFFFF;
-    color: #225CC7;
+    color: #000000;
     border: 0px;
     padding: 1rem;
     padding-left: 2rem;
@@ -267,16 +272,16 @@ nav a {
 }
 
     .subcategory-btn:hover {
-        background-color: #dbe8ff;
+        background-color: #c2d9ff;
     }
 
     .subcategory-btn.active {
-        background-color: #dbe8ff;
-        color: #225CC7;
+        background-color: #c2d9ff;
+        color: #000000;
     }
 
 .selected-item {
-    background-color: #DBE8FF;
+    background-color: #c2d9ff;
     color: #225CC7;
     padding: 0.3rem 0.8rem;
     border-radius: 12px;
@@ -328,6 +333,7 @@ aside {
     display: flex;
     flex-direction: column;
     gap: 0rem;
+    height: 82.5vh;
 }
 
 /* right column wrapper (selected categories above product-display-box) */
@@ -351,7 +357,7 @@ aside {
     margin-left: 0.7rem;
     padding: 0.3rem;
     border-radius: 5px;
-    background-color: #DBE8FF;
+    background-color: #c2d9ff;
     font-size: 1rem;
     color: #225CC7;
     min-height: 40px;
@@ -365,7 +371,7 @@ aside {
     padding: 0.3rem 0.8rem;
     border: 0px;
     border-radius: 6px;
-    background-color: #DBE8FF;
+    background-color: #c2d9ff;
     color: #225CC7;
     cursor: pointer;
     font-size: 1rem;
@@ -445,7 +451,7 @@ aside {
     flex: 0 0 170px;
     /* fixed width */
     height: 150px;
-    background: #dbe8ff;
+    background: #c2d9ff;
     border-left: 3px solid #225CC7;
     border-right: none;
     border-top: none;
