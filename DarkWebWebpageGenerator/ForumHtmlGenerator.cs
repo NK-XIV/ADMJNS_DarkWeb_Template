@@ -208,28 +208,29 @@ namespace DarkWebWebpageGenerator
         /// </summary>
         private static string ReplacePostTags(string htmlTemplate, ForumPost post)
         {
-            if (post.Tags.Count == 0)
-            {
-                return htmlTemplate;
-            }
-
-            // Build tags HTML
+            // Always replace tags section, even if there are no custom tags
             var tagsBuilder = new StringBuilder();
-            foreach (var tag in post.Tags)
+            
+            if (post.Tags.Count > 0)
             {
-                if (!string.IsNullOrWhiteSpace(tag.Text))
+                // Build tags HTML only if there are custom tags
+                foreach (var tag in post.Tags)
                 {
-                    // Ensure tag starts with # if it doesn't already
-                    string tagText = tag.Text.Trim();
-                    if (!tagText.StartsWith("#"))
+                    if (!string.IsNullOrWhiteSpace(tag.Text))
                     {
-                        tagText = "#" + tagText;
+                        // Ensure tag starts with # if it doesn't already
+                        string tagText = tag.Text.Trim();
+                        if (!tagText.StartsWith("#"))
+                        {
+                            tagText = "#" + tagText;
+                        }
+                        tagsBuilder.AppendLine($"                    <span>{tagText}</span>");
                     }
-                    tagsBuilder.AppendLine($"                    <span>{tagText}</span>");
                 }
             }
+            // If no custom tags or all tags are empty, tagsBuilder will be empty
 
-            // Replace the tags div content
+            // Replace the tags div content (this will empty it if no custom tags)
             string tagsPattern = @"(<div\s+class=[""']tags[""']\s*>\s*)(.*?)(\s*</div>)";
             string tagsReplacement = $"$1{tagsBuilder}$3";
 
