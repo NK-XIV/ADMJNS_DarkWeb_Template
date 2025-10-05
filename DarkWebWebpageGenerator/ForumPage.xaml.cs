@@ -18,6 +18,29 @@ using System.Windows.Media.Imaging;
 namespace DarkWebWebpageGenerator
 {
     /// <summary>
+    /// Converter that converts null/non-null objects to Visibility
+    /// </summary>
+    public class NullToVisibilityConverter : IValueConverter
+    {
+        public static readonly NullToVisibilityConverter Instance = new NullToVisibilityConverter();
+        public static readonly NullToVisibilityConverter InverseInstance = new NullToVisibilityConverter { Inverse = true };
+
+        public bool Inverse { get; set; }
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            bool hasValue = value != null;
+            bool result = Inverse ? !hasValue : hasValue;
+            return result ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    /// <summary>
     /// Interaction logic for ForumPage.xaml
     /// </summary>
     public partial class ForumPage : Page
@@ -27,7 +50,6 @@ namespace DarkWebWebpageGenerator
         // Maximum image dimensions for forum images
         private const int MAX_IMAGE_WIDTH = 800;
         private const int MAX_IMAGE_HEIGHT = 600;
-        private const long MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
         // Maximum dimensions for profile pictures (smaller than regular images)
         private const int MAX_PROFILE_PICTURE_WIDTH = 200;
@@ -69,17 +91,8 @@ namespace DarkWebWebpageGenerator
             {
                 try
                 {
-                    // Check file size first
-                    var fileInfo = new FileInfo(dialog.FileName);
-                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
-                    {
-                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
-                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
-                        System.Windows.MessageBox.Show($"Profile picture file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
-                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
-
+                    // File size check removed - no limit enforced
+                    
                     var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
@@ -117,17 +130,8 @@ namespace DarkWebWebpageGenerator
             {
                 try
                 {
-                    // Check file size first
-                    var fileInfo = new FileInfo(dialog.FileName);
-                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
-                    {
-                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
-                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
-                        System.Windows.MessageBox.Show($"Profile picture file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
-                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
-
+                    // File size check removed - no limit enforced
+                    
                     var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
@@ -165,17 +169,8 @@ namespace DarkWebWebpageGenerator
             {
                 try
                 {
-                    // Check file size first
-                    var fileInfo = new FileInfo(dialog.FileName);
-                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
-                    {
-                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
-                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
-                        System.Windows.MessageBox.Show($"Image file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
-                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
-
+                    // File size check removed - no limit enforced
+                    
                     var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
@@ -225,17 +220,8 @@ namespace DarkWebWebpageGenerator
             {
                 try
                 {
-                    // Check file size first
-                    var fileInfo = new FileInfo(dialog.FileName);
-                    if (fileInfo.Length > MAX_FILE_SIZE_BYTES)
-                    {
-                        var sizeInMB = Math.Round(fileInfo.Length / (1024.0 * 1024.0), 2);
-                        var maxSizeInMB = MAX_FILE_SIZE_BYTES / (1024.0 * 1024.0);
-                        System.Windows.MessageBox.Show($"Image file is too large ({sizeInMB} MB). Maximum allowed size is {maxSizeInMB} MB.",
-                            "File Too Large", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
-
+                    // File size check removed - no limit enforced
+                    
                     var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
