@@ -400,22 +400,64 @@
                                     BorderBrush="#7289DA"
                                     BorderThickness="1">
                                 <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                                        <TextBlock Text="Section Title:"
-                                                   Foreground="#F0F0F0"
-                                                   FontSize="14"
-                                                   FontWeight="Bold"
-                                                   VerticalAlignment="Center"
-                                                   Margin="0,0,10,0"/>
-                                        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
-                                                 Background="#2C2F33"
-                                                 Foreground="#FFFFFF"
-                                                 BorderBrush="#7289DA"
-                                                 BorderThickness="1"
-                                                 Padding="8"
-                                                 FontSize="14"
-                                                 Width="300"/>
-                                    </StackPanel>
+                                    <!-- Section Title Area (updated layout) -->
+                                    <Grid Margin="0,0,0,15">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- Left side: Section title input -->
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                            <TextBlock Text="Section Title:"
+                                                       Foreground="#F0F0F0"
+                                                       FontSize="14"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,10,0"/>
+                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                                                     Background="#2C2F33"
+                                                     Foreground="#FFFFFF"
+                                                     BorderBrush="#7289DA"
+                                                     BorderThickness="1"
+                                                     Padding="8"
+                                                     FontSize="14"
+                                                     Width="300"/>
+                                        </StackPanel>
+                                        
+                                        <!-- Right side: Section control buttons with same styling as content buttons -->
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0,0,0">
+                                            <Button Content="Move Up" 
+                                                    Padding="8,4" 
+                                                    Margin="0,0,5,0"
+                                                    Height="28"
+                                                    Background="#484B51"
+                                                    Foreground="#FFFFFF"
+                                                    BorderBrush="#7289DA"
+                                                    BorderThickness="1"
+                                                    Click="MoveSectionUpButton_Click"
+                                                    ToolTip="Move section up"/>
+                                            <Button Content="Move Down" 
+                                                    Padding="8,4" 
+                                                    Margin="0,0,5,0"
+                                                    Height="28"
+                                                    Background="#484B51"
+                                                    Foreground="#FFFFFF"
+                                                    BorderBrush="#7289DA"
+                                                    BorderThickness="1"
+                                                    Click="MoveSectionDownButton_Click"
+                                                    ToolTip="Move section down"/>
+                                            <Button Content="Delete Section" 
+                                                    Background="#E74C3C" 
+                                                    Foreground="#FFFFFF" 
+                                                    BorderThickness="1"
+                                                    BorderBrush="#C0392B"
+                                                    Padding="8,4" 
+                                                    Height="28" 
+                                                    Click="DeleteSectionButton_Click"
+                                                    ToolTip="Delete this section"/>
+                                        </StackPanel>
+                                    </Grid>
 
                                     <!-- Content Items Area -->
                                     <StackPanel Margin="0,0,0,15">
