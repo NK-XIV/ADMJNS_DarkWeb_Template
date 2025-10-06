@@ -339,9 +339,285 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
+        /// Converts AdvisorySection objects to AdvisoryItem objects for the home page generator
+        /// </summary>
+        /// <param name="advisoryName">The advisory name</param>
+        /// <param name="severityLevel">The severity level</param>
+        /// <param name="status">The status</param>
+        /// <param name="publishedDate">The published date</param>
+        /// <param name="summary">The summary</param>
+        /// <returns>List of AdvisoryItem objects</returns>
+        private List<SimpleAdvisoryItem> ConvertToAdvisoryItems(string advisoryName, string severityLevel, string status, DateTime publishedDate, string summary)
+        {
+            var advisoryItems = new List<SimpleAdvisoryItem>();
+
+            // Create the main advisory item from current form data
+            var mainAdvisory = new SimpleAdvisoryItem
+            {
+                Title = advisoryName,
+                Severity = severityLevel.ToLower(),
+                Status = status.ToLower(),
+                Summary = summary ?? "Security advisory providing detailed information about threats and vulnerabilities.",
+                PublishedDate = publishedDate
+            };
+
+            advisoryItems.Add(mainAdvisory);
+
+            // Add some sample advisories to demonstrate the list functionality
+            advisoryItems.AddRange(AdvisoryHomePageHtmlGenerator.GetDefaultSampleData().Skip(1));
+
+            return advisoryItems;
+        }
+
+        /// <summary>
+        /// Converts current advisory data to SimpleAdvisoryItem for the home page generator
+        /// </summary>
+        /// <param name="advisoryName">The advisory name</param>
+        /// <param name="severityLevel">The severity level</param>
+        /// <param name="status">The status</param>
+        /// <param name="publishedDate">The published date</param>
+        /// <param name="summary">The summary</param>
+        /// <returns>SimpleAdvisoryItem object</returns>
+        private SimpleAdvisoryItem ConvertToSimpleAdvisoryItem(string advisoryName, string severityLevel, string status, DateTime publishedDate, string summary)
+        {
+            return new SimpleAdvisoryItem
+            {
+                Title = advisoryName,
+                Summary = summary ?? "Security advisory providing detailed information about threats and vulnerabilities.",
+                Severity = severityLevel.ToLower(),
+                Status = status.ToLower(),
+                PublishedDate = publishedDate
+            };
+        }
+
+        /// <summary>
+        /// Converts all sections to plain text content
+        /// </summary>
+        /// <returns>Combined section content as text</returns>
+        private string ConvertSectionsToText()
+        {
+            var content = new StringBuilder();
+            foreach (var section in Sections)
+            {
+                if (!string.IsNullOrWhiteSpace(section.Title))
+                {
+                    content.AppendLine(section.Title);
+                    content.AppendLine();
+                }
+
+                foreach (var item in section.ContentItems)
+                {
+                    if (item.IsSubHeading && !string.IsNullOrWhiteSpace(item.SubHeading))
+                    {
+                        content.AppendLine(item.SubHeading);
+                        content.AppendLine();
+                    }
+                    else if (!string.IsNullOrWhiteSpace(item.Content))
+                    {
+                        // Strip HTML tags for plain text content
+                        string plainContent = System.Text.RegularExpressions.Regex.Replace(item.Content, "<.*?>", "");
+                        content.AppendLine(plainContent);
+                        content.AppendLine();
+                    }
+                }
+            }
+            return content.ToString();
+        }
+
+        /// <summary>
+        /// Extracts affected products from section content
+        /// </summary>
+        /// <returns>List of affected products</returns>
+        private List<string> ExtractAffectedProducts()
+        {
+            var products = new List<string>();
+            foreach (var section in Sections)
+            {
+                if (section.Title?.ToLower().Contains("affected") == true || 
+                    section.Title?.ToLower().Contains("product") == true)
+                {
+                    foreach (var item in section.ContentItems)
+                    {
+                        if (!string.IsNullOrWhiteSpace(item.Content))
+                        {
+                            var lines = item.Content.Split('\n', '\r');
+                            foreach (var line in lines)
+                            {
+                                var cleanLine = System.Text.RegularExpressions.Regex.Replace(line, "<.*?>", "").Trim();
+                                if (!string.IsNullOrWhiteSpace(cleanLine))
+                                {
+                                    products.Add(cleanLine);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return products.Take(5).ToList(); // Limit to 5 products
+        }
+
+        /// <summary>
+        /// Extracts CVE IDs from section content
+        /// </summary>
+        /// <returns>List of CVE IDs</returns>
+        private List<string> ExtractCveIds()
+        {
+            var cveIds = new List<string>();
+            var cvePattern = @"CVE-\d{4}-\d{4,}";
+
+            foreach (var section in Sections)
+            {
+                foreach (var item in section.ContentItems)
+                {
+                    if (!string.IsNullOrWhiteSpace(item.Content))
+                    {
+                        var matches = System.Text.RegularExpressions.Regex.Matches(item.Content, cvePattern);
+                        foreach (System.Text.RegularExpressions.Match match in matches)
+                        {
+                            if (!cveIds.Contains(match.Value))
+                            {
+                                cveIds.Add(match.Value);
+                            }
+                        }
+                    }
+                }
+            }
+            return cveIds;
+        }
+
+        /// <summary>
+        /// Extracts mitigation steps from section content
+        /// </summary>
+        /// <returns>Mitigation steps as string</returns>
+        private string ExtractMitigationSteps()
+        {
+            foreach (var section in Sections)
+            {
+                if (section.Title?.ToLower().Contains("mitigation") == true ||
+                    section.Title?.ToLower().Contains("recommendation") == true ||
+                    section.Title?.ToLower().Contains("action") == true)
+                {
+                    var content = new StringBuilder();
+                    foreach (var item in section.ContentItems)
+                    {
+                        if (!string.IsNullOrWhiteSpace(item.Content))
+                        {
+                            string plainContent = System.Text.RegularExpressions.Regex.Replace(item.Content, "<.*?>", "");
+                            content.AppendLine(plainContent.Trim());
+                        }
+                    }
+                    if (content.Length > 0)
+                    {
+                        return content.ToString().Trim();
+                    }
+                }
+            }
+            return "Follow vendor guidance and apply security patches as they become available.";
+        }
+
+        /// <summary>
+        /// Extracts tags from section titles and content
+        /// </summary>
+        /// <returns>List of tags</returns>
+        private List<string> ExtractTags()
+        {
+            var tags = new List<string>();
+            var commonTags = new[] { "security", "advisory", "patch", "vulnerability", "threat" };
+
+            // Add common tags
+            tags.AddRange(commonTags);
+
+            // Add tags based on section titles
+            foreach (var section in Sections)
+            {
+                if (!string.IsNullOrWhiteSpace(section.Title))
+                {
+                    var titleWords = section.Title.ToLower().Split(' ', '-', '_');
+                    foreach (var word in titleWords)
+                    {
+                        if (word.Length > 3 && !tags.Contains(word))
+                        {
+                            tags.Add(word);
+                        }
+                    }
+                }
+            }
+
+            return tags.Take(10).ToList(); // Limit to 10 tags
+        }
+
+        /// <summary>
+        /// Sanitizes a string to be safe for use as a filename
+        /// </summary>
+        /// <param name="input">The input string to sanitize</param>
+        /// <returns>A sanitized filename-safe string</returns>
+        private static string SanitizeFileName(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return "advisory";
+
+            // Remove or replace invalid filename characters
+            char[] invalidChars = Path.GetInvalidFileNameChars();
+            string sanitized = input;
+
+            foreach (char invalidChar in invalidChars)
+            {
+                sanitized = sanitized.Replace(invalidChar, '_');
+            }
+
+            // Also replace some additional problematic characters
+            sanitized = sanitized.Replace(' ', '_')
+                                 .Replace('#', '_')
+                                 .Replace('%', '_')
+                                 .Replace('&', '_')
+                                 .Replace('{', '_')
+                                 .Replace('}', '_')
+                                 .Replace('\\', '_')
+                                 .Replace('<', '_')
+                                 .Replace('>', '_')
+                                 .Replace('*', '_')
+                                 .Replace('?', '_')
+                                 .Replace('/', '_')
+                                 .Replace('$', '_')
+                                 .Replace('!', '_')
+                                 .Replace('\'', '_')
+                                 .Replace('"', '_')
+                                 .Replace(':', '_')
+                                 .Replace('@', '_')
+                                 .Replace('+', '_')
+                                 .Replace('`', '_')
+                                 .Replace('|', '_')
+                                 .Replace('=', '_');
+
+            // Remove multiple consecutive underscores
+            while (sanitized.Contains("__"))
+            {
+                sanitized = sanitized.Replace("__", "_");
+            }
+
+            // Trim underscores from start and end
+            sanitized = sanitized.Trim('_');
+
+            // Ensure the filename isn't too long (Windows has a 255 character limit)
+            if (sanitized.Length > 100) // Leave room for extension and path
+            {
+                sanitized = sanitized.Substring(0, 100).TrimEnd('_');
+            }
+
+            // Ensure it's not empty after sanitization
+            if (string.IsNullOrWhiteSpace(sanitized))
+                return "advisory";
+
+            return sanitized;
+        }
+
+        /// <summary>
         /// Exports the advisory page content as HTML, CSS, and JavaScript files inside a ZIP archive.
         /// Uses the advisory template files and converts sections into HTML content.
         /// Creates proper folder structure: css/ for stylesheets, js/ for scripts.
+        /// Now includes both individual advisory page and advisory home page with their respective CSS files.
+        /// Individual advisory filename is based on the user-provided advisory name.
+        /// CSS files are "advisory.css" for individual pages and "style.css" for home page.
         /// </summary>
         public void exportPage()
         {
@@ -370,43 +646,46 @@ namespace DarkWebWebpageGenerator
                 }
                 System.Diagnostics.Debug.WriteLine("=== END EXPORT DEBUG ===");
                 
-                // Get advisory name from the advisory name textbox or use default
+                // Get advisory data
                 string advisoryName = !string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text)
                     ? AdvisoryNameTextBox.Text
                     : "Security Advisory";
-
-                // Get published date from the DatePicker or use today's date
                 DateTime publishedDate = PublishedDatePicker.SelectedDate ?? DateTime.Today;
-
-                // Get severity level and status from comboboxes
                 string severityLevel = ((ComboBoxItem)SeverityLevelComboBox.SelectedItem)?.Content?.ToString() ?? "Critical";
                 string status = ((ComboBoxItem)StatusComboBox.SelectedItem)?.Content?.ToString() ?? "Active";
-
-                // Get summary from the SummaryTextBox
                 string summary = SummaryTextBox.Text?.Trim();
-
-                // Check if banner should be included
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
 
                 // Update section content from RichTextBoxes and tables before export
                 UpdateAllSectionContent();
 
-                // Generate HTML content using the advisory generators with full AdvisorySection objects
-                // This ensures tables and other content items are properly processed
+                // Generate HTML content for individual advisory
                 string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithSections(advisoryName, Sections, includeBanner, severityLevel, status, publishedDate, summary);
 
-                // Generate CSS content using the CSS generator with banner option
-                string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);
+                // Generate simplified Advisory Home Page HTML content
+                var mainAdvisory = ConvertToSimpleAdvisoryItem(advisoryName, severityLevel, status, publishedDate, summary);
+                var advisoryList = new List<SimpleAdvisoryItem> { mainAdvisory };
+                advisoryList.AddRange(AdvisoryHomePageHtmlGenerator.GetDefaultSampleData().Skip(1));
+                
+                string homePageHtmlContent = AdvisoryHomePageHtmlGenerator.GenerateHtml(advisoryList, includeBanner, "Cyber Security Alerts and Advisories");
+
+                // Generate CSS content using the CSS generators with banner option
+                string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);        // For individual advisory pages
+                string styleCssContent = StyleCssGenerator.GenerateCss(includeBanner);      // For home page
 
                 // Generate JS content
-                string jsContent = AdvisoryJsGenerator.GenerateJs();
+                string jsContent = AdvisoryJsGenerator.GenerateJs();              // For individual advisory pages
+                string homeJsContent = HomeJsGenerator.GenerateJs();             // For home page
+
+                // Sanitize the advisory name for use as filename
+                string sanitizedAdvisoryName = SanitizeFileName(advisoryName);
 
                 // Configure and show save dialog for the ZIP file
                 var dialog = new System.Windows.Forms.SaveFileDialog
                 {
                     Title = "Export Advisory Page",
                     Filter = "Zip Archive (*.zip)|*.zip",
-                    FileName = "AdvisoryExport.zip"
+                    FileName = $"{sanitizedAdvisoryName}_Export.zip" // Use sanitized advisory name in ZIP filename
                 };
 
                 // Exit if user cancels the save dialog
@@ -424,14 +703,20 @@ namespace DarkWebWebpageGenerator
                 Directory.CreateDirectory(jsDir);
 
                 // Define paths for HTML, CSS, and JS files with proper folder structure
-                string htmlPath = Path.Combine(tempDir, "advisory.html");
-                string cssPath = Path.Combine(cssDir, "style.css");   // CSS goes in css/ folder
-                string jsPath = Path.Combine(jsDir, "script.js");      // JS goes in js/ folder
+                string htmlPath = Path.Combine(tempDir, $"{sanitizedAdvisoryName}.html");    // Individual advisory HTML
+                string homePageHtmlPath = Path.Combine(tempDir, "index.html");              // Home page HTML
+                string cssPath = Path.Combine(cssDir, "advisory.css");                      // CSS for individual advisory pages
+                string styleCssPath = Path.Combine(cssDir, "style.css");                   // CSS for home page
+                string jsPath = Path.Combine(jsDir, "script.js");                          // JS for individual advisory pages
+                string homeJsPath = Path.Combine(jsDir, "home.js");                        // JS for home page
 
                 // Write HTML, CSS, and JS files
                 File.WriteAllText(htmlPath, htmlContent, Encoding.UTF8);
+                File.WriteAllText(homePageHtmlPath, homePageHtmlContent, Encoding.UTF8);
                 File.WriteAllText(cssPath, cssContent, Encoding.UTF8);
+                File.WriteAllText(styleCssPath, styleCssContent, Encoding.UTF8);
                 File.WriteAllText(jsPath, jsContent, Encoding.UTF8);
+                File.WriteAllText(homeJsPath, homeJsContent, Encoding.UTF8);              // Write home page JS
 
                 // Ask user if they want password protection
                 var passwordResult = System.Windows.MessageBox.Show(
@@ -496,25 +781,31 @@ namespace DarkWebWebpageGenerator
                     }
 
                     // Add files to ZIP with proper folder structure
-                    zip.AddFile(htmlPath, "");                    // HTML in root
-                    zip.AddFile(cssPath, "css");                  // CSS in css/ folder
-                    zip.AddFile(jsPath, "js");                    // JS in js/ folder
+                    zip.AddFile(htmlPath, "");                    // Individual advisory HTML in root
+                    zip.AddFile(homePageHtmlPath, "");           // Home page HTML in root as index.html
+                    zip.AddFile(cssPath, "css");                 // CSS for individual advisory pages
+                    zip.AddFile(styleCssPath, "css");           // CSS for home page
+                    zip.AddFile(jsPath, "js");                   // JS for individual advisory pages
+                    zip.AddFile(homeJsPath, "js");               // JS for home page
 
                     zip.Save(dialog.FileName);
                 }
 
                 // Clean up temporary files and directories
                 File.Delete(htmlPath);
+                File.Delete(homePageHtmlPath);
                 File.Delete(cssPath);
+                File.Delete(styleCssPath);
                 File.Delete(jsPath);
+                File.Delete(homeJsPath);                     // Clean up home page JS
                 Directory.Delete(cssDir);
                 Directory.Delete(jsDir);
                 Directory.Delete(tempDir);
 
-                // Show success message
+                // Show success message with updated filenames
                 string successMessage = !string.IsNullOrWhiteSpace(password) ?
-                    "Exported successfully with password protection!" :
-                    "Exported successfully!";
+                    $"Exported successfully with password protection!\n\nFiles included:\n- index.html (Advisory Home Page)\n- {sanitizedAdvisoryName}.html (Individual Advisory)\n- css/advisory.css (Individual Page Styles)\n- css/style.css (Home Page Styles)\n- js/script.js" :
+                    $"Exported successfully!\n\nFiles included:\n- index.html (Advisory Home Page)\n- {sanitizedAdvisoryName}.html (Individual Advisory)\n- css/advisory.css (Individual Page Styles)\n- css/style.css (Home Page Styles)\n- js/script.js";
 
                 System.Windows.MessageBox.Show(successMessage, "Export",
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);

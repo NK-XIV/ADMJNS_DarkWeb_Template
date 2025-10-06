@@ -2,6 +2,7 @@ using System;
 using System.Net;
 using System.Collections.ObjectModel;
 using System.Text;
+using System.Linq;
 
 namespace DarkWebWebpageGenerator
 {
@@ -84,8 +85,8 @@ namespace DarkWebWebpageGenerator
                 if (item.IsSubHeading && !string.IsNullOrWhiteSpace(item.SubHeading))
                 {
                     System.Diagnostics.Debug.WriteLine($"Adding sub-heading: {item.SubHeading}");
-                    // Generate sub-heading HTML
-                    html.AppendLine($"<h3>{WebUtility.HtmlEncode(item.SubHeading)}</h3>");
+                    // Generate sub-heading HTML with semantic class
+                    html.AppendLine($"<h3 class=\"sub-heading\">{WebUtility.HtmlEncode(item.SubHeading)}</h3>");
                 }
                 else if (item.IsTable && item.TableData != null && item.TableData.Count > 0)
                 {
@@ -141,13 +142,19 @@ namespace DarkWebWebpageGenerator
             }
 
             var html = new StringBuilder();
+            html.AppendLine("<div class=\"table-container\">");
             html.AppendLine("<table>");
 
             for (int rowIndex = 0; rowIndex < tableItem.TableData.Count; rowIndex++)
             {
                 var row = tableItem.TableData[rowIndex];
                 System.Diagnostics.Debug.WriteLine($"Processing row {rowIndex} with {row.Count} columns");
-                html.AppendLine("<tr>");
+                
+                // Determine if this should be a header row
+                bool isHeaderRow = tableItem.IncludeTableHeader && rowIndex == 0;
+                string rowClass = isHeaderRow ? "bg-slate-50" : (rowIndex % 2 == 0 ? "bg-white" : "bg-slate-50");
+                
+                html.AppendLine($"<tr class=\"{rowClass}\">");
 
                 for (int colIndex = 0; colIndex < row.Count; colIndex++)
                 {
@@ -156,7 +163,7 @@ namespace DarkWebWebpageGenerator
                     string cellTag = isHeaderCell ? "th" : "td";
                     
                     // Get cell content and encode it for HTML safety
-                    string cellContent = WebUtility.HtmlEncode(row[colIndex]?.Value ?? ""); // Updated to use .Value
+                    string cellContent = WebUtility.HtmlEncode(row[colIndex]?.Value ?? "");
                     
                     // Handle empty cells with a non-breaking space to maintain table structure
                     if (string.IsNullOrWhiteSpace(cellContent))
@@ -172,13 +179,66 @@ namespace DarkWebWebpageGenerator
             }
 
             html.AppendLine("</table>");
+            html.AppendLine("</div>");
             string result = html.ToString();
             System.Diagnostics.Debug.WriteLine($"=== GenerateTableHtml END - Generated: {result} ===");
             return result;
         }
 
         /// <summary>
-        /// Generates HTML content for the Advisory page with ASCII art, custom title, and section content
+        /// Gets the appropriate CSS classes for severity level badges
+        /// </summary>
+        /// <param name="severity">The severity level</param>
+        /// <returns>CSS classes for the severity badge</returns>
+        private static string GetSeverityClasses(string severity)
+        {
+            switch (severity?.ToLower())
+            {
+                case "critical":
+                    return "severity-critical";
+                case "high":
+                    return "severity-high";
+                case "medium":
+                    return "severity-medium";
+                case "low":
+                    return "severity-low";
+                default:
+                    return "severity-default";
+            }
+        }
+
+        /// <summary>
+        /// Gets the appropriate CSS classes for status badges
+        /// </summary>
+        /// <param name="status">The status</param>
+        /// <returns>CSS classes for the status badge</returns>
+        private static string GetStatusClasses(string status)
+        {
+            switch (status?.ToLower())
+            {
+                case "active":
+                    return "status-active";
+                case "monitoring":
+                    return "status-monitoring";
+                case "resolved":
+                    return "status-resolved";
+                default:
+                    return "status-default";
+            }
+        }
+
+        /// <summary>
+        /// Formats a date for display
+        /// </summary>
+        /// <param name="date">The date to format</param>
+        /// <returns>Formatted date string</returns>
+        private static string FormatDate(DateTime date)
+        {
+            return date.ToString("MMMM d, yyyy");
+        }
+
+        /// <summary>
+        /// Generates HTML content for the Advisory page with modern design and fixed exercise banners
         /// </summary>
         /// <param name="advisoryName">The title to display as H1 element</param>
         /// <param name="sectionData">Array of tuples containing section titles and content</param>
@@ -199,112 +259,56 @@ namespace DarkWebWebpageGenerator
                 advisoryName = "Security Advisory";
             }
 
-            // Define ASCII art for the advisory page (Lightning McQueen police car)
-            string asciiArt = @"
-                   _____________________
-/  .       .      (<$$$$$$>#####<::::::>)
-.      .     .  _/~~~~~~~~~~~~~~~~~~~~~~~~~\_   .       .   .   \
-.(          . .  /~                             ~\ . .   .
-( . .        .~                                 ~.      .         )
-       ()\/_____                           _____\/()   .    .  ).
-(         .-''      ~~~~~~~~~~~~~~~~~~~~~~~~~~~     ``-.  ...
-.  . .-~              __________________              ~-.  .    /
-.   ..`~~/~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~\~~'    . ) .
-. .| | | #### #### || | | | [] | | | || #### #### | | | .
-(   ;__\|___________|++++++++++++++++++|___________|/__;.   .
- .  (~~====___________________________________====~~~)
-( .  .. \------_____________[ POLICE ]__________-------/ ..  .     )
-     .  |      ||         ~~~~~~~~       ||      |
-         \_____/                          \_____/
-";
+            // Use current date if not provided
+            var displayDate = publishedDate ?? DateTime.Now;
 
-            // Build banner HTML if requested - matches ForumPage styling exactly
-            string bannerHtml = "";
-            string bodyClass = "";
+            // Generate reference number based on date and title
+            string referenceNumber = $"NCSC-{displayDate.Year}-{Math.Abs(advisoryName.GetHashCode()) % 1000:D3}";
+
+            // Build exercise banners if requested with proper IDs for fixed positioning
+            string topExerciseBanner = "";
+            string bottomExerciseBanner = "";
             if (includeBanner)
             {
-                bannerHtml = @"
-<!-- Exercise Banner - Top -->
-<div id='exercise-banner-top'>
-    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
-    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
-</div>";
-                bodyClass = " class='with-banner'";
-            }
-
-            // Build advisory metadata (severity and status, and published date)
-            string metadataHtml = @"
-<div class='advisory-metadata'>
-    <div class='metadata-item'>
-        <span class='metadata-label'>Severity Level:</span>
-        <span class='metadata-value severity-" + severityLevel.ToLower() + @"'>" + WebUtility.HtmlEncode(severityLevel) + @"</span>
+                topExerciseBanner = @"
+<!-- Exercise Banner - Top (Fixed Position) -->
+<div id=""exercise-banner-top"">
+    <div class=""exercise-banner-content"">
+        EXERCISE EXERCISE EXERCISE - THIS IS NOT A REAL WEBSITE
     </div>
-    <div class='metadata-item'>
-        <span class='metadata-label'>Status:</span>
-        <span class='metadata-value status-" + status.ToLower() + @"'>" + WebUtility.HtmlEncode(status) + @"</span>
-    </div>";
-            // Add published date if provided
-                        if (publishedDate.HasValue)
-                        {
-                            metadataHtml += @"
-                <div class='metadata-item'>
-                    <span class='metadata-label'>Published:</span>
-                    <span class='metadata-value published-date'>" + WebUtility.HtmlEncode(publishedDate.Value.ToString("MMMM d, yyyy")) + @"</span>
-                </div>";
-                        }
-
-                        metadataHtml += @"
 </div>";
 
-            // Build summary HTML if provided
-            string summaryHtml = "";
-            if (!string.IsNullOrWhiteSpace(summary))
-            {
-                // Process summary to handle line breaks
-                string processedSummary = WebUtility.HtmlEncode(summary.Trim());
-                processedSummary = processedSummary.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
-
-                summaryHtml = @"
-<div class='advisory-summary'>
-    <h2>Summary</h2>
-    <div class='summary-content'>" + processedSummary + @"</div>
+                bottomExerciseBanner = @"
+<!-- Exercise Banner - Bottom (Fixed Position) -->
+<div id=""exercise-banner-bottom"">
+    <div class=""exercise-banner-content"">
+        EXERCISE EXERCISE EXERCISE - THIS IS NOT A REAL WEBSITE
+    </div>
 </div>";
             }
 
-            // Build sections HTML with titles and content
-            string sectionsHtml = "";
+            // Build sections content
+            string sectionsContent = "";
             if (sectionData != null && sectionData.Length > 0)
             {
                 foreach (var section in sectionData)
                 {
                     System.Diagnostics.Debug.WriteLine($"Processing section data: Title='{section.Title}', Content length={section.Content?.Length ?? 0}");
                     
-                    // **FIX: Process sections even if they have empty titles**
-                    // Add section title only if it's not empty
                     if (!string.IsNullOrWhiteSpace(section.Title))
                     {
-                        sectionsHtml += @"<h2>" + WebUtility.HtmlEncode(section.Title) + @"</h2>";
+                        sectionsContent += $@"
+        <div class=""section"">
+          <h2 class=""section-title"">{WebUtility.HtmlEncode(section.Title)}</h2>";
                     }
                     
-                    // Always process content if it exists, regardless of title
                     if (!string.IsNullOrWhiteSpace(section.Content))
                     {
-                        System.Diagnostics.Debug.WriteLine($"Adding section content with tables check: Contains '<': {section.Content.Contains("<")}, Contains '>': {section.Content.Contains(">")}");
-                        
                         // Check if content contains HTML tags (indicating rich content)
                         if (section.Content.Contains("<") && section.Content.Contains(">"))
                         {
-                            // Content is already HTML, use it directly but wrap in section-content div if not already wrapped
-                            if (section.Content.Contains("class='section-content'"))
-                            {
-                                // Already properly wrapped
-                                sectionsHtml += section.Content;
-                            }
-                            else
-                            {
-                                // Wrap in section-content div
-                                sectionsHtml += @"<div class='section-content'>" + section.Content + @"</div>";
-                            }
+                            sectionsContent += $@"
+          <div class=""section-content"">{section.Content}</div>";
                         }
                         else
                         {
@@ -312,40 +316,255 @@ namespace DarkWebWebpageGenerator
                             string encodedContent = WebUtility.HtmlEncode(section.Content);
                             encodedContent = encodedContent.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
                             
-                            sectionsHtml += @"<div class='section-content'>" + encodedContent + @"</div>";
+                            sectionsContent += $@"
+          <div class=""section-content whitespace-pre-line"">{encodedContent}</div>";
                         }
+                    }
+                    
+                    if (!string.IsNullOrWhiteSpace(section.Title))
+                    {
+                        sectionsContent += @"
+        </div>";
                     }
                 }
             }
 
-            // Build bottom banner HTML if requested - matches ForumPage styling exactly
-            string bottomBannerHtml = "";
-            if (includeBanner)
+            // Determine body class based on banner inclusion
+            string bodyClass = includeBanner ? "with-banner" : "";
+
+            // Build complete HTML using semantic classes and proper body class for banner handling
+            string htmlContent = $@"<!doctype html>
+<html lang=""en"">
+<head>
+  <meta charset=""utf-8"" />
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1"" />
+  <title>National Cyber Security Centre - {WebUtility.HtmlEncode(advisoryName)}</title>
+  <link rel=""stylesheet"" type=""text/css"" href=""css/advisory.css"" />
+</head>
+<body class=""{bodyClass}"">{topExerciseBanner}
+  <header class=""header"">
+    <div class=""header-top"">
+      <div class=""container header-top-content"">
+        <div class=""header-top-left"">An official government website</div>
+        <div class=""header-top-links"">
+          <a href=""#"">Contact</a>
+          <a href=""#"">About</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class=""container nav"">
+      <div class=""nav-content"">
+        <div class=""nav-brand"">
+          <div class=""nav-logo"">
+            <!-- Shield icon (Lucide) -->
+            <svg xmlns=""http://www.w3.org/2000/svg"" fill=""none"" viewBox=""0 0 24 24"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"" role=""img"" aria-label=""Shield"">
+              <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M12 22s8-4 8-10V6l-8-4-8 4v6c0 6 8 10 8 10z"" />
+            </svg>
+          </div>
+          <div>
+            <div class=""nav-title"">National Cyber Security Centre</div>
+            <div class=""nav-subtitle"">Protecting Critical Infrastructure</div>
+          </div>
+        </div>
+
+        <div class=""nav-links"">
+          <a href=""index.html"">
+            Alerts &amp; Advisories
+          </a>
+          <a href=""#"">
+            Resources
+          </a>
+          <a href=""#"">
+            Guidance
+          </a>
+          <button class=""nav-search"" aria-label=""Search"">
+            <!-- Search icon (Lucide) -->
+            <svg xmlns=""http://www.w3.org/2000/svg"" fill=""none"" viewBox=""0 0 24 24"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+              <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""m21 21-4.35-4.35m1.85-5.15a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"" />
+            </svg>
+          </button>
+        </div>
+
+        <button id=""menuButton"" class=""mobile-menu-button"" aria-label=""Toggle menu"" aria-expanded=""false"" aria-controls=""mobileMenu"">
+          <!-- Menu (hamburger) icon -->
+          <svg id=""iconMenu"" xmlns=""http://www.w3.org/2000/svg"" fill=""none"" viewBox=""0 0 24 24"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+            <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M4 6h16M4 12h16M4 18h16""/>
+          </svg>
+          <!-- X (close) icon -->
+          <svg id=""iconClose"" xmlns=""http://www.w3.org/2000/svg"" class=""hidden"" fill=""none"" viewBox=""0 0 24 24"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+            <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M6 18 18 6M6 6l12 12""/>
+          </svg>
+        </button>
+      </div>
+
+      <div id=""mobileMenu"" class=""mobile-menu hidden"">
+        <a href=""index.html"">
+          Alerts &amp; Advisories
+        </a>
+        <a href=""#"">
+          Resources
+        </a>
+        <a href=""#"">
+          Guidance
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <section class=""hero-section"">
+    <div class=""container hero-content"">
+      <!-- Back to Home Navigation -->
+      <div>
+        <a href=""index.html"" class=""back-link"">
+          <!-- Arrow left icon -->
+          <svg xmlns=""http://www.w3.org/2000/svg"" viewBox=""0 0 24 24"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+            <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M19 12H5m0 0 7 7m-7-7 7-7""/>
+          </svg>
+          Back to Alerts & Advisories
+        </a>
+      </div>
+      
+      <div class=""hero-main"">
+        <div class=""hero-icon"">
+          <!-- AlertTriangle icon (Lucide) -->
+          <svg xmlns=""http://www.w3.org/2000/svg"" viewBox=""0 0 24 24"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+            <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z""/>
+            <line x1=""12"" y1=""9"" x2=""12"" y2=""13""/>
+            <line x1=""12"" y1=""17"" x2=""12.01"" y2=""17""/>
+          </svg>
+        </div>
+        <div class=""hero-text"">
+          <h1>
+            {WebUtility.HtmlEncode(advisoryName)}
+          </h1>
+          <p>
+            Security advisory providing timely alerts and detailed information to help
+            protect your systems and data from cyber threats and vulnerabilities.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Advisory Details -->
+  <div class=""advisory-details"">
+    <div class=""container advisory-details-content"">
+      <div class=""advisory-card"">
+        <div class=""advisory-header"">
+          <div class=""advisory-badges"">
+            <span class=""severity-badge {GetSeverityClasses(severityLevel)}"">{WebUtility.HtmlEncode(severityLevel)}</span>
+            <span class=""status-badge {GetStatusClasses(status)}"">{WebUtility.HtmlEncode(status)}</span>
+            <span class=""reference-number"">{WebUtility.HtmlEncode(referenceNumber)}</span>
+          </div>
+          <h2 class=""advisory-title"">{WebUtility.HtmlEncode(advisoryName)}</h2>
+          <div class=""advisory-meta"">
+            <div class=""advisory-meta-item"">
+              <!-- Calendar icon -->
+              <svg xmlns=""http://www.w3.org/2000/svg"" viewBox=""0 0 24 24"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+                <rect x=""3"" y=""4"" width=""18"" height=""18"" rx=""2"" ry=""2""></rect>
+                <line x1=""16"" y1=""2"" x2=""16"" y2=""6""></line>
+                <line x1=""8"" y1=""2"" x2=""8"" y2=""6""></line>
+                <line x1=""3"" y1=""10"" x2=""21"" y2=""10""></line>
+              </svg>
+              <span>Published: {FormatDate(displayDate)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class=""advisory-content"">";
+
+            // Add summary section if provided
+            if (!string.IsNullOrWhiteSpace(summary))
             {
-                bottomBannerHtml = @"
-<!-- Exercise Banner - Bottom -->
-<div id='exercise-banner-bottom'>
-    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
-    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
-</div>";
+                string processedSummary = WebUtility.HtmlEncode(summary.Trim());
+                processedSummary = processedSummary.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
+
+                htmlContent += $@"
+        <div class=""section"">
+          <h2 class=""section-title"">Summary</h2>
+          <p class=""section-content summary"">{processedSummary}</p>
+        </div>";
             }
 
-            // Build HTML content with advisory name as H1, metadata, summary, sections as H2, ASCII art, link to CSS, and include JS
-            string htmlContent = @"<!DOCTYPE html>
-<html>
-<head>
-<meta charset='utf-8'>
-<title>" + WebUtility.HtmlEncode(advisoryName) + @"</title>
-<link rel='stylesheet' type='text/css' href='css/style.css'>
-<script src='js/script.js'></script>
-</head>
-<body" + bodyClass + @">" + bannerHtml + @"
-<h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>" + metadataHtml + summaryHtml + @"
-" + sectionsHtml + @"
-<pre>" + asciiArt + @"</pre>" + bottomBannerHtml + @"
+            // Add sections content
+            htmlContent += sectionsContent;
+
+            // Close the content areas and add footer
+            htmlContent += @"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class=""footer"">
+    <div class=""container footer-content"">
+      <div class=""footer-grid"">
+        <div class=""footer-section"">
+          <div class=""footer-brand"">
+            <div class=""footer-logo"">
+              <!-- Shield icon (Lucide) -->
+              <svg xmlns=""http://www.w3.org/2000/svg"" viewBox=""0 0 24 24"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" aria-hidden=""true"">
+                <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M12 22s8-4 8-10V6l-8-4-8 4v6c0 6 8 10 8 10z""/>
+              </svg>
+            </div>
+            <span class=""footer-brand-text"">NCSC</span>
+          </div>
+          <p class=""footer-description"">
+            National Cyber Security Centre - Protecting critical infrastructure and providing
+            expert guidance on cyber threats.
+          </p>
+        </div>
+
+        <div class=""footer-section"">
+          <h3 class=""footer-title"">Quick Links</h3>
+          <div class=""footer-links"">
+            <a href=""index.html"">Alerts &amp; Advisories</a>
+            <a href=""#"">Threat Reports</a>
+            <a href=""#"">Security Guidance</a>
+            <a href=""#"">Best Practices</a>
+          </div>
+        </div>
+
+        <div class=""footer-section"">
+          <h3 class=""footer-title"">Resources</h3>
+          <div class=""footer-links"">
+            <a href=""#"">Incident Reporting</a>
+            <a href=""#"">Security Tools</a>
+            <a href=""#"">Training Materials</a>
+            <a href=""#"">Publications</a>
+          </div>
+        </div>
+
+        <div class=""footer-section"">
+          <h3 class=""footer-title"">Contact</h3>
+          <div class=""footer-links"">
+            <a href=""#"">Report an Incident</a>
+            <a href=""#"">General Inquiries</a>
+            <a href=""#"">Media Relations</a>
+            <a href=""#"">Freedom of Information</a>
+          </div>
+        </div>
+      </div>
+
+      <div class=""footer-bottom"">
+        <div class=""footer-bottom-content"">
+          <p class=""footer-copyright"">
+            © 2024 National Cyber Security Centre. All rights reserved.
+          </p>
+          <div class=""footer-bottom-links"">
+            <a href=""#"">Privacy Policy</a>
+            <a href=""#"">Terms of Use</a>
+            <a href=""#"">Accessibility</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src=""js/script.js""></script>" + bottomExerciseBanner + @"
 </body>
 </html>";
-
             System.Diagnostics.Debug.WriteLine($"Final HTML contains <table>: {htmlContent.Contains("<table>")}");
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithContent END ===");
             return htmlContent;
