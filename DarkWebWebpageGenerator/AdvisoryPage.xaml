@@ -332,6 +332,29 @@
                     </ComboBox>
                 </StackPanel>
 
+                <!-- Summary Input -->
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Summary:"
+                               Foreground="#F0F0F0"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Margin="0,0,0,8"/>
+                    <TextBox x:Name="SummaryTextBox"
+                             Background="#484B51"
+                             Foreground="#FFFFFF"
+                             BorderBrush="#7289DA"
+                             BorderThickness="1"
+                             Padding="8"
+                             FontSize="14"
+                             Height="100"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             VerticalContentAlignment="Top"
+                             MaxLength="1000"
+                             ToolTip="Enter a brief summary of the security advisory (max 1000 characters)"/>
+                </StackPanel>
+
                 <!-- Add Section Button -->
                 <Button Content="Add Section"
                         Click="AddSectionButton_Click"

@@ -382,6 +382,9 @@ namespace DarkWebWebpageGenerator
                 string severityLevel = ((ComboBoxItem)SeverityLevelComboBox.SelectedItem)?.Content?.ToString() ?? "Critical";
                 string status = ((ComboBoxItem)StatusComboBox.SelectedItem)?.Content?.ToString() ?? "Active";
 
+                // Get summary from the SummaryTextBox
+                string summary = SummaryTextBox.Text?.Trim();
+
                 // Check if banner should be included
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
 
@@ -390,7 +393,7 @@ namespace DarkWebWebpageGenerator
 
                 // Generate HTML content using the advisory generators with full AdvisorySection objects
                 // This ensures tables and other content items are properly processed
-                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithSections(advisoryName, Sections, includeBanner, severityLevel, status, publishedDate);
+                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithSections(advisoryName, Sections, includeBanner, severityLevel, status, publishedDate, summary);
 
                 // Generate CSS content using the CSS generator with banner option
                 string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);

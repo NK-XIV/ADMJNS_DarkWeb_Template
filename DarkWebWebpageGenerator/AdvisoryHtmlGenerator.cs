@@ -37,8 +37,9 @@ namespace DarkWebWebpageGenerator
         /// <param name="severityLevel">The severity level of the advisory</param>
         /// <param name="status">The status of the advisory</param>
         /// <param name="publishedDate">The published date of the advisory</param>
+        /// <param name="summary">The summary of the advisory</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtmlWithSections(string advisoryName, ObservableCollection<AdvisorySection> sections, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null)
+        public static string GenerateHtmlWithSections(string advisoryName, ObservableCollection<AdvisorySection> sections, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null, string summary = null)
         {
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithSections START ===");
             System.Diagnostics.Debug.WriteLine($"Processing {sections?.Count ?? 0} sections");
@@ -55,7 +56,7 @@ namespace DarkWebWebpageGenerator
             }
             
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithSections END ===");
-            return GenerateHtmlWithContent(advisoryName, sectionData, includeBanner, severityLevel, status, publishedDate);
+            return GenerateHtmlWithContent(advisoryName, sectionData, includeBanner, severityLevel, status, publishedDate, summary);
         }
 
         /// <summary>
@@ -185,8 +186,9 @@ namespace DarkWebWebpageGenerator
         /// <param name="severityLevel">The severity level of the advisory</param>
         /// <param name="status">The status of the advisory</param>
         /// <param name="publishedDate">The published date of the advisory</param>
+        /// <param name="summary">The summary of the advisory</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null)
+        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null, string summary = null)
         {
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithContent START ===");
             System.Diagnostics.Debug.WriteLine($"Processing {sectionData?.Length ?? 0} section data items");
@@ -254,6 +256,21 @@ namespace DarkWebWebpageGenerator
                         metadataHtml += @"
 </div>";
 
+            // Build summary HTML if provided
+            string summaryHtml = "";
+            if (!string.IsNullOrWhiteSpace(summary))
+            {
+                // Process summary to handle line breaks
+                string processedSummary = WebUtility.HtmlEncode(summary.Trim());
+                processedSummary = processedSummary.Replace("\r\n", "<br>").Replace("\n", "<br>").Replace("\r", "<br>");
+
+                summaryHtml = @"
+<div class='advisory-summary'>
+    <h2>Summary</h2>
+    <div class='summary-content'>" + processedSummary + @"</div>
+</div>";
+            }
+
             // Build sections HTML with titles and content
             string sectionsHtml = "";
             if (sectionData != null && sectionData.Length > 0)
@@ -313,7 +330,7 @@ namespace DarkWebWebpageGenerator
 </div>";
             }
 
-            // Build HTML content with advisory name as H1, metadata, sections as H2, ASCII art, link to CSS, and include JS
+            // Build HTML content with advisory name as H1, metadata, summary, sections as H2, ASCII art, link to CSS, and include JS
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
@@ -323,7 +340,7 @@ namespace DarkWebWebpageGenerator
 <script src='js/script.js'></script>
 </head>
 <body" + bodyClass + @">" + bannerHtml + @"
-<h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>" + metadataHtml + @"
+<h1>" + WebUtility.HtmlEncode(advisoryName) + @"</h1>" + metadataHtml + summaryHtml + @"
 " + sectionsHtml + @"
 <pre>" + asciiArt + @"</pre>" + bottomBannerHtml + @"
 </body>
