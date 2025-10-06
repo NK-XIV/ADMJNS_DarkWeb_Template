@@ -622,30 +622,7 @@ namespace DarkWebWebpageGenerator
         public void exportPage()
         {
             try
-            {
-                // DEBUG: Log all table data before export
-                System.Diagnostics.Debug.WriteLine("=== EXPORT DEBUG: Checking table data ===");
-                foreach (var section in Sections)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Section: {section.Title}");
-                    foreach (var contentItem in section.ContentItems)
-                    {
-                        if (contentItem.IsTable)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"  Found table with {contentItem.TableData?.Count ?? 0} rows:");
-                            if (contentItem.TableData != null)
-                            {
-                                for (int i = 0; i < contentItem.TableData.Count; i++)
-                                {
-                                    var row = contentItem.TableData[i];
-                                    System.Diagnostics.Debug.WriteLine($"    Row {i}: [{string.Join(", ", row.Select(cell => $"'{cell?.Value}'"))}]");
-                                }
-                            }
-                        }
-                    }
-                }
-                System.Diagnostics.Debug.WriteLine("=== END EXPORT DEBUG ===");
-                
+            {                
                 // Get advisory data
                 string advisoryName = !string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text)
                     ? AdvisoryNameTextBox.Text
@@ -1012,8 +989,6 @@ namespace DarkWebWebpageGenerator
         {
             try
             {
-                System.Diagnostics.Debug.WriteLine("=== UpdateAllTableData START ===");
-                
                 // Find all ContentItems that are tables
                 var tableContentItems = new List<ContentItem>();
                 foreach (var section in Sections)
@@ -1023,27 +998,21 @@ namespace DarkWebWebpageGenerator
                         if (contentItem.IsTable)
                         {
                             tableContentItems.Add(contentItem);
-                            System.Diagnostics.Debug.WriteLine($"  Found table with {contentItem.TableData?.Count ?? 0} rows");
                         }
                     }
                 }
-                
-                System.Diagnostics.Debug.WriteLine($"Found {tableContentItems.Count} table content items");
-                
+
                 // Force update any focused TextBox first
                 var focusedElement = System.Windows.Input.Keyboard.FocusedElement as FrameworkElement;
                 if (focusedElement is System.Windows.Controls.TextBox focusedTextBox)
                 {
                     var binding = focusedTextBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty);
                     binding?.UpdateSource();
-                    System.Diagnostics.Debug.WriteLine("Updated focused TextBox binding");
                 }
 
                 // Find all table TextBoxes and force their binding updates
                 var allTextBoxes = FindVisualChildren<System.Windows.Controls.TextBox>(SectionsPanel);
                 var tableTextBoxes = allTextBoxes.Where(tb => IsInTableContext(tb)).ToList();
-                
-                System.Diagnostics.Debug.WriteLine($"Found {tableTextBoxes.Count} table TextBoxes");
                 
                 foreach (var textBox in tableTextBoxes)
                 {
@@ -1056,19 +1025,15 @@ namespace DarkWebWebpageGenerator
                 {
                     if (tableItem.TableData != null)
                     {
-                        System.Diagnostics.Debug.WriteLine($"Table has {tableItem.TableData.Count} rows:");
                         for (int i = 0; i < tableItem.TableData.Count; i++)
                         {
                             var row = tableItem.TableData[i];
-                            System.Diagnostics.Debug.WriteLine($"  Row {i}: [{string.Join(", ", row.Select(cell => $"'{cell?.Value}'"))}]");
                         }
                         
                         // Force property change notification to ensure export recognizes the data
                         tableItem.OnPropertyChanged(nameof(ContentItem.TableData));
                     }
                 }
-                
-                System.Diagnostics.Debug.WriteLine("=== UpdateAllTableData END ===");
             }
             catch (Exception ex)
             {
@@ -1107,9 +1072,7 @@ namespace DarkWebWebpageGenerator
         private void TableCell_LostFocus(object sender, RoutedEventArgs e)
         {
             if (sender is System.Windows.Controls.TextBox textBox)
-            {
-                System.Diagnostics.Debug.WriteLine($"TableCell_LostFocus: TextBox value = '{textBox.Text}'");
-                
+            {                
                 // Force the binding to update immediately
                 var binding = textBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty);
                 binding?.UpdateSource();
@@ -1118,7 +1081,6 @@ namespace DarkWebWebpageGenerator
                 var contentItem = FindVisualParent<Border>(textBox)?.DataContext as ContentItem;
                 if (contentItem != null && contentItem.IsTable)
                 {
-                    System.Diagnostics.Debug.WriteLine("Triggering TableData property change notification");
                     // Force the Content property to recalculate by triggering property change
                     contentItem.OnPropertyChanged(nameof(ContentItem.TableData));
                 }
@@ -1161,7 +1123,6 @@ namespace DarkWebWebpageGenerator
                 {
                     // Update the cell value directly
                     rowData[colIndex] = textBox.Text;
-                    System.Diagnostics.Debug.WriteLine($"  MANUAL UPDATE: Set cell [{rowIndex},{colIndex}] = '{textBox.Text}'");
                 }
             }
             catch (Exception ex)
@@ -1177,12 +1138,10 @@ namespace DarkWebWebpageGenerator
         {
             if (sender is System.Windows.Controls.TextBox textBox)
             {
-                System.Diagnostics.Debug.WriteLine($"TableCell_TextChanged: TextBox value = '{textBox.Text}'");
                 
                 // The DataContext should now be a TableCellValue object
                 if (textBox.DataContext is TableCellValue cellValue)
                 {
-                    System.Diagnostics.Debug.WriteLine($"  DataContext is TableCellValue: '{cellValue.Value}'");
                 }
                 
                 // Update the binding source immediately on text change
@@ -1190,7 +1149,6 @@ namespace DarkWebWebpageGenerator
                 if (binding != null)
                 {
                     binding.UpdateSource();
-                    System.Diagnostics.Debug.WriteLine($"  Binding updated");
                 }
                 
                 // Find the parent ContentItem and trigger change notification

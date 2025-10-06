@@ -42,21 +42,16 @@ namespace DarkWebWebpageGenerator
         /// <returns>Complete HTML content as string</returns>
         public static string GenerateHtmlWithSections(string advisoryName, ObservableCollection<AdvisorySection> sections, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null, string summary = null)
         {
-            System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithSections START ===");
-            System.Diagnostics.Debug.WriteLine($"Processing {sections?.Count ?? 0} sections");
             
             // Convert AdvisorySection objects to content data for processing
             var sectionData = new (string Title, string Content)[sections?.Count ?? 0];
             for (int i = 0; i < (sections?.Count ?? 0); i++)
             {
                 var section = sections[i];
-                System.Diagnostics.Debug.WriteLine($"Processing section: {section.Title}");
                 string sectionContent = GenerateSectionContentHtml(section);
-                System.Diagnostics.Debug.WriteLine($"Generated section content: {sectionContent.Substring(0, Math.Min(100, sectionContent.Length))}...");
                 sectionData[i] = (section.Title ?? "", sectionContent);
             }
             
-            System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithSections END ===");
             return GenerateHtmlWithContent(advisoryName, sectionData, includeBanner, severityLevel, status, publishedDate, summary);
         }
 
@@ -67,12 +62,9 @@ namespace DarkWebWebpageGenerator
         /// <returns>HTML content for the section</returns>
         private static string GenerateSectionContentHtml(AdvisorySection section)
         {
-            System.Diagnostics.Debug.WriteLine($"=== GenerateSectionContentHtml START for section: {section.Title} ===");
-            System.Diagnostics.Debug.WriteLine($"Section has {section.ContentItems?.Count ?? 0} content items");
             
             if (section.ContentItems == null || section.ContentItems.Count == 0)
             {
-                System.Diagnostics.Debug.WriteLine("No content items found, returning empty string");
                 return "";
             }
 
@@ -80,25 +72,20 @@ namespace DarkWebWebpageGenerator
 
             foreach (var item in section.ContentItems)
             {
-                System.Diagnostics.Debug.WriteLine($"Processing content item - IsTable: {item.IsTable}, IsSubHeading: {item.IsSubHeading}");
                 
                 if (item.IsSubHeading && !string.IsNullOrWhiteSpace(item.SubHeading))
                 {
-                    System.Diagnostics.Debug.WriteLine($"Adding sub-heading: {item.SubHeading}");
                     // Generate sub-heading HTML with semantic class
                     html.AppendLine($"<h3 class=\"sub-heading\">{WebUtility.HtmlEncode(item.SubHeading)}</h3>");
                 }
                 else if (item.IsTable && item.TableData != null && item.TableData.Count > 0)
                 {
-                    System.Diagnostics.Debug.WriteLine($"Processing table with {item.TableData.Count} rows, Header: {item.IncludeTableHeader}");
                     // Generate HTML table with proper header support
                     string tableHtml = GenerateTableHtml(item);
-                    System.Diagnostics.Debug.WriteLine($"Generated table HTML: {tableHtml}");
                     html.AppendLine(tableHtml);
                 }
                 else if (!string.IsNullOrWhiteSpace(item.Content))
                 {
-                    System.Diagnostics.Debug.WriteLine($"Adding regular content: {item.Content.Substring(0, Math.Min(50, item.Content.Length))}...");
                     // Handle rich content (already contains HTML formatting)
                     if (item.Content.Contains("<") && item.Content.Contains(">"))
                     {
@@ -113,14 +100,9 @@ namespace DarkWebWebpageGenerator
                         html.AppendLine($"<div class='section-content'>{encodedContent}</div>");
                     }
                 }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("Content item has no content to process");
-                }
             }
 
             string result = html.ToString();
-            System.Diagnostics.Debug.WriteLine($"=== GenerateSectionContentHtml END - Generated: {result} ===");
             return result;
         }
 
@@ -131,13 +113,9 @@ namespace DarkWebWebpageGenerator
         /// <returns>HTML table string</returns>
         private static string GenerateTableHtml(ContentItem tableItem)
         {
-            System.Diagnostics.Debug.WriteLine($"=== GenerateTableHtml START ===");
-            System.Diagnostics.Debug.WriteLine($"TableData is null: {tableItem.TableData == null}");
-            System.Diagnostics.Debug.WriteLine($"TableData count: {tableItem.TableData?.Count ?? 0}");
             
             if (tableItem.TableData == null || tableItem.TableData.Count == 0)
             {
-                System.Diagnostics.Debug.WriteLine("No table data found, returning empty string");
                 return "";
             }
 
@@ -148,7 +126,6 @@ namespace DarkWebWebpageGenerator
             for (int rowIndex = 0; rowIndex < tableItem.TableData.Count; rowIndex++)
             {
                 var row = tableItem.TableData[rowIndex];
-                System.Diagnostics.Debug.WriteLine($"Processing row {rowIndex} with {row.Count} columns");
                 
                 // Determine if this should be a header row
                 bool isHeaderRow = tableItem.IncludeTableHeader && rowIndex == 0;
@@ -171,7 +148,6 @@ namespace DarkWebWebpageGenerator
                         cellContent = "&nbsp;";
                     }
 
-                    System.Diagnostics.Debug.WriteLine($"  Cell [{rowIndex},{colIndex}]: '{row[colIndex]?.Value}' -> <{cellTag}>{cellContent}</{cellTag}>");
                     html.AppendLine($"<{cellTag}>{cellContent}</{cellTag}>");
                 }
 
@@ -181,7 +157,6 @@ namespace DarkWebWebpageGenerator
             html.AppendLine("</table>");
             html.AppendLine("</div>");
             string result = html.ToString();
-            System.Diagnostics.Debug.WriteLine($"=== GenerateTableHtml END - Generated: {result} ===");
             return result;
         }
 
@@ -250,8 +225,6 @@ namespace DarkWebWebpageGenerator
         /// <returns>Complete HTML content as string</returns>
         public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null, string summary = null)
         {
-            System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithContent START ===");
-            System.Diagnostics.Debug.WriteLine($"Processing {sectionData?.Length ?? 0} section data items");
             
             // Validate input
             if (string.IsNullOrWhiteSpace(advisoryName))
@@ -293,7 +266,6 @@ namespace DarkWebWebpageGenerator
             {
                 foreach (var section in sectionData)
                 {
-                    System.Diagnostics.Debug.WriteLine($"Processing section data: Title='{section.Title}', Content length={section.Content?.Length ?? 0}");
                     
                     if (!string.IsNullOrWhiteSpace(section.Title))
                     {
@@ -565,8 +537,6 @@ namespace DarkWebWebpageGenerator
   <script src=""js/script.js""></script>" + bottomExerciseBanner + @"
 </body>
 </html>";
-            System.Diagnostics.Debug.WriteLine($"Final HTML contains <table>: {htmlContent.Contains("<table>")}");
-            System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithContent END ===");
             return htmlContent;
         }
     }
