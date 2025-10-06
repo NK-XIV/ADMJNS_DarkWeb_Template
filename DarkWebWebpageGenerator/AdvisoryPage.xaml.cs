@@ -375,6 +375,9 @@ namespace DarkWebWebpageGenerator
                     ? AdvisoryNameTextBox.Text
                     : "Security Advisory";
 
+                // Get published date from the DatePicker or use today's date
+                DateTime publishedDate = PublishedDatePicker.SelectedDate ?? DateTime.Today;
+
                 // Get severity level and status from comboboxes
                 string severityLevel = ((ComboBoxItem)SeverityLevelComboBox.SelectedItem)?.Content?.ToString() ?? "Critical";
                 string status = ((ComboBoxItem)StatusComboBox.SelectedItem)?.Content?.ToString() ?? "Active";
@@ -387,7 +390,7 @@ namespace DarkWebWebpageGenerator
 
                 // Generate HTML content using the advisory generators with full AdvisorySection objects
                 // This ensures tables and other content items are properly processed
-                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithSections(advisoryName, Sections, includeBanner, severityLevel, status);
+                string htmlContent = AdvisoryHtmlGenerator.GenerateHtmlWithSections(advisoryName, Sections, includeBanner, severityLevel, status, publishedDate);
 
                 // Generate CSS content using the CSS generator with banner option
                 string cssContent = AdvisoryCssGenerator.GenerateCss(includeBanner);

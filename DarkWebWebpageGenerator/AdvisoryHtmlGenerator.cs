@@ -36,8 +36,9 @@ namespace DarkWebWebpageGenerator
         /// <param name="includeBanner">Whether to include the exercise banner at the top</param>
         /// <param name="severityLevel">The severity level of the advisory</param>
         /// <param name="status">The status of the advisory</param>
+        /// <param name="publishedDate">The published date of the advisory</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtmlWithSections(string advisoryName, ObservableCollection<AdvisorySection> sections, bool includeBanner = false, string severityLevel = "Critical", string status = "Active")
+        public static string GenerateHtmlWithSections(string advisoryName, ObservableCollection<AdvisorySection> sections, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null)
         {
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithSections START ===");
             System.Diagnostics.Debug.WriteLine($"Processing {sections?.Count ?? 0} sections");
@@ -54,7 +55,7 @@ namespace DarkWebWebpageGenerator
             }
             
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithSections END ===");
-            return GenerateHtmlWithContent(advisoryName, sectionData, includeBanner, severityLevel, status);
+            return GenerateHtmlWithContent(advisoryName, sectionData, includeBanner, severityLevel, status, publishedDate);
         }
 
         /// <summary>
@@ -183,8 +184,9 @@ namespace DarkWebWebpageGenerator
         /// <param name="includeBanner">Whether to include the exercise banner at the top</param>
         /// <param name="severityLevel">The severity level of the advisory</param>
         /// <param name="status">The status of the advisory</param>
+        /// <param name="publishedDate">The published date of the advisory</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false, string severityLevel = "Critical", string status = "Active")
+        public static string GenerateHtmlWithContent(string advisoryName, (string Title, string Content)[] sectionData = null, bool includeBanner = false, string severityLevel = "Critical", string status = "Active", DateTime? publishedDate = null)
         {
             System.Diagnostics.Debug.WriteLine("=== GenerateHtmlWithContent START ===");
             System.Diagnostics.Debug.WriteLine($"Processing {sectionData?.Length ?? 0} section data items");
@@ -228,7 +230,7 @@ namespace DarkWebWebpageGenerator
                 bodyClass = " class='with-banner'";
             }
 
-            // Build advisory metadata (severity and status)
+            // Build advisory metadata (severity and status, and published date)
             string metadataHtml = @"
 <div class='advisory-metadata'>
     <div class='metadata-item'>
@@ -238,7 +240,18 @@ namespace DarkWebWebpageGenerator
     <div class='metadata-item'>
         <span class='metadata-label'>Status:</span>
         <span class='metadata-value status-" + status.ToLower() + @"'>" + WebUtility.HtmlEncode(status) + @"</span>
-    </div>
+    </div>";
+            // Add published date if provided
+                        if (publishedDate.HasValue)
+                        {
+                            metadataHtml += @"
+                <div class='metadata-item'>
+                    <span class='metadata-label'>Published:</span>
+                    <span class='metadata-value published-date'>" + WebUtility.HtmlEncode(publishedDate.Value.ToString("MMMM d, yyyy")) + @"</span>
+                </div>";
+                        }
+
+                        metadataHtml += @"
 </div>";
 
             // Build sections HTML with titles and content
