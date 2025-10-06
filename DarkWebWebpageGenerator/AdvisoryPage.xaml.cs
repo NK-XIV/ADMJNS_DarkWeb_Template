@@ -335,7 +335,80 @@ namespace DarkWebWebpageGenerator
 
         private void ExportButton_Click(object sender, RoutedEventArgs e)
         {
+            // Collect all validation errors
+            var validationErrors = new List<string>();
+            
+            // Validate all fields and collect errors
+            ValidateAllFields(validationErrors);
+            
+            // If there are validation errors, show them all in one message box
+            if (validationErrors.Count > 0)
+            {
+                string errorMessage = "Please fix the following issues before exporting:\n\n";
+                for (int i = 0; i < validationErrors.Count; i++)
+                {
+                    errorMessage += $"• {validationErrors[i]}";
+                    if (i < validationErrors.Count - 1)
+                        errorMessage += "\n";
+                }
+                
+                System.Windows.MessageBox.Show(
+                    errorMessage,
+                    "Validation Errors",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                
+                // Focus the first field that has an error to help the user
+                FocusFirstErrorField(validationErrors);
+                return; // Don't proceed with export if validation fails
+            }
+
             exportPage();
+        }
+
+        /// <summary>
+        /// Validates all required fields and collects error messages
+        /// </summary>
+        /// <param name="errors">List to collect validation error messages</param>
+        private void ValidateAllFields(List<string> errors)
+        {
+            // Validate Advisory Name
+            if (string.IsNullOrWhiteSpace(AdvisoryNameTextBox.Text))
+            {
+                errors.Add("Advisory Name is required and cannot be empty.");
+            }
+            
+            // Validate Summary
+            string summaryText = SummaryTextBox.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(summaryText))
+            {
+                errors.Add("Summary is required and cannot be empty.");
+            }
+            else if (summaryText.Length > 1000)
+            {
+                errors.Add($"Summary is too long ({summaryText.Length} characters). Maximum allowed is 1000 characters.");
+            }
+        }
+
+        /// <summary>
+        /// Focuses the first field that has a validation error to help the user
+        /// </summary>
+        /// <param name="errors">List of validation errors to determine which field to focus</param>
+        private void FocusFirstErrorField(List<string> errors)
+        {
+            if (errors.Count == 0) return;
+            
+            string firstError = errors[0];
+            
+            // Focus the appropriate field based on the first error
+            if (firstError.Contains("Advisory Name"))
+            {
+                AdvisoryNameTextBox.Focus();
+            }
+            else if (firstError.Contains("Summary"))
+            {
+                SummaryTextBox.Focus();
+            }
         }
 
         /// <summary>
