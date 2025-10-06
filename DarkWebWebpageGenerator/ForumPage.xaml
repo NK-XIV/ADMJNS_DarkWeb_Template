@@ -150,36 +150,19 @@
                                                 Foreground="White"
                                                 BorderThickness="0"
                                                 ToolTip="Upload a profile picture for this user (max 200x200px)"/>
-                                        <TextBlock Text="{Binding ProfilePictureFileName}" 
-                                                   Foreground="#A8A8A8" 
-                                                   VerticalAlignment="Center" 
-                                                   Margin="10,0,0,0"
-                                                   FontStyle="Italic"/>
+                                        <!-- Profile picture preview - exactly like marketplace (no converter) -->
+                                        <Border CornerRadius="25"
+                                                Width="50"
+                                                Height="50"
+                                                Background="#f0f0f0"
+                                                Margin="10,0,0,0">
+                                            <Border.Clip>
+                                                <EllipseGeometry Center="25,25" RadiusX="25" RadiusY="25"/>
+                                            </Border.Clip>
+                                            <Image Source="{Binding ProfilePicture}" 
+                                                   Stretch="UniformToFill"/>
+                                        </Border>
                                     </StackPanel>
-
-                                    <!-- Profile Picture Preview for Posts -->
-                                    <Border Visibility="{Binding ProfilePicture, Converter={x:Static local:BooleanToVisibilityConverter.Instance}}"
-                                            Background="#2A2D3A"
-                                            CornerRadius="4"
-                                            Padding="8"
-                                            Margin="0,0,0,8"
-                                            BorderBrush="#28A745"
-                                            BorderThickness="1">
-                                        <StackPanel>
-                                            <TextBlock Text="Profile Picture Preview:" Foreground="#AAA" FontSize="12" Margin="0,0,0,4"/>
-                                            <Border CornerRadius="25"
-                                                    Width="50"
-                                                    Height="50"
-                                                    Background="#f0f0f0"
-                                                    HorizontalAlignment="Left">
-                                                <Border.Clip>
-                                                    <EllipseGeometry Center="25,25" RadiusX="25" RadiusY="25"/>
-                                                </Border.Clip>
-                                                <Image Source="{Binding ProfilePicture}" 
-                                                       Stretch="UniformToFill"/>
-                                            </Border>
-                                        </StackPanel>
-                                    </Border>
 
                                     <TextBlock Text="Date:" Foreground="White"/>
                                     <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
@@ -213,30 +196,13 @@
                                                 Foreground="White"
                                                 BorderThickness="0"
                                                 ToolTip="Upload an image to include with this post"/>
-                                        <TextBlock Text="{Binding ImageFileName}" 
-                                                   Foreground="#A8A8A8" 
-                                                   VerticalAlignment="Center" 
-                                                   Margin="10,0,0,0"
-                                                   FontStyle="Italic"/>
+                                        <!-- Image preview - exactly like marketplace (no converter) -->
+                                        <Image Source="{Binding Image}" 
+                                               Width="120" 
+                                               Height="90" 
+                                               Margin="10,0,0,0"
+                                               Stretch="Uniform"/>
                                     </StackPanel>
-
-                                    <!-- Image Preview for Posts -->
-                                    <Border Visibility="{Binding Image, Converter={x:Static local:BooleanToVisibilityConverter.Instance}}"
-                                            Background="#2A2D3A"
-                                            CornerRadius="4"
-                                            Padding="8"
-                                            Margin="0,0,0,8"
-                                            BorderBrush="#3A3F45"
-                                            BorderThickness="1">
-                                        <StackPanel>
-                                            <TextBlock Text="Image Preview:" Foreground="#AAA" FontSize="12" Margin="0,0,0,4"/>
-                                            <Image Source="{Binding Image}" 
-                                                   MaxWidth="300" 
-                                                   MaxHeight="200" 
-                                                   Stretch="Uniform"
-                                                   HorizontalAlignment="Left"/>
-                                        </StackPanel>
-                                    </Border>
 
                                     <TextBlock Text="Tags:" Foreground="White" Margin="0,8,0,4"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -383,37 +349,19 @@
                                                 BorderThickness="0"
                                                 FontSize="11"
                                                 ToolTip="Upload a profile picture for this user (max 200x200px)"/>
-                                        <TextBlock Text="{Binding ProfilePictureFileName}" 
-                                                   Foreground="#A8A8A8" 
-                                                   VerticalAlignment="Center" 
-                                                   Margin="8,0,0,0"
-                                                   FontStyle="Italic"
-                                                   FontSize="11"/>
+                                        <!-- Profile picture preview - exactly like marketplace (no converter) -->
+                                        <Border CornerRadius="20"
+                                                Width="40"
+                                                Height="40"
+                                                Background="#f0f0f0"
+                                                Margin="8,0,0,0">
+                                            <Border.Clip>
+                                                <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20"/>
+                                            </Border.Clip>
+                                            <Image Source="{Binding ProfilePicture}" 
+                                                   Stretch="UniformToFill"/>
+                                        </Border>
                                     </StackPanel>
-
-                                    <!-- Profile Picture Preview for Comments -->
-                                    <Border Visibility="{Binding ProfilePicture, Converter={x:Static local:BooleanToVisibilityConverter.Instance}}"
-                                            Background="#1F222A"
-                                            CornerRadius="4"
-                                            Padding="6"
-                                            Margin="0,0,0,6"
-                                            BorderBrush="#28A745"
-                                            BorderThickness="1">
-                                        <StackPanel>
-                                            <TextBlock Text="Profile Picture Preview:" Foreground="#AAA" FontSize="11" Margin="0,0,0,3"/>
-                                            <Border CornerRadius="20"
-                                                    Width="40"
-                                                    Height="40"
-                                                    Background="#f0f0f0"
-                                                    HorizontalAlignment="Left">
-                                                <Border.Clip>
-                                                    <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20"/>
-                                                </Border.Clip>
-                                                <Image Source="{Binding ProfilePicture}" 
-                                                       Stretch="UniformToFill"/>
-                                            </Border>
-                                        </StackPanel>
-                                    </Border>
 
                                     <TextBlock Text="Date:" Foreground="White"/>
                                     <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
@@ -448,31 +396,13 @@
                                                 BorderThickness="0"
                                                 FontSize="11"
                                                 ToolTip="Upload an image to include with this comment"/>
-                                        <TextBlock Text="{Binding ImageFileName}" 
-                                                   Foreground="#A8A8A8" 
-                                                   VerticalAlignment="Center" 
-                                                   Margin="8,0,0,0"
-                                                   FontStyle="Italic"
-                                                   FontSize="11"/>
+                                        <!-- Image preview - exactly like marketplace (no converter) -->
+                                        <Image Source="{Binding Image}" 
+                                               Width="80" 
+                                               Height="60" 
+                                               Margin="8,0,0,0"
+                                               Stretch="Uniform"/>
                                     </StackPanel>
-
-                                    <!-- Image Preview for Comments -->
-                                    <Border Visibility="{Binding Image, Converter={x:Static local:BooleanToVisibilityConverter.Instance}}"
-                                            Background="#1F222A"
-                                            CornerRadius="4"
-                                            Padding="6"
-                                            Margin="0,0,0,6"
-                                            BorderBrush="#3A3F45"
-                                            BorderThickness="1">
-                                        <StackPanel>
-                                            <TextBlock Text="Image Preview:" Foreground="#AAA" FontSize="11" Margin="0,0,0,3"/>
-                                            <Image Source="{Binding Image}" 
-                                                   MaxWidth="200" 
-                                                   MaxHeight="150" 
-                                                   Stretch="Uniform"
-                                                   HorizontalAlignment="Left"/>
-                                        </StackPanel>
-                                    </Border>
 
                                     <!-- Comment Footer buttons -->
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">

@@ -3,36 +3,48 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Advisory Detail</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Cyber Advisory | Countering State-Sponsored Network Compromise</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <meta name="description" content="Advisory guidance for detecting, mitigating, and remediating state-sponsored cyber intrusions." />
 </head>
-<body>
 
-  <div class="topbar">
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar" role="banner">
     <div class="wrap">
       <div class="brand">CYBER ADVISORY</div>
-      <nav class="nav">
+      <nav class="nav" aria-label="Primary Navigation">
         <a href="#">Home</a>
         <a href="#">About</a>
         <a href="#">Advisories</a>
         <a href="#">Contact</a>
       </nav>
     </div>
-  </div>
+  </header>
 
-  <header class="banner">
+  <!-- Page Banner / Hero Section -->
+  <section class="banner">
     <div class="wrap">
-      <div class="eyebrow">Advisory · Published Sept 2025</div>
+      <p class="eyebrow">Advisory · Published Sept 2025</p>
       <h1>Countering State-Sponsored Network Compromise</h1>
       <p class="intro">
         This advisory provides guidance on detecting, mitigating, and remediating large-scale
         intrusions associated with state-sponsored actors targeting global networks.
       </p>
-    </div>
-  </header>
 
-  <main class="wrap">
-    <section class="section">
+      <!-- Example status & impact tags -->
+      <div class="tags">
+        <span class="tag status">Active</span>
+        <span class="tag impact high">High Impact</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Advisory Content -->
+  <main class="wrap" role="main">
+
+    <!-- Summary -->
+    <section class="section" id="summary">
       <h2 class="title">Summary of Activity</h2>
       <p>
         State-sponsored actors have conducted sustained campaigns to infiltrate global networks.
@@ -45,30 +57,59 @@
       </ul>
     </section>
 
-    <section class="section">
+    <!-- Mitigation -->
+    <section class="section" id="mitigation">
       <h2 class="title">Mitigation Steps</h2>
-      <p>
-        Organisations are strongly encouraged to adopt proactive security measures to limit exposure.
-      </p>
-      <ul>
-        <li>Enforce multi-factor authentication (MFA) across all accounts</li>
-        <li>Apply security patches promptly to vulnerable systems</li>
-        <li>Monitor network logs for unusual login patterns</li>
-        <li>Segment networks to reduce lateral movement</li>
-      </ul>
+      <p>Organisations are strongly encouraged to adopt proactive security measures to limit exposure.</p>
+      <ol>
+        <li>Enforce multi-factor authentication (MFA) across all accounts.</li>
+        <li>Apply security patches promptly to vulnerable systems.</li>
+        <li>Monitor network logs for unusual login patterns.</li>
+        <li>Segment networks to reduce lateral movement.</li>
+      </ol>
+
+      <h3>Example: Patch Management Prioritisation</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Action Timeline</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag high">High</span></td>
+            <td>Within 24 hours</td>
+            <td>Critical remote code execution vulnerabilities</td>
+          </tr>
+          <tr>
+            <td><span class="tag medium">Medium</span></td>
+            <td>Within 3 days</td>
+            <td>Privilege escalation or local exploits</td>
+          </tr>
+          <tr>
+            <td><span class="tag low">Low</span></td>
+            <td>Within 7 days</td>
+            <td>Minor UI or performance issues</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
-    <section class="section">
+    <!-- Indicators -->
+    <section class="section" id="iocs">
       <h2 class="title">Indicators of Compromise (IOCs)</h2>
       <p>The following may indicate compromise by these actors:</p>
       <ul>
-        <li>Unfamiliar outbound network traffic to foreign IP addresses</li>
-        <li>Creation of unexpected administrator accounts</li>
-        <li>Presence of malware files with unusual hashes (e.g., af23c…98d2)</li>
+        <li>Unfamiliar outbound network traffic to foreign IP addresses.</li>
+        <li>Creation of unexpected administrator accounts.</li>
+        <li>Presence of malware files with unusual hashes (e.g., af23c…98d2).</li>
       </ul>
     </section>
 
-    <section class="section refs">
+    <!-- References -->
+    <section class="section refs" id="references">
       <h2 class="title">References</h2>
       <ul>
         <li><a href="https://www.cyber.gov.au/about-us/view-all-content/alerts-and-advisories">Cyber.gov.au – Joint Advisory</a></li>
@@ -76,8 +117,12 @@
         <li><a href="https://www.nsa.gov/Press-Room/News-Highlights/Advisories-Alerts/">NSA – Guidance & Advisories</a></li>
       </ul>
     </section>
+
   </main>
 
-  <script src="script.js"></script>
+  <!-- Footer -->
+  <footer class="wrap" role="contentinfo">
+    <p>&copy; 2025 Cyber Advisory. All rights reserved.</p>
+  </footer>
 </body>
 </html>
