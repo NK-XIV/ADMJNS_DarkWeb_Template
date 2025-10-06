@@ -608,7 +608,7 @@ namespace DarkWebWebpageGenerator
             if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
             {
                 // Create a bullet list
-                var list = new List(new ListItem(new Paragraph(new Run("Bullet point"))));
+                var list = new List(new ListItem(new Paragraph(new Run(""))));
                 rtb.Document.Blocks.Add(list);
             }
         }
@@ -618,7 +618,7 @@ namespace DarkWebWebpageGenerator
             if (FindFocusedRichTextBox() is WpfRichTextBox rtb)
             {
                 // Create a numbered list
-                var list = new List(new ListItem(new Paragraph(new Run("Numbered point"))))
+                var list = new List(new ListItem(new Paragraph(new Run(""))))
                 {
                     MarkerStyle = TextMarkerStyle.Decimal
                 };
