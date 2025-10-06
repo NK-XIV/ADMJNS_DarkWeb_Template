@@ -38,9 +38,23 @@ namespace DarkWebWebpageGenerator
 
 body {{
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: mreavesxl, Helvetica, Arial, sans-serif;
   background-color: #0f172a;
   color: #1e293b;
+}}
+
+/* Paragraph styles - ensure normal weight */
+p {{
+  font-weight: normal;
+}}
+
+/* H2 heading styles */
+h2 {{
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 2.5rem;
 }}
 
 .container {{

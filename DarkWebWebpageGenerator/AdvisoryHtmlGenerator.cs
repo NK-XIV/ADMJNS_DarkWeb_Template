@@ -263,7 +263,7 @@ namespace DarkWebWebpageGenerator
             var displayDate = publishedDate ?? DateTime.Now;
 
             // Generate reference number based on date and title
-            string referenceNumber = $"NCSC-{displayDate.Year}-{Math.Abs(advisoryName.GetHashCode()) % 1000:D3}";
+            string referenceNumber = $"ADMJNS-{displayDate.Year}-{Math.Abs(advisoryName.GetHashCode()) % 1000:D3}";
 
             // Build exercise banners if requested with proper IDs for fixed positioning
             string topExerciseBanner = "";
@@ -338,7 +338,7 @@ namespace DarkWebWebpageGenerator
 <head>
   <meta charset=""utf-8"" />
   <meta name=""viewport"" content=""width=device-width, initial-scale=1"" />
-  <title>National Cyber Security Centre - {WebUtility.HtmlEncode(advisoryName)}</title>
+  <title>ADMJNS - {WebUtility.HtmlEncode(advisoryName)}</title>
   <link rel=""stylesheet"" type=""text/css"" href=""css/advisory.css"" />
 </head>
 <body class=""{bodyClass}"">{topExerciseBanner}
@@ -363,7 +363,7 @@ namespace DarkWebWebpageGenerator
             </svg>
           </div>
           <div>
-            <div class=""nav-title"">National Cyber Security Centre</div>
+            <div class=""nav-title"">ADMJNS</div>
             <div class=""nav-subtitle"">Protecting Critical Infrastructure</div>
           </div>
         </div>
@@ -508,10 +508,10 @@ namespace DarkWebWebpageGenerator
                 <path stroke-linecap=""round"" stroke-linejoin=""round"" d=""M12 22s8-4 8-10V6l-8-4-8 4v6c0 6 8 10 8 10z""/>
               </svg>
             </div>
-            <span class=""footer-brand-text"">NCSC</span>
+            <span class=""footer-brand-text"">ADMJNS</span>
           </div>
           <p class=""footer-description"">
-            National Cyber Security Centre - Protecting critical infrastructure and providing
+            ADMJNS - Protecting critical infrastructure and providing
             expert guidance on cyber threats.
           </p>
         </div>
@@ -550,7 +550,7 @@ namespace DarkWebWebpageGenerator
       <div class=""footer-bottom"">
         <div class=""footer-bottom-content"">
           <p class=""footer-copyright"">
-            © 2024 National Cyber Security Centre. All rights reserved.
+            © 2024 ADMJNS. All rights reserved.
           </p>
           <div class=""footer-bottom-links"">
             <a href=""#"">Privacy Policy</a>

@@ -13,17 +13,30 @@ namespace DarkWebWebpageGenerator
         public static string GenerateCss(bool includeBanner = false)
         {
             string baseCss = @"/* Base body and pre styles */
-body, pre {
-    font-weight: bold;
-}
-
-/* Main body styling */
 body {
     background: #0f172a; /* slate-900 */
     color: #ddd;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: mreavesxl, Helvetica, Arial, sans-serif;
     margin: 0;
     padding: 0;
+}
+
+pre {
+    font-weight: bold;
+}
+
+/* Paragraph styles - override body bold */
+p {
+    font-weight: normal;
+}
+
+/* H2 heading styles */
+h2 {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 2.5rem;
 }
 
 /* Container styling */
@@ -632,7 +645,7 @@ table td {
     background-color: #dc2626; /* bg-red-600 */
     color: white;
     text-align: center;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: mreavesxl, Helvetica, Arial, sans-serif;
     font-size: 0.875rem; /* text-sm equivalent to 14px */
     font-weight: bold;
     padding: 0.5rem 0; /* py-2 */
@@ -651,7 +664,7 @@ table td {
     background-color: #dc2626; /* bg-red-600 */
     color: white;
     text-align: center;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: mreavesxl, Helvetica, Arial, sans-serif;
     font-size: 0.875rem; /* text-sm equivalent to 14px */
     font-weight: bold;
     padding: 0.5rem 0; /* py-2 */
