@@ -346,7 +346,7 @@
                                         </Border>
                                         
                                         <!-- Template Info -->
-                                        <TextBlock Text="Market Place:" 
+                                        <TextBlock Text="Marketplace:" 
                                                    FontSize="16" 
                                                    FontWeight="Bold" 
                                                    Foreground="White" 
