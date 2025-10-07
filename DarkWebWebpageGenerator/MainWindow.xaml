@@ -7,7 +7,9 @@
         Background="#1E1F23"
         ResizeMode="CanResize"
         WindowStyle="None"
-        AllowsTransparency="True">
+        AllowsTransparency="True"
+        MinWidth="400"
+        MinHeight="300">
     
     <Window.Resources>
         <!-- Custom Dark Theme Scrollbar Styles -->
@@ -239,8 +241,9 @@
         </Style>
     </Window.Resources>
     
-    <Border Background="#1E1F23" CornerRadius="0" BorderThickness="1" BorderBrush="#3A3F45">
-        <Grid>
+    <!-- Added margin to the main border to preserve spacing when maximized -->
+    <Border Name="MainBorder" Background="#1E1F23" CornerRadius="0" BorderThickness="1" BorderBrush="#3A3F45" Margin="0">
+        <Grid Name="MainGrid">
             <Grid.RowDefinitions>
                 <RowDefinition Height="32"/> <!-- Title Bar -->
                 <RowDefinition Height="*"/>   <!-- Content -->
