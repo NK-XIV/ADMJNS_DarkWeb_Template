@@ -388,27 +388,180 @@ namespace DarkWebWebpageGenerator
             {
                 errors.Add($"Summary is too long ({summaryText.Length} characters). Maximum allowed is 1000 characters.");
             }
+            
+            // Validate Sections
+            ValidateSections(errors);
         }
 
         /// <summary>
-        /// Focuses the first field that has a validation error to help the user
+        /// Validates all sections and their content items
         /// </summary>
-        /// <param name="errors">List of validation errors to determine which field to focus</param>
-        private void FocusFirstErrorField(List<string> errors)
+        /// <param name="errors">List to collect validation error messages</param>
+        private void ValidateSections(List<string> errors)
         {
-            if (errors.Count == 0) return;
-            
-            string firstError = errors[0];
-            
-            // Focus the appropriate field based on the first error
-            if (firstError.Contains("Advisory Name"))
+            if (Sections == null || Sections.Count == 0)
             {
-                AdvisoryNameTextBox.Focus();
+                errors.Add("At least one section is required. Please add a section with content.");
+                return;
             }
-            else if (firstError.Contains("Summary"))
+            
+            for (int sectionIndex = 0; sectionIndex < Sections.Count; sectionIndex++)
             {
-                SummaryTextBox.Focus();
+                var section = Sections[sectionIndex];
+                int sectionNumber = sectionIndex + 1;
+                
+                // Validate section title
+                if (string.IsNullOrWhiteSpace(section.Title))
+                {
+                    errors.Add($"Section {sectionNumber}: Section title is required and cannot be empty.");
+                }
+                
+                // Validate section content
+                if (section.ContentItems == null || section.ContentItems.Count == 0)
+                {
+                    errors.Add($"Section {sectionNumber} ('{section.Title?.Trim()}'): Section must contain at least one content item (content, sub-heading, or table).");
+                }
+                else
+                {
+                    ValidateContentItems(section, sectionNumber, errors);
+                }
             }
+        }
+
+        /// <summary>
+        /// Validates content items within a section
+        /// </summary>
+        /// <param name="section">The section to validate</param>
+        /// <param name="sectionNumber">The section number for error messages</param>
+        /// <param name="errors">List to collect validation error messages</param>
+        private void ValidateContentItems(AdvisorySection section, int sectionNumber, List<string> errors)
+        {
+            bool hasValidContent = false;
+            
+            for (int contentIndex = 0; contentIndex < section.ContentItems.Count; contentIndex++)
+            {
+                var contentItem = section.ContentItems[contentIndex];
+                int contentNumber = contentIndex + 1;
+                string sectionIdentifier = $"Section {sectionNumber} ('{section.Title?.Trim()}'), Item {contentNumber}";
+                
+                if (contentItem.IsSubHeading)
+                {
+                    // Validate sub-heading
+                    if (string.IsNullOrWhiteSpace(contentItem.SubHeading))
+                    {
+                        errors.Add($"{sectionIdentifier}: Sub-heading cannot be empty.");
+                    }
+                    else
+                    {
+                        hasValidContent = true;
+                    }
+                }
+                else if (contentItem.IsTable)
+                {
+                    // Validate table
+                    if (ValidateTable(contentItem, sectionIdentifier, errors))
+                    {
+                        hasValidContent = true;
+                    }
+                }
+                else
+                {
+                    // Validate regular content
+                    if (string.IsNullOrWhiteSpace(contentItem.Content) || 
+                        IsContentEffectivelyEmpty(contentItem.Content))
+                    {
+                        errors.Add($"{sectionIdentifier}: Content cannot be empty.");
+                    }
+                    else
+                    {
+                        hasValidContent = true;
+                    }
+                }
+            }
+            
+            // Check if section has any valid content at all
+            if (!hasValidContent)
+            {
+                errors.Add($"Section {sectionNumber} ('{section.Title?.Trim()}'): Section contains only empty content items. Please add meaningful content.");
+            }
+        }
+
+        /// <summary>
+        /// Validates a table content item
+        /// </summary>
+        /// <param name="contentItem">The table content item to validate</param>
+        /// <param name="sectionIdentifier">Identifier for error messages</param>
+        /// <param name="errors">List to collect validation error messages</param>
+        /// <returns>True if table has valid content, false otherwise</returns>
+        private bool ValidateTable(ContentItem contentItem, string sectionIdentifier, List<string> errors)
+        {
+            if (contentItem.TableData == null || contentItem.TableData.Count == 0)
+            {
+                errors.Add($"{sectionIdentifier}: Table is empty and must contain data.");
+                return false;
+            }
+            
+            bool hasValidData = false;
+            int totalEmptyCells = 0;
+            int totalCells = 0;
+            
+            for (int rowIndex = 0; rowIndex < contentItem.TableData.Count; rowIndex++)
+            {
+                var row = contentItem.TableData[rowIndex];
+                if (row == null || row.Count == 0)
+                {
+                    errors.Add($"{sectionIdentifier}: Table row {rowIndex + 1} is empty.");
+                    continue;
+                }
+                
+                for (int colIndex = 0; colIndex < row.Count; colIndex++)
+                {
+                    totalCells++;
+                    var cell = row[colIndex];
+                    string cellValue = cell?.Value?.Trim() ?? "";
+                    
+                    if (string.IsNullOrWhiteSpace(cellValue))
+                    {
+                        totalEmptyCells++;
+                    }
+                    else
+                    {
+                        hasValidData = true;
+                    }
+                }
+            }
+            
+            // Check if table is completely empty
+            if (!hasValidData)
+            {
+                errors.Add($"{sectionIdentifier}: Table contains no data. Please add content to the table cells.");
+                return false;
+            }
+            
+            // Check if table is mostly empty (more than 80% empty cells)
+            if (totalCells > 0 && (double)totalEmptyCells / totalCells > 0.8)
+            {
+                errors.Add($"{sectionIdentifier}: Table appears to be mostly empty ({totalEmptyCells} out of {totalCells} cells are empty). Please complete the table data.");
+            }
+            
+            return true;
+        }
+
+        /// <summary>
+        /// Checks if content is effectively empty (only contains HTML tags with no meaningful text)
+        /// </summary>
+        /// <param name="content">The content to check</param>
+        /// <returns>True if content is effectively empty</returns>
+        private bool IsContentEffectivelyEmpty(string content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+                return true;
+            
+            // Remove HTML tags and check if there's any meaningful content left
+            string plainText = System.Text.RegularExpressions.Regex.Replace(content, "<.*?>", "");
+            plainText = plainText.Replace("&nbsp;", " ").Trim();
+            
+            return string.IsNullOrWhiteSpace(plainText);
         }
 
         /// <summary>
@@ -1231,6 +1384,36 @@ namespace DarkWebWebpageGenerator
                     contentItem.OnPropertyChanged(nameof(ContentItem.TableData));
                 }
             }
+        }
+
+        // Add this helper method to your AdvisoryPage class
+        private void FocusFirstErrorField(List<string> validationErrors)
+        {
+            if (validationErrors == null || validationErrors.Count == 0)
+                return;
+
+            // Example: focus AdvisoryNameTextBox if its error is present
+            if (validationErrors.Any(e => e.Contains("Advisory Name")))
+            {
+                AdvisoryNameTextBox.Focus();
+                return;
+            }
+            // Example: focus SummaryTextBox if its error is present
+            if (validationErrors.Any(e => e.Contains("Summary")))
+            {
+                SummaryTextBox.Focus();
+                return;
+            }
+            // Example: focus first section title if its error is present
+            if (validationErrors.Any(e => e.Contains("Section 1: Section title")))
+            {
+                // Try to focus the first section title TextBox if available
+                var sectionTitleBox = FindVisualChildren<System.Windows.Controls.TextBox>(SectionsPanel)
+                    .FirstOrDefault(tb => tb.Name == "SectionTitleTextBox");
+                sectionTitleBox?.Focus();
+                return;
+            }
+            // Add more logic as needed for other fields
         }
 
         // Add this helper method to your AdvisoryPage class
