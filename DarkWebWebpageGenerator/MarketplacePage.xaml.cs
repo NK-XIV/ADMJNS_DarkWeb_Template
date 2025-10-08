@@ -37,28 +37,28 @@ namespace DarkWebWebpageGenerator
             {
                 { "Illicit Goods", new List<string>
                     {
-                        "Counterfeit Goods (replica clothing, fake electronics)",
+                        "Counterfeit Goods",
                         "Other"
                     }
                 },
                 { "Digital Contraband", new List<string>
                     {
-                        "Stolen Personal Data (PII databases, leaked records)",
-                        "Account Access and Credentials (compromised online accounts)",
-                        "Pirated Media and Software (unauthorised copies, cracked software)"
+                        "Stolen Personal Data",
+                        "Account Access and Credentials",
+                        "Pirated Media and Software"
                     }
                 },
                 { "Fraud and Financial Instruments", new List<string>
                     {
-                        "Counterfeit/Forged Documents (IDs, certificates)",
-                        "Fraud Servicing Items (scam kits, resume laundering services described for detection)",
-                        "Payment and Money-Movement Tools (escrow abuse, mule recruitment)"
+                        "Counterfeit/Forged Documents",
+                        "Fraud Servicing Items",
+                        "Payment and Money-Movement Tools"
                     }
                 },
                 { "Anonymity and Obfuscation Tools", new List<string>
                     {
-                        "Financial Obfuscation (mixers, crypto-mixers)",
-                        "Communication/Anonymity Services (VPNs, proxies, anonymous email)"
+                        "Financial Obfuscation",
+                        "Communication/Anonymity Services"
                     }
                 }
             };

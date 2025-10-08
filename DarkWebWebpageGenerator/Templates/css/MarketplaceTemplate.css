@@ -65,8 +65,7 @@ we have had to set the width to 98.5% just to make it look presentable*/
     padding: 0.5rem;
     border: 1px solid #DBE8FF;
     border-radius: 8px;
-    margin-bottom: 0.8rem;
-    margin-top: 0.7rem;
+    margin-bottom: 1rem;
     align-items: flex-start;
     flex-shrink: 0;
     top: 0;
