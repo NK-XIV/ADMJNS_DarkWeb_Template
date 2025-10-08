@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
@@ -162,7 +163,7 @@ namespace DarkWebWebpageGenerator
                             fallbackCopied = true; // only copy once
 
                         }
-                            imagePath = "images/NoImage.png";
+                        imagePath = "images/NoImage.png";
                     }
 
                     sbListings.AppendLine($@"
@@ -182,109 +183,137 @@ namespace DarkWebWebpageGenerator
                 string finalHtml = htmlTemplate.Replace("<!-- {{LISTINGS}} -->", sbListings.ToString());
                 File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
 
-                string bannerHtml = @"
-<div class=""exercise-banner"">
-  <span>EXERCISE EXERCISE EXERCISE</span><br>
-  <small>THIS IS NOT A REAL WEBSITE</small>
+                string bannerTopHtml = @"
+<!-- Exercise Banner - Top -->
+<div id='exercise-banner-top'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
 </div>
 ";
-
                 /// ---- Add banner if needed ---- ///
                 if (includeBanner)
                 {
-                    string bannerPlaceholder = "<!-- {{BANNER}} -->";
-                    finalHtml = finalHtml.Replace(bannerPlaceholder, bannerHtml);
+                    string bannerTopPlaceholder = "<!-- {{BANNER-TOP}} -->";
+                    finalHtml = finalHtml.Replace(bannerTopPlaceholder, bannerTopHtml);
+                    // If banner is included, add 'with-banner' class to <body>
+                    finalHtml = Regex.Replace(finalHtml,
+       @"<body([^>]*)>",
+       "<body$1 class='with-banner'>",
+       RegexOptions.IgnoreCase);
+
                     File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
                 }
 
-                // ---- Copy CSS/JS ----
-                string cssFolder = Path.Combine(tempDir, "css");
-                string jsFolder = Path.Combine(tempDir, "js");
-                Directory.CreateDirectory(cssFolder);
-                Directory.CreateDirectory(jsFolder);
-
-                string cssPath = Path.Combine(cssFolder, "MarketplaceTemplate.css");
-                string jsPath = Path.Combine(jsFolder, "MarketplaceTemplate.js");
-                
-                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "css", "MarketplaceTemplate.css"), cssPath, true);
-                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "js", "MarketplaceTemplate.js"), jsPath, true);
-
-                // ---- SaveFileDialog ----
-                var dialog = new SaveFileDialog
+                string bannerBottomHtml = @"
+<!-- Exercise Banner - Bottom -->
+<div id='exercise-banner-bottom'>
+    <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
+    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
+</div>
+";
+                /// ---- Add banner if needed ---- ///
+                if (includeBanner)
                 {
-                    Title = "Export Marketplace Page",
-                    Filter = "Zip Archive (*.zip)|*.zip",
-                    FileName = "MarketplaceExport.zip"
-                };
-                if (dialog.ShowDialog() != DialogResult.OK) return;
-
-                // ---- Ask if user wants a password ----
-                var result = System.Windows.MessageBox.Show(
-                    "Do you want to password protect the ZIP export?",
-                    "Password Protection",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question
-                );
-
-                string password = null;
-
-                if (result == MessageBoxResult.Yes)
-                {
-                    // Prompt for password
-                    while (true)
-                    {
-                        password = Microsoft.VisualBasic.Interaction.InputBox(
-                            "Enter a password for the ZIP file:",
-                            "ZIP Password",
-                            ""
-                        );
-
-                        if (password == null)
-                        {
-                            // user hit Cancel
-                            System.Windows.MessageBox.Show("Export cancelled.", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
-                            return;
-                        }
-
-                        if (string.IsNullOrWhiteSpace(password))
-                        {
-                            System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
-                                MessageBoxButton.OK, MessageBoxImage.Warning);
-                            continue;
-                        }
-
-                        break;
-                    }
+                    string bannerBottomPlaceholder = "<!-- {{BANNER-BOTTOM}} -->";
+                    finalHtml = finalHtml.Replace(bannerBottomPlaceholder, bannerBottomHtml);
+                    File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
                 }
 
-                // ---- Always password protected ----
-                using (var zip = new ZipFile())
-                {
-                    if (!string.IsNullOrWhiteSpace(password))
+                    // ---- Copy CSS/JS ----
+                    string cssFolder = Path.Combine(tempDir, "css");
+                    string jsFolder = Path.Combine(tempDir, "js");
+                    Directory.CreateDirectory(cssFolder);
+                    Directory.CreateDirectory(jsFolder);
+
+                    string cssPath = Path.Combine(cssFolder, "MarketplaceTemplate.css");
+                    string jsPath = Path.Combine(jsFolder, "MarketplaceTemplate.js");
+
+                    File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "css", "MarketplaceTemplate.css"), cssPath, true);
+                    File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "js", "MarketplaceTemplate.js"), jsPath, true);
+
+                    // ---- SaveFileDialog ----
+                    var dialog = new SaveFileDialog
                     {
-                        zip.Password = password;
-                        zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                        Title = "Export Marketplace Page",
+                        Filter = "Zip Archive (*.zip)|*.zip",
+                        FileName = "MarketplaceExport.zip"
+                    };
+                    if (dialog.ShowDialog() != DialogResult.OK) return;
+
+                    // ---- Ask if user wants a password ----
+                    var result = System.Windows.MessageBox.Show(
+                        "Do you want to password protect the ZIP export?",
+                        "Password Protection",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question
+                    );
+
+                    string password = null;
+
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        // Prompt for password
+                        while (true)
+                        {
+                            password = Microsoft.VisualBasic.Interaction.InputBox(
+                                "Enter a password for the ZIP file:",
+                                "ZIP Password",
+                                ""
+                            );
+
+                            if (password == null)
+                            {
+                                // user hit Cancel
+                                System.Windows.MessageBox.Show("Export cancelled.", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+                                return;
+                            }
+
+                            if (string.IsNullOrWhiteSpace(password))
+                            {
+                                System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
+                                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                                continue;
+                            }
+
+                            break;
+                        }
                     }
 
-                    zip.AddFile(htmlPath, "");
-                    zip.AddFile(cssPath, "css");
-                    zip.AddFile(jsPath, "js");
-
-                    if (Directory.Exists(imagesFolder))
+                    // ---- Always password protected ----
+                    using (var zip = new ZipFile())
                     {
-                        var files = Directory.GetFiles(imagesFolder);
-                        foreach (var file in files)
-                            zip.AddFile(file, "images");
+                        if (!string.IsNullOrWhiteSpace(password))
+                        {
+                            zip.Password = password;
+                            zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                        }
+
+                        zip.AddFile(htmlPath, "");
+                        zip.AddFile(cssPath, "css");
+                        zip.AddFile(jsPath, "js");
+
+                        if (Directory.Exists(imagesFolder))
+                        {
+                            var files = Directory.GetFiles(imagesFolder);
+                            foreach (var file in files)
+                                zip.AddFile(file, "images");
+                        }
+
+                        zip.Save(dialog.FileName);
                     }
 
-                    zip.Save(dialog.FileName);
+                    Directory.Delete(tempDir, true);
+
+                    // Show success message
+                    string bannerStatus = includeBanner ? "with exercise banner" : "without exercise banner";
+                    string successMessage = !string.IsNullOrWhiteSpace(password) ?
+                        $"Exported successfully {bannerStatus} with password protection!" :
+                        $"Exported successfully {bannerStatus}!";
+
+                    System.Windows.MessageBox.Show(successMessage, "Export",
+                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 }
-
-                Directory.Delete(tempDir, true);
-
-                System.Windows.MessageBox.Show("Exported successfully!", "Export",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            
             catch (Exception ex)
             {
                 System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",

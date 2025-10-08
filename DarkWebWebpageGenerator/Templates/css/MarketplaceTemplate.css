@@ -5,7 +5,21 @@
     font-style: normal;
 }
 
-html, body{
+:root {
+    --top-offset: 0px;
+    --bottom-offset: 0px;
+}
+
+body.with-banner {
+    --top-offset: 60px;
+    /* banner height */
+    --bottom-offset: 60px;
+    /* banner height */
+}
+
+
+html,
+body {
     min-height: 90vh;
 }
 
@@ -17,6 +31,12 @@ body {
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
+
+    body.with-banner {
+        padding-top: var(--top-offset);
+        padding-bottom: var(--bottom-offset);
+        box-sizing: border-box;
+    }
 
 header {
     background-color: #FFFFFF;
@@ -121,17 +141,7 @@ nav a {
     font-size: 0.9rem;
 }
 
-.filters {
-    width: fill;
-    /* Square width */
-    height: fit-content;
-    /* Square height */
-    display: flex;
-    flex-direction: column;
-    border-radius: 8px;
-    overflow: hidden;
-    flex-shrink: 0;
-}
+
 
 .filters-header {
     background-color: #225CC7;
@@ -316,31 +326,53 @@ aside {
 }
 
 /* ---------- GRID LAYOUT (left filters & right content) ---------- */
+/* ===== Main Layout Grid ===== */
 .marketplace-layout {
     display: grid;
     grid-template-columns: 450px 1fr;
-    /* left column fixed-ish (matches your filters width), right takes rest */
     gap: 1.5rem;
-    align-items: start;
-    /* ensure both columns start at same top */
     width: 100%;
-    margin: 1rem auto;
-    margin-right: -1rem;
+    height: calc(100vh - var(--top-offset) - var(--bottom-offset));
+    overflow: hidden;
+    /* prevent outer scroll */
 }
 
-/* left column wrapper (holds filters + categories stacked) */
+/* Left column (filters + categories stacked) */
 .left-column {
     display: flex;
     flex-direction: column;
-    gap: 0rem;
-    height: 82.5vh;
+    height: 100%;
+    overflow: hidden;
 }
 
-/* right column wrapper (selected categories above product-display-box) */
+/* Filters stay fixed height (content fits naturally) */
+.filters {
+    flex-shrink: 0;
+}
+
+/* Categories grow until they hit bottom, then scroll */
+.categories-box {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    background: #FFFFFF;
+}
+
+/* Right column (selected categories + products) */
 .right-column {
     display: flex;
     flex-direction: column;
-    gap: 0rem;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Product display expands naturally, then scrolls when full */
+.product-display-box {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    background: #225CC7;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    width: 98%;
 }
 
 /* Selected categories box */
@@ -383,20 +415,8 @@ aside {
         color: #FFFFFF;
     }
 
-/* Product display box wraps the full product list */
-.product-display-box {
-    padding: 0rem;
-    background: #225CC7;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    width: 98%;
-    flex: 1;
-    overflow-y: auto;
-}
 
 #productGrid {
-    max-height: 60.5vh;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 0rem;
@@ -497,35 +517,118 @@ aside {
     }
 }
 
-/* Exercise banner*/
-.exercise-banner {
-    background-color: #cc0000;
-    /* red background */
-    color: white;
-    /* white text */
-    text-align: center;
-    font-weight: bold;
-    padding: 20px 0;
-    font-family: Arial, sans-serif;
-    position: relative;
-    z-index: 9999;
-}
+/** Exercise Banner CSS - Sticky Positioning */
 
-    .exercise-banner small {
-        display: block;
-        font-weight: normal;
-        font-size: 12px;
-        letter-spacing: 1px;
-    }
-
-.top-banner {
+/* Exercise Banner Styles - Top Banner (Fixed to Top) */
+#exercise-banner-top {
     position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
+    background-color: #cc0000;
+    color: white;
+    text-align: center;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 0;
+    z-index: 9999;
+    border-bottom: 2px solid #ffffff;
+    margin: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.bottom-banner {
+/* Exercise Banner Styles - Bottom Banner (Fixed to Bottom) */
+#exercise-banner-bottom {
     position: fixed;
     bottom: 0;
+    left: 0;
     width: 100%;
+    background-color: #cc0000;
+    color: white;
+    text-align: center;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 0;
+    z-index: 9999;
+    border-top: 2px solid #ffffff;
+    margin: 0;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+    /* Main banner text styling for both banners */
+    #exercise-banner-top .banner-main,
+    #exercise-banner-bottom .banner-main {
+        font-size: 18px;
+        font-weight: bold;
+        line-height: 1.2;
+    }
+
+    /* Subtitle text styling for both banners */
+    #exercise-banner-top .banner-subtitle,
+    #exercise-banner-bottom .banner-subtitle {
+        font-size: 12px;
+        font-weight: normal;
+        margin-top: 2px;
+        line-height: 1.2;
+    }
+
+/* Body padding adjustment when banners are present */
+body.with-banner {
+    padding-top: 80px !important;
+    padding-bottom: 80px !important;
+    margin: 0 !important;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+    /* Ensure no gaps between top banner and header */
+    body.with-banner header {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Remove any default margins from the first element after body */
+    body.with-banner > *:first-child:not(#exercise-banner-top) {
+        margin-top: 0 !important;
+    }
+
+    /* Ensure main content doesn't overlap with fixed banners */
+    body.with-banner main {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* Prevent content from being hidden behind bottom banner */
+    body.with-banner > *:last-child:not(#exercise-banner-bottom) {
+        margin-bottom: 0 !important;
+    }
+
+    /* Ensure proper spacing for the content area */
+    body.with-banner .content-col,
+    body.with-banner main,
+    body.with-banner .exp_post {
+        margin-bottom: 0 !important;
+        padding-bottom: 20px !important;
+    }
+
+/* Handle scrollbar adjustments if needed */
+html {
+    overflow-x: hidden;
+}
+
+/* Ensure banners are always visible above other fixed elements */
+#exercise-banner-top,
+#exercise-banner-bottom {
+    pointer-events: auto;
+}
+
+/* Prevent fixed banners from overlapping content */
+body {
+    padding-top: 60px;
+    /* Adjust if your top banner height changes */
+    padding-bottom: 60px;
+    /* Matches the bottom banner height */
+    box-sizing: border-box;
 }
