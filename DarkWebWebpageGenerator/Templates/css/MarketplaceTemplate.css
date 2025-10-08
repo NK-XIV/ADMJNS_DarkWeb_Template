@@ -54,6 +54,7 @@ header {
     z-index: 1000;
     border: 3px solid #000000;
     margin: 0.5rem;
+    margin-bottom: 0rem;
 }
 
 #searchBar {
@@ -61,14 +62,14 @@ header {
     padding: 0.5rem;
     border: 1px solid #DBE8FF;
     border-radius: 8px;
-    margin-bottom: 1rem;
-    position: sticky;
+    margin-bottom: 0.8rem;
+    margin-top: 0.7rem;
     align-items: flex-start;
-    top: 0;
     flex-shrink: 0;
     top: 0;
     z-index: 900;
-    margin: 0.5rem;
+    margin-right: 1rem;
+    margin-left: 0.5rem;
 }
 
 header h1 {
@@ -337,11 +338,30 @@ aside {
     display: grid;
     grid-template-columns: 450px 1fr;
     gap: 1rem;
-    padding-left: 0.7rem;
+    margin-left: 0.7rem;
     width: 100%;
-    height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 180px);
+    height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 200px);
     overflow: hidden;
+    margin-bottom: 0.7rem;
     /* prevent outer scroll */
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+header,
+.searchBar {
+    flex-shrink: 0;
+}
+
+.marketplace-layout {
+    flex: 1 1 auto;
+    margin-bottom: 15px;
+    /* background gap above banner or taskbar */
+    border-radius: 8px;
+    /* optional – softens the edge visually */
 }
 
 /* Left column (filters + categories stacked) */
@@ -370,7 +390,6 @@ aside {
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    margin-right: 0.5rem;
 }
 
 /* Product display expands naturally, then scrolls when full */
@@ -586,7 +605,6 @@ aside {
 /* Body padding adjustment when banners are present */
 body.with-banner {
     padding-top: 70px !important;
-    padding-bottom: 70px !important;
     margin: 0 !important;
     min-height: 100vh;
     box-sizing: border-box;
