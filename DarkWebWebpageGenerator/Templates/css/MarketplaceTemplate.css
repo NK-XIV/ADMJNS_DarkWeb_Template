@@ -46,7 +46,7 @@ header {
     padding: 0.5rem;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
     position: sticky;
     flex-shrink: 0;
@@ -57,6 +57,9 @@ header {
     margin-bottom: 0rem;
 }
 
+
+/*for some reason searchbar will not in any way shape or form have a right margin
+we have had to set the width to 98.5% just to make it look presentable*/
 #searchBar {
     width: 98.5%;
     padding: 0.5rem;
@@ -71,6 +74,7 @@ header {
     margin-right: 1rem;
     margin-left: 0.5rem;
 }
+
 
 header h1 {
     margin: 0;
@@ -352,10 +356,6 @@ body {
 }
 
 header,
-.searchBar {
-    flex-shrink: 0;
-}
-
 .marketplace-layout {
     flex: 1 1 auto;
     margin-bottom: 15px;
@@ -390,6 +390,7 @@ header,
     flex-direction: column;
     height: 100%;
     overflow: hidden;
+    margin-right: 0.5rem;
 }
 
 /* Product display expands naturally, then scrolls when full */
