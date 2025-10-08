@@ -148,6 +148,8 @@ nav a {
     color: #FFFFFF;
     padding: 0.75rem;
     text-align: left;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
 }
 
     .filters-header h2 {
@@ -165,6 +167,8 @@ nav a {
     padding: 1rem;
     align-items: stretch;
     gap: 0.75rem;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
 }
 
 .categories {
@@ -330,7 +334,8 @@ aside {
 .marketplace-layout {
     display: grid;
     grid-template-columns: 450px 1fr;
-    gap: 1.5rem;
+    gap: 1rem;
+    padding-left: 0.7rem;
     width: 100%;
     height: calc(100vh - var(--top-offset) - var(--bottom-offset));
     overflow: hidden;
@@ -363,6 +368,7 @@ aside {
     flex-direction: column;
     height: 100%;
     overflow: hidden;
+    margin-right: 0.5rem;
 }
 
 /* Product display expands naturally, then scrolls when full */
@@ -372,16 +378,17 @@ aside {
     background: #225CC7;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
-    width: 98%;
+    width: 99%;
 }
 
 /* Selected categories box */
 .selected-categories {
     padding-top: 0.7rem;
+    padding-bottom: 0.5rem;
     background: #FFFFFF;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    width: 98%;
+    width: 99%;
     height: 38px;
 }
 
