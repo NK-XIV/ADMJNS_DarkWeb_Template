@@ -70,6 +70,7 @@ we have had to set the width to 98.5% just to make it look presentable*/
     z-index: 900;
     margin-right: 1rem;
     margin-left: 0.5rem;
+    margin-top: 0.5rem
 }
 
 
@@ -732,6 +733,7 @@ html {
         background-color: #225CC7;
         color: #FFFFFF;
     }
+
 /* Subcategory line inside modal */
 .modal-category {
     margin-bottom: 8px;
