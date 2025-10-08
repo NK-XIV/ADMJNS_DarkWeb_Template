@@ -47,7 +47,6 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
     position: sticky;
     flex-shrink: 0;
     top: 0;
@@ -57,7 +56,6 @@ header {
     margin-bottom: 0rem;
 }
 
-
 /*for some reason searchbar will not in any way shape or form have a right margin
 we have had to set the width to 98.5% just to make it look presentable*/
 #searchBar {
@@ -65,7 +63,7 @@ we have had to set the width to 98.5% just to make it look presentable*/
     padding: 0.5rem;
     border: 1px solid #DBE8FF;
     border-radius: 8px;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
     align-items: flex-start;
     flex-shrink: 0;
     top: 0;
@@ -393,13 +391,20 @@ header,
 }
 
 /* Product display expands naturally, then scrolls when full */
+/* --- Product display expands until page height, then scrolls --- */
 .product-display-box {
-    flex: 1 1 auto;
-    overflow-y: auto;
     background: #225CC7;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
     width: 99%;
+    /* The magic: dynamic sizing behaviour */
+    max-height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 200px);
+    /* subtract banners, header, search bar, margins */
+    overflow-y: auto;
+    /* enable scroll only when content exceeds height */
+    /* Keep a bit of breathing room visually */
+    border: 3px solid #225CC7;
+    box-sizing: border-box;
 }
 
 /* Selected categories box */
