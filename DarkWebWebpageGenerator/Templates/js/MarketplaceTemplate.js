@@ -135,3 +135,75 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+// ======== MODAL POPUP HANDLING ========
+const modal = document.getElementById("listingModal");
+const modalDetails = document.getElementById("modalDetails");
+const closeBtn = document.querySelector(".close-btn");
+const modalBuyBtn = document.getElementById("modalBuyBtn");
+
+let currentProduct = null;
+
+/**
+ * Opens the modal popup for a given product row.
+ */
+function openProductModal(parent) {
+    const img = parent.querySelector(".product-img").src;
+    const info = parent.querySelector(".product-info");
+    const title = info.querySelector(".item-name").textContent;
+    const seller = info.querySelector("p strong")?.nextSibling?.textContent?.trim() || "Unknown";
+    const details = info.querySelectorAll("p");
+    const from = details[1]?.innerHTML || "";
+    const category = parent.getAttribute("data-category") || "";
+    const subcategory = parent.getAttribute("data-subcategory") || "";
+    const description = parent.getAttribute("data-description") || "No description provided.";
+    const price = parent.querySelector(".buy-btn")?.getAttribute("data-price") || "";
+
+    currentProduct = { title, price, seller };
+
+    modalDetails.innerHTML = `
+        <img src="${img}" alt="${title}">
+        <h2>${title}</h2>
+        <p>${seller}</p>
+        <p>${from}</p>
+        <div class="modal-category">
+            <strong>Category:</strong> ${category}
+            <div class="modal-subcategory"><strong>Subcategory:</strong> ${subcategory}</div>
+        </div>
+        <p><strong>Description:</strong> ${description}</p>
+        <p><strong>Price:</strong> ${price}</p>
+    `;
+    modalBuyBtn.textContent = `Buy Now (${price})`;
+    modal.style.display = "block";
+}
+
+// Show popup when clicking product info
+document.querySelectorAll(".product-info").forEach(info => {
+    info.addEventListener("click", () => {
+        const parent = info.closest(".product-row");
+        openProductModal(parent);
+    });
+});
+
+// Show popup when clicking main "Buy Now" button
+document.querySelectorAll(".buy-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+        e.stopPropagation(); // prevent triggering both listeners
+        const parent = btn.closest(".product-row");
+        openProductModal(parent);
+    });
+});
+
+// Close when clicking X or outside modal
+closeBtn.addEventListener("click", () => modal.style.display = "none");
+window.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+});
+
+// Handle Buy Now click inside modal
+modalBuyBtn.addEventListener("click", () => {
+    if (currentProduct) {
+        alert(`Purchase initiated for ${currentProduct.title} at ${currentProduct.price}.`);
+        modal.style.display = "none";
+    }
+});

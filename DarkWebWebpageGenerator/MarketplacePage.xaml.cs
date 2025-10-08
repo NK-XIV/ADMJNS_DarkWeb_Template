@@ -167,7 +167,10 @@ namespace DarkWebWebpageGenerator
                     }
 
                     sbListings.AppendLine($@"
-<div class='product-row' data-category='{listing.Category}' data-subcategory='{listing.SubCategory}'>
+<div class='product-row' 
+     data-category='{listing.Category}' 
+     data-subcategory='{listing.SubCategory}' 
+     data-description='{System.Net.WebUtility.HtmlEncode(listing.Description)}'>
   <img src='{imagePath}' alt='{listing.ItemTitle}' class='product-img'>
   <div class='product-info'>
     <h3 class='item-name'>{listing.ItemTitle}</h3>
@@ -177,6 +180,7 @@ namespace DarkWebWebpageGenerator
   </div>
   <button class='buy-btn' data-price='{listing.Price} BTC'>Buy Now</button>
 </div>");
+
                 }
 
                 /// ---- Replace placeholder ----

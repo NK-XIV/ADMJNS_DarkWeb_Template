@@ -88,14 +88,20 @@
 
         <!-- Listings Area -->
         <ScrollViewer Grid.Row="1" 
-                      Margin="20,0,20,0"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Auto"
-                      Style="{StaticResource DarkScrollViewerStyle}">
-            <ItemsControl x:Name="ListingsPanel">
+              Margin="20,0,20,0"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalScrollBarVisibility="Disabled"
+              Style="{StaticResource DarkScrollViewerStyle}">
+            <ItemsControl x:Name="ListingsPanel"
+              Margin="0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="3" />
+                        <WrapPanel 
+            Orientation="Horizontal"
+            HorizontalAlignment="Center"
+            ItemHeight="Auto"
+            MinWidth="300"
+            />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
