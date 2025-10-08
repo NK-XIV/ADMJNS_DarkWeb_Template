@@ -20,7 +20,9 @@ body.with-banner {
 
 html,
 body {
-    min-height: 90vh;
+    height: 100%;
+    overflow: hidden;
+    /* prevent page-level scroll entirely */
 }
 
 body {
@@ -337,7 +339,7 @@ aside {
     gap: 1rem;
     padding-left: 0.7rem;
     width: 100%;
-    height: calc(100vh - var(--top-offset) - var(--bottom-offset));
+    height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 180px);
     overflow: hidden;
     /* prevent outer scroll */
 }
@@ -583,8 +585,8 @@ aside {
 
 /* Body padding adjustment when banners are present */
 body.with-banner {
-    padding-top: 80px !important;
-    padding-bottom: 80px !important;
+    padding-top: 70px !important;
+    padding-bottom: 70px !important;
     margin: 0 !important;
     min-height: 100vh;
     box-sizing: border-box;
@@ -629,13 +631,4 @@ html {
 #exercise-banner-top,
 #exercise-banner-bottom {
     pointer-events: auto;
-}
-
-/* Prevent fixed banners from overlapping content */
-body {
-    padding-top: 60px;
-    /* Adjust if your top banner height changes */
-    padding-bottom: 60px;
-    /* Matches the bottom banner height */
-    box-sizing: border-box;
 }
