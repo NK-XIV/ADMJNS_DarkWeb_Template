@@ -103,13 +103,14 @@ namespace DarkWebWebpageGenerator
             string[] suffixes = { "Master", "Runner", "Hunter", "Whisperer", "Knight", "Phoenix"};
 
             string prefix = prefixes[_rand.Next(prefixes.Length)];
-            string suffix = "Deakin";
+            string suffix = suffixes[_rand.Next(suffixes.Length)];
 
-            if (prefix != "Mecha")
+            // Start of Easeter Egg (this just makes it always generate MechaDeakin if it picks Mecha)
+            if (prefix == "Mecha")
             {
-                suffix = suffixes[_rand.Next(suffixes.Length)];
-
+                suffix = "Deakin";
             }
+            //End of Easter Egg
 
             return $"{prefix}{suffix}";
         }

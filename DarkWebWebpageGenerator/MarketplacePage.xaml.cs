@@ -37,7 +37,7 @@ namespace DarkWebWebpageGenerator
                 { "Illicit Goods", new List<string>
                     {
                         "Counterfeit Goods (replica clothing, fake electronics)",
-                        "Stolen / Trafficked Property (resold electronics, stolen personal items)"
+                        "Other"
                     }
                 },
                 { "Digital Contraband", new List<string>
