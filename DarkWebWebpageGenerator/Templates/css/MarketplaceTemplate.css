@@ -703,11 +703,19 @@ html {
 }
 
     #modalDetails img {
-        width: 200px;
-        height: 200px;
+        display: block;
+        margin: 0 auto 20px auto;
+        /* centers the image horizontally */
+        width: 80%;
+        /* make image much larger */
+        max-width: 300px;
+        /* prevent it from being too big */
+        height: auto;
+        /* keep proper aspect ratio */
+        max-height: 300px;
         object-fit: cover;
-        border: 2px solid #225CC7;
-        margin-bottom: 15px;
+        /* show entire image without cropping */
+        border: 3px solid #225CC7;
     }
 
 /* =======================
