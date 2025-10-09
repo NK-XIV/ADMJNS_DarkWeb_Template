@@ -171,7 +171,6 @@ function openProductModal(parent) {
             <div class="modal-subcategory"><strong>Subcategory:</strong> ${subcategory}</div>
         </div>
         <p><strong>Description:</strong> ${description}</p>
-        <p><strong>Price:</strong> ${price}</p>
     `;
     modalBuyBtn.textContent = `Buy Now (${price})`;
     modal.style.display = "block";
