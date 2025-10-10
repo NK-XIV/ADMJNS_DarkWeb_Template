@@ -918,7 +918,6 @@ namespace DarkWebWebpageGenerator
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             const int WM_NCHITTEST = 0x0084;
-            const int HTCLIENT = 1;
             const int HTLEFT = 10;
             const int HTRIGHT = 11;
             const int HTTOP = 12;
