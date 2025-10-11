@@ -211,7 +211,7 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#232635">
+    <Grid Background="#36393F">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>

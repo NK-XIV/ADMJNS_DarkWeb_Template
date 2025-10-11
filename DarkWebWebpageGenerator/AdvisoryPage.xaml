@@ -230,7 +230,7 @@
         <local:IsFirstRowConverter x:Key="IsFirstRowConverter"/>
     </Page.Resources>
     
-    <Grid Background="#2C2F33">
+    <Grid Background="#36393F">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -828,34 +828,11 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
                 Margin="0,0,20,20"
-                Padding="20,8"
-                Background="#7289DA"
-                Foreground="#FFFFFF"
+                Padding="16,6"
+                Background="#3887E7"
+                Foreground="White"
                 FontWeight="Bold"
-                FontSize="14"
                 BorderThickness="0"
-                Cursor="Hand">
-            <Button.Style>
-                <Style TargetType="Button">
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="Button">
-                                <Border Background="{TemplateBinding Background}" 
-                                        CornerRadius="6"
-                                        BorderThickness="0">
-                                    <ContentPresenter HorizontalAlignment="Center" 
-                                                      VerticalAlignment="Center"/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#5B6EAE"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </Button.Style>
-        </Button>
+                Cursor="Hand"/>
     </Grid>
 </Page>
