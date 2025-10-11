@@ -4,6 +4,31 @@
       xmlns:local="clr-namespace:DarkWebWebpageGenerator"
       Title="Forum">
     <Page.Resources>
+        <!-- Global rounded Button style to unify curvature across the page -->
+        <Style TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.95"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Red border around invalid controls -->
         <ControlTemplate x:Key="ValidationTemplate">
             <Border BorderBrush="#E55353" BorderThickness="1" CornerRadius="4">
@@ -146,18 +171,17 @@
                                          Text="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}, StringFormat='dd/MM/yyyy'}"
                                          IsReadOnly="True"/>
 
-                                <!-- Calendar button (vector icon to ensure consistent rendering) -->
+                                <!-- Calendar button (vector icon to avoid missing glyphs) -->
                                 <Button x:Name="PART_Button"
                                         Grid.Column="1"
                                         Background="#7289DA"
                                         BorderThickness="0"
-                                        Width="24"
-                                        Height="24"
+                                        Width="20"
+                                        Height="20"
                                         Margin="2"
                                         ToolTip="Open calendar">
-                                    <Viewbox Width="14" Height="14">
+                                    <Viewbox Width="12" Height="12">
                                         <Canvas Width="24" Height="24">
-                                            <!-- Simple calendar glyph (filled shapes + header lines) -->
                                             <Path Fill="White" Data="M3,5 H21 V21 H3 Z M7,1 V5 M17,1 V5 M3,9 H21" />
                                         </Canvas>
                                     </Viewbox>
