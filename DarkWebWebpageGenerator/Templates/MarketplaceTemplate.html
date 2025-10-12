@@ -4,30 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dark Web Marketplace</title>
-    <link rel="stylesheet" href="css/MarketplaceTemplate.css">
-  <!-- Google Font for Convergence -->
-  <link href="https://fonts.googleapis.com/css2?family=Convergence&display=swap" rel="stylesheet">
-</head>
-<body>
-    <!-- {{BANNER-TOP}} -->
 
-    <!-- Listing Info Popup -->
+    <!-- ===============================
+         STYLESHEETS
+         =============================== -->
+    <link rel="stylesheet" href="css/MarketplaceTemplate.css">
+
+    <!-- Google Font for Convergence (used for general text) -->
+    <link href="https://fonts.googleapis.com/css2?family=Convergence&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==============================================
+         EXERCISE BANNERS (Injected Dynamically)
+         ============================================== -->
+    <!-- {{BANNER-TOP}} -->
+    <!-- {{BANNER-BOTTOM}} placeholders will be replaced at runtime -->
+    <!-- ==============================================
+         MODAL POPUP (Listing Details Overlay)
+         ============================================== -->
     <div id="listingModal" class="modal">
         <div class="modal-content">
+            <!-- Close icon -->
             <span class="close-btn">&times;</span>
+
+            <!-- Dynamic content container (filled by JS) -->
             <div id="modalDetails"></div>
+
+            <!-- Buy button inside modal -->
             <button id="modalBuyBtn" class="modal-buy-btn">Buy Now</button>
         </div>
     </div>
 
-
+    <!-- ==============================================
+         HEADER SECTION
+         Contains title and user account navigation
+         ============================================== -->
     <header>
         <h1>MARKET<br>PLACE</h1>
+
         <nav>
+            <!-- Display username and balance -->
             <div class="nav-info">
                 <div><span class="label">Username:</span> <span>Chick Hicks</span></div>
-                <div><span class="label">Balance:</span> <span>12 345 <span class="btc">BTC</span></span></div>
+                <div>
+                    <span class="label">Balance:</span>
+                    <span>12 345 <span class="btc">BTC</span></span>
+                </div>
             </div>
+
+            <!-- Navigation links -->
             <ul>
                 <li><a href="#">Account</a></li>
                 <li><a href="#">Support</a></li>
@@ -36,23 +62,32 @@
         </nav>
     </header>
 
+    <!-- ==============================================
+         SEARCH BAR
+         ============================================== -->
     <section class="searchBar">
         <input type="text" id="searchBar" placeholder="Search">
     </section>
 
-
-
-    <!-- ===== START: grid wrapper (replace the three sibling elements: filters, categories-box, productGrid) ===== -->
+    <!-- ==============================================
+         MAIN GRID LAYOUT
+         Left: Filters + Categories
+         Right: Selected Tags + Product Listings
+         ============================================== -->
     <main class="marketplace-layout">
 
-        <!-- LEFT column: filters stacked with categories-box (keeps your existing markup inside) -->
+        <!-- =======================
+             LEFT COLUMN
+             ======================= -->
         <div class="left-column">
-            <!-- your original filters element (paste its contents here or keep the element) -->
+
+            <!-- ========= FILTERS ========= -->
             <aside class="filters">
                 <div class="filters-header">
                     <h2>Filters</h2>
                 </div>
                 <div class="filters-body">
+                    <!-- Example filter buttons -->
                     <button class="filter-btn" data-category="Price min:">PriceMin</button>
                     <button class="filter-btn" data-category="Rating">Rating</button>
                     <button class="filter-btn" data-category="Date listed">DateListed</button>
@@ -60,12 +95,14 @@
                 </div>
             </aside>
 
-            <!-- your existing categories-box below filters -->
+            <!-- ========= CATEGORIES ========= -->
             <aside class="categories-box">
                 <div class="categories-header">
                     <h2>Categories</h2>
                 </div>
+
                 <div class="categories-body">
+                    <!-- Category Wrapper 1 -->
                     <div class="category-wrapper">
                         <button class="category-btn">Illicit Goods</button>
                         <div class="subcategories">
@@ -74,6 +111,7 @@
                         </div>
                     </div>
 
+                    <!-- Category Wrapper 2 -->
                     <div class="category-wrapper">
                         <button class="category-btn">Digital Contraband</button>
                         <div class="subcategories">
@@ -83,6 +121,7 @@
                         </div>
                     </div>
 
+                    <!-- Category Wrapper 3 -->
                     <div class="category-wrapper">
                         <button class="category-btn">Fraud and Financial Instruments</button>
                         <div class="subcategories">
@@ -92,6 +131,7 @@
                         </div>
                     </div>
 
+                    <!-- Category Wrapper 4 -->
                     <div class="category-wrapper">
                         <button class="category-btn">Anonymity and Obfuscation Tools</button>
                         <div class="subcategories">
@@ -103,47 +143,61 @@
             </aside>
         </div>
 
-        <!-- RIGHT column: selected-categories + product-display (we'll wrap your productGrid inside product-display-box) -->
+        <!-- =======================
+             RIGHT COLUMN
+             ======================= -->
         <div class="right-column">
-            <!-- Selected categories (keeps existing id selectedCategoriesList if you are using JS) -->
-            <section class="selected-categories">
 
+            <!-- ========= SELECTED CATEGORIES BAR ========= -->
+            <section class="selected-categories">
+                <!-- Dynamic text showing currently selected categories -->
                 <div id="selectedCategoriesList"></div>
+
+                <!-- Button to clear all active selections -->
                 <button id="clearCategories">Clear All</button>
             </section>
 
-            <!-- Product display box: wrap your existing main#productGrid contents into here -->
+            <!-- ========= PRODUCT DISPLAY AREA ========= -->
             <section class="product-display-box">
-
-                <!-- Example items - replace these with the exact product divs you already have -->
                 <div id="productGrid" class="product-list">
-                    <!--
-    <div class='product-row' data-category='Illicit Goods' data-subcategory='Other' data-description='Description of item'>
-        <img src='images/Card.png' alt='Event Code' class='product-img'>
-        <div class='product-info'>
-            <h3 class='item-name'>Shiny Miraidon or Koraidon Distribution event Code</h3>
-            <p><strong>Seller:</strong> MechaDeakin</p>
-            <p><strong>From:</strong> Australia | <strong>To:</strong> Australia</p>
-            <p><strong>Category:</strong> Illicit Goods</p>
-        </div>
-    <button class='buy-btn' data-price='0.01 BTC'>Buy Now</button>
-    </div>
 
-    - 'data-category' must match one of the existing category names.
-    - 'data-subcategory' should match a subcategory under that category.
-    - 'data-description' can be any detailed description of the item. (is just a string)
-    - Use 'images/NoImage.png' if no image is available (must run the export function with at least one listing with no image).
-    - Auto generated fields (seller, from, to) do not need to match anything specific.
-    -->
-                    <!-- {{LISTINGS}} -->
+                    <!-- ===================================
+                         PRODUCT LISTING TEMPLATE (REFERENCE)
+                         ===================================
+                         To add new listings manually:
+                         -----------------------------------
+                         <div class='product-row'
+                              data-category='Illicit Goods'
+                              data-subcategory='Other'
+                              data-description='Description of item'>
+                              <img src='images/Card.png' alt='Event Code' class='product-img'>
+                              <div class='product-info'>
+                                  <h3 class='item-name'>Shiny Miraidon or Koraidon Distribution event Code</h3>
+                                  <p><strong>Seller:</strong> MechaDeakin</p>
+                                  <p><strong>From:</strong> Australia | <strong>To:</strong> Australia</p>
+                                  <p><strong>Category:</strong> Illicit Goods</p>
+                              </div>
+                              <button class='buy-btn' data-price='0.01 BTC'>Buy Now</button>
+                         </div>
 
+                         Notes:
+                         - 'data-category' → must match an existing category name.
+                         - 'data-subcategory' → must match a subcategory under that category.
+                         - 'data-description' → free-form text for product details.
+                         - Use 'images/NoImage.png' if no image is available.
+                         - Auto-generated fields (seller/from/to) are flexible.
+                    -->
+                    <!-- {{LISTINGS}} placeholder for auto-generated entries -->
                 </div>
             </section>
         </div>
-
     </main>
-    <!-- ===== END grid wrapper ===== -->
 
+    <!-- ==============================================
+         SCRIPT
+         Handles category filtering, modal popups, and
+         "Buy Now" button interactions.
+         ============================================== -->
     <script src="js/MarketplaceTemplate.js"></script>
 
     <!-- {{BANNER-BOTTOM}} -->

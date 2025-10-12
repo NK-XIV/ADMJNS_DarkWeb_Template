@@ -1,10 +1,23 @@
+<!-- ==========================================================
+     File: MarketplacePage.xaml
+     Purpose: Defines the UI for the Dark Web Marketplace Page.
+     This markup handles layout, styling, and bindings for
+     listing creation, editing, and export.
+     ========================================================== -->
+
 <Page x:Class="DarkWebWebpageGenerator.MarketplacePage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:local="clr-namespace:DarkWebWebpageGenerator"
       Title="Marketplace">
+
+    <!-- ==========================================================
+         RESOURCE STYLES SECTION
+         Centralized control templates for Buttons, TextBoxes, etc.
+         ========================================================== -->
     <Page.Resources>
-        <!-- Global rounded Button style to unify curvature across the page -->
+
+        <!-- Rounded button template shared across the page -->
         <Style TargetType="Button">
             <Setter Property="Template">
                 <Setter.Value>
@@ -29,14 +42,14 @@
             </Setter>
         </Style>
 
-        <!-- Red border around invalid controls -->
+        <!-- Validation Template: Red border used for invalid fields -->
         <ControlTemplate x:Key="ValidationTemplate">
             <Border BorderBrush="#E55353" BorderThickness="1" CornerRadius="4">
                 <AdornedElementPlaceholder/>
             </Border>
         </ControlTemplate>
-        
-        <!-- CheckBox Style -->
+
+        <!-- Checkbox styling with custom colors and square checkmark -->
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="#E8E8E8"/>
             <Setter Property="Background" Value="#484B51"/>
@@ -47,16 +60,16 @@
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal">
                             <Border x:Name="CheckBoxBorder"
-                     Width="16" Height="16"
-                     Background="{TemplateBinding Background}"
-                     BorderBrush="{TemplateBinding BorderBrush}"
-                     BorderThickness="{TemplateBinding BorderThickness}"
-                     CornerRadius="2">
+                                    Width="16" Height="16"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="2">
                                 <Path x:Name="CheckMark"
-                       Data="M 2 6 L 6 10 L 14 2"
-                       Stroke="#FFFFFF"
-                       StrokeThickness="2"
-                       Visibility="Collapsed"/>
+                                      Data="M 2 6 L 6 10 L 14 2"
+                                      Stroke="#FFFFFF"
+                                      StrokeThickness="2"
+                                      Visibility="Collapsed"/>
                             </Border>
                             <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -74,7 +87,7 @@
             </Setter>
         </Style>
 
-        <!-- TextBox Style (from Advisory page) -->
+        <!-- TextBox styling: dark background and blue border -->
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#484B51" />
             <Setter Property="Foreground" Value="#FFFFFF" />
@@ -91,8 +104,8 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="4"
                                 SnapsToDevicePixels="True">
-                            <ScrollViewer x:Name="PART_ContentHost" 
-                                          Margin="0" 
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="0"
                                           Padding="0"
                                           Background="Transparent"/>
                         </Border>
@@ -109,7 +122,7 @@
             </Setter>
         </Style>
 
-        <!-- ComboBox Style -->
+        <!-- ComboBox template: custom blue dropdown arrow and dark theme -->
         <Style TargetType="ComboBox">
             <Setter Property="Background" Value="#484B51"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -129,6 +142,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="20"/>
                                 </Grid.ColumnDefinitions>
+                                <!-- ToggleButton with custom dropdown arrow -->
                                 <ToggleButton x:Name="ToggleButton"
                                               Grid.Column="0" Grid.ColumnSpan="2"
                                               Focusable="false"
@@ -145,7 +159,7 @@
                                                             <Border x:Name="DropDownArrow"
                                                                     Grid.Column="1"
                                                                     Background="#7289DA" 
-                                                                    CornerRadius="0,3,3,0" 
+                                                                    CornerRadius="0,3,3,0"
                                                                     Width="18"
                                                                     HorizontalAlignment="Right"
                                                                     Margin="0,1,1,1">
@@ -169,6 +183,8 @@
                                         </Style>
                                     </ToggleButton.Style>
                                 </ToggleButton>
+
+                                <!-- ComboBox text display area -->
                                 <ContentPresenter x:Name="ContentSite"
                                                   Grid.Column="0"
                                                   IsHitTestVisible="False"
@@ -178,6 +194,8 @@
                                                   Margin="8,6,25,6"
                                                   VerticalAlignment="Center"
                                                   HorizontalAlignment="Left"/>
+
+                                <!-- Popup dropdown list -->
                                 <Popup x:Name="Popup"
                                        Placement="Bottom"
                                        IsOpen="{TemplateBinding IsDropDownOpen}"
@@ -193,7 +211,7 @@
                                                 BorderBrush="#7289DA"
                                                 BorderThickness="1"
                                                 CornerRadius="4"/>
-                                        <ScrollViewer Margin="4,6,4,6" 
+                                        <ScrollViewer Margin="4,6,4,6"
                                                       SnapsToDevicePixels="True"
                                                       VerticalScrollBarVisibility="Auto"
                                                       HorizontalScrollBarVisibility="Auto"
@@ -209,7 +227,7 @@
             </Setter>
         </Style>
 
-        <!-- ComboBoxItem Style -->
+        <!-- ComboBoxItem hover & selection colors -->
         <Style TargetType="ComboBoxItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -236,6 +254,9 @@
         </Style>
     </Page.Resources>
 
+    <!-- ==========================================================
+         MAIN LAYOUT GRID
+         ========================================================== -->
     <Grid Background="#36393F">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -243,53 +264,59 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header and Create Listing Button -->
+        <!-- ==========================================================
+             HEADER SECTION
+             Displays page title, "Create Listing" button, and banner toggle
+             ========================================================== -->
         <StackPanel Grid.Row="0" Orientation="Vertical" Margin="20,20,20,10">
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,0">
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
                 <TextBlock Text="Marketplace / Auction"
-                       FontSize="20"
-                       FontWeight="Bold"
-                       Foreground="White"
-                       VerticalAlignment="Center"/>
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           VerticalAlignment="Center"/>
                 <Button Content="Create Listing"
-                    Click="AddPanelButton_Click"
-                    Margin="20,0,0,0"
-                    Padding="16,6"
-                    Background="#3887E7"
-                    Foreground="White"
-                    FontWeight="Bold"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
+                        Click="AddPanelButton_Click"
+                        Margin="20,0,0,0"
+                        Padding="16,6"
+                        Background="#3887E7"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
             </StackPanel>
-            <!-- Add Banner Checkbox -->
-            <CheckBox x:Name="AddBannerCheckBox"
-                Content="Include Exercise Banner"
-                FontSize="14"
-                Margin="0,10,0,0"
-                VerticalAlignment="Center"
-                IsChecked="True"/>
-        </StackPanel>
-       
-        
 
-        <!-- Listings Area -->
-        <ScrollViewer Grid.Row="1" 
-              Margin="20,0,20,0"
-              VerticalScrollBarVisibility="Auto"
-              HorizontalScrollBarVisibility="Disabled"
-              Style="{StaticResource DarkScrollViewerStyle}">
-            <ItemsControl x:Name="ListingsPanel"
-              Margin="0">
+            <!-- Checkbox toggles the red exercise banner on export -->
+            <CheckBox x:Name="AddBannerCheckBox"
+                      Content="Include Exercise Banner"
+                      FontSize="14"
+                      Margin="0,10,0,0"
+                      VerticalAlignment="Center"
+                      IsChecked="True"/>
+        </StackPanel>
+
+        <!-- ==========================================================
+             LISTINGS SECTION
+             Displays editable listings as cards using ItemsControl.
+             ========================================================== -->
+        <ScrollViewer Grid.Row="1"
+                      Margin="20,0,20,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Style="{StaticResource DarkScrollViewerStyle}">
+            <ItemsControl x:Name="ListingsPanel" Margin="0">
+
+                <!-- Layout panel for multiple listing cards -->
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <WrapPanel 
-            Orientation="Horizontal"
-            HorizontalAlignment="Center"
-            ItemHeight="Auto"
-            MinWidth="300"
-            />
+                        <WrapPanel Orientation="Horizontal"
+                                   HorizontalAlignment="Center"
+                                   ItemHeight="Auto"
+                                   MinWidth="300"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
+
+                <!-- Template for each individual listing card -->
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Background="#313544"
@@ -299,13 +326,21 @@
                                 BorderBrush="#3A3F45"
                                 BorderThickness="1"
                                 MinWidth="320" MaxWidth="500">
-                            <StackPanel>
-                                <TextBlock Text="Listing" FontWeight="Bold" Foreground="White" FontSize="14" Margin="0,0,0,8"/>
 
+                            <!-- Listing content -->
+                            <StackPanel>
+                                <TextBlock Text="Listing"
+                                           FontWeight="Bold"
+                                           Foreground="White"
+                                           FontSize="14"
+                                           Margin="0,0,0,8"/>
+
+                                <!-- Item Title -->
                                 <TextBlock Text="Item Title:" Foreground="White"/>
                                 <TextBox Text="{Binding ItemTitle, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,8"/>
 
+                                <!-- Image Upload -->
                                 <TextBlock Text="Image Upload:" Foreground="White"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button Content="Choose File"
@@ -315,25 +350,29 @@
                                     <Image Source="{Binding Image}" Width="60" Height="60" Margin="8,0,0,0"/>
                                 </StackPanel>
 
+                                <!-- Category -->
                                 <TextBlock Text="Category:" Foreground="White"/>
                                 <ComboBox ItemsSource="{Binding DataContext.CategoryMap.Keys, RelativeSource={RelativeSource AncestorType=Page}}"
-          SelectedItem="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
-          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-          Width="250" Margin="0,2,0,8"/>
+                                          SelectedItem="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                          Width="250" Margin="0,2,0,8"/>
 
+                                <!-- Sub-Category -->
                                 <TextBlock Text="Sub-Category:" Foreground="White"/>
                                 <ComboBox ItemsSource="{Binding SubCategories}"
-          SelectedItem="{Binding SubCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
-          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-          ToolTip="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"
-          Width="250" Margin="0,2,0,8"/>
+                                          SelectedItem="{Binding SubCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                          ToolTip="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"
+                                          Width="250" Margin="0,2,0,8"/>
 
+                                <!-- Price -->
                                 <TextBlock Text="Price (BTC):" Foreground="White"/>
-                                <TextBox Width="120"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}">
+                                <TextBox Width="120" Validation.ErrorTemplate="{StaticResource ValidationTemplate}">
                                     <TextBox.Text>
-                                        <Binding Path="Price" UpdateSourceTrigger="PropertyChanged"
-                                                 ValidatesOnDataErrors="True" ValidatesOnExceptions="True">
+                                        <Binding Path="Price"
+                                                 UpdateSourceTrigger="PropertyChanged"
+                                                 ValidatesOnDataErrors="True"
+                                                 ValidatesOnExceptions="True">
                                             <Binding.ValidationRules>
                                                 <local:DecimalValidationRule AllowNegative="False"/>
                                             </Binding.ValidationRules>
@@ -341,24 +380,28 @@
                                     </TextBox.Text>
                                 </TextBox>
 
+                                <!-- Description -->
                                 <TextBlock Text="Description:" Foreground="White"/>
                                 <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
                                          Height="40" TextWrapping="Wrap"/>
 
+                                <!-- Seller -->
                                 <TextBlock Text="Seller Name:" Foreground="White"/>
                                 <TextBox Text="{Binding SellerName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Width="200"/>
 
+                                <!-- Shipping From -->
                                 <TextBlock Text="Ships From (Country):" Foreground="White"/>
                                 <TextBox Text="{Binding SourceCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Width="200"/>
 
+                                <!-- Shipping To -->
                                 <TextBlock Text="Ships To (Country):" Foreground="White"/>
                                 <TextBox Text="{Binding DestinationCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Width="200"/>
 
-                                <!-- Footer buttons -->
+                                <!-- Footer buttons for reordering or deleting the listing -->
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                                     <Button Content="Move Up" Padding="16,4" Margin="0,0,10,0"
                                             Height="28" Click="MoveUpButton_Click"/>
@@ -374,7 +417,10 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <!-- Export Button -->
+        <!-- ==========================================================
+             EXPORT BUTTON
+             Triggers exportPage() in the code-behind to build ZIP file.
+             ========================================================== -->
         <Button Grid.Row="2"
                 Content="Export"
                 Click="ExportButton_Click"

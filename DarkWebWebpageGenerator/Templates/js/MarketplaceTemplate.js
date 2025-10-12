@@ -1,43 +1,69 @@
-// js/MarketplaceTemplate.js
+// ============================================================
+// MarketplaceTemplate.js
+// Description: Handles product filtering, subcategory logic, and
+// modal (popup) interactions for the marketplace HTML template.
+// ============================================================
+
 document.addEventListener("DOMContentLoaded", () => {
-    const categoryWrappers = document.querySelectorAll(".category-wrapper");
-    const selectedCategoriesList = document.getElementById("selectedCategoriesList");
-    const clearBtn = document.getElementById("clearCategories");
-    const productRows = document.querySelectorAll(".product-row");
+    // ======== ELEMENT REFERENCES ========
+    const categoryWrappers = document.querySelectorAll(".category-wrapper"); // Each category + its subcategories
+    const selectedCategoriesList = document.getElementById("selectedCategoriesList"); // Displays active selections
+    const clearBtn = document.getElementById("clearCategories"); // Clears all filters
+    const productRows = document.querySelectorAll(".product-row"); // All product listings
 
-    let currentCategory = null;
-    let selectedSubcategories = new Set();
+    // ======== STATE VARIABLES ========
+    let currentCategory = null;                // Currently selected main category
+    let selectedSubcategories = new Set();     // Tracks selected subcategories (Set avoids duplicates)
 
+    // ============================================================
+    // FUNCTION: filterProducts()
+    // Description: Shows/hides product listings based on
+    // currentCategory and selectedSubcategories.
+    // ============================================================
     const filterProducts = () => {
         productRows.forEach(row => {
             const rowCategory = row.getAttribute("data-category");
             const rowSubcategory = row.getAttribute("data-subcategory");
 
+            // Hide rows that do not match current main category
             if (rowCategory !== currentCategory) {
                 row.style.display = "none";
                 return;
             }
 
+            // Show all products in category if no subcategory selected
             if (selectedSubcategories.size === 0) {
                 row.style.display = "flex";
             } else {
-                if (selectedSubcategories.has(rowSubcategory)) {
-                    row.style.display = "flex";
-                } else {
-                    row.style.display = "none";
-                }
+                // Otherwise show only those that match active subcategories
+                row.style.display = selectedSubcategories.has(rowSubcategory)
+                    ? "flex"
+                    : "none";
             }
         });
     };
 
+    // ============================================================
+    // FUNCTION: updateSelectedList()
+    // Description: Updates the displayed list of currently
+    // selected categories/subcategories above the grid.
+    // ============================================================
     const updateSelectedList = () => {
         const selected = [currentCategory].filter(Boolean);
         selectedSubcategories.forEach(sub => selected.push(sub));
-        selectedCategoriesList.textContent = selected.length ? selected.join(", ") : "None";
+
+        selectedCategoriesList.textContent = selected.length
+            ? selected.join(", ")
+            : "None";
+
         selectedCategoriesList.style.display = selected.length ? "inline" : "none";
     };
 
-    // Handle main category clicks
+    // ============================================================
+    // CATEGORY BUTTON HANDLING
+    // Toggles open/close behavior for each main category
+    // and resets filters if re-clicked.
+    // ============================================================
     categoryWrappers.forEach(wrapper => {
         const categoryBtn = wrapper.querySelector(".category-btn");
         const subcategories = wrapper.querySelector(".subcategories");
@@ -45,43 +71,33 @@ document.addEventListener("DOMContentLoaded", () => {
         categoryBtn.addEventListener("click", () => {
             const clickedCategory = categoryBtn.textContent.trim();
 
-            // If same category is already open reset everything
+            // === CASE 1: Same category clicked again -> reset all filters ===
             if (currentCategory === clickedCategory) {
                 currentCategory = null;
                 selectedSubcategories.clear();
 
-                // collapse all categories
-                document.querySelectorAll(".subcategories").forEach(sub => {
-                    sub.style.display = "none";
-                });
-                document.querySelectorAll(".category-btn").forEach(b => {
-                    b.classList.remove("active");
-                });
-                document.querySelectorAll(".subcategory-btn").forEach(b => {
-                    b.classList.remove("active");
-                });
+                // Collapse all subcategory panels
+                document.querySelectorAll(".subcategories").forEach(sub => sub.style.display = "none");
+                document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+                document.querySelectorAll(".subcategory-btn").forEach(b => b.classList.remove("active"));
 
-                // reset UI
+                // Reset display/UI
                 selectedCategoriesList.textContent = "None";
                 selectedCategoriesList.style.display = "none";
                 productRows.forEach(row => row.style.display = "flex");
                 return;
             }
 
-            // Otherwise, switch to new category
-            document.querySelectorAll(".subcategories").forEach(sub => {
-                sub.style.display = "none";
-            });
-            document.querySelectorAll(".category-btn").forEach(b => {
-                b.classList.remove("active");
-            });
-            document.querySelectorAll(".subcategory-btn").forEach(b => {
-                b.classList.remove("active");
-            });
+            // === CASE 2: Switch to a new category ===
+            document.querySelectorAll(".subcategories").forEach(sub => sub.style.display = "none");
+            document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".subcategory-btn").forEach(b => b.classList.remove("active"));
 
+            // Expand selected category
             subcategories.style.display = "flex";
             categoryBtn.classList.add("active");
 
+            // Update active state
             currentCategory = clickedCategory;
             selectedSubcategories.clear();
 
@@ -89,12 +105,17 @@ document.addEventListener("DOMContentLoaded", () => {
             filterProducts();
         });
 
-        // Handle subcategory clicks
+        // ============================================================
+        // SUBCATEGORY CLICK HANDLING
+        // Allows multiple subcategories to be toggled per category.
+        // ============================================================
         subcategories.querySelectorAll(".subcategory-btn").forEach(subBtn => {
             subBtn.addEventListener("click", e => {
-                e.stopPropagation();
+                e.stopPropagation(); // Prevent main category toggle
+
                 const subcategory = subBtn.textContent.trim();
 
+                // Toggle subcategory active state
                 if (subBtn.classList.contains("active")) {
                     subBtn.classList.remove("active");
                     selectedSubcategories.delete(subcategory);
@@ -109,7 +130,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Clear all selections
+    // ============================================================
+    // CLEAR BUTTON HANDLING
+    // Resets all filters and shows all product listings again.
+    // ============================================================
     clearBtn.addEventListener("click", () => {
         currentCategory = null;
         selectedSubcategories.clear();
@@ -126,7 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
         productRows.forEach(row => row.style.display = "flex");
     });
 
-    // Format Buy buttons
+    // ============================================================
+    // FORMAT BUY BUTTONS
+    // Adds BTC/price labels and "Buy Now" text for uniform design.
+    // ============================================================
     const buyButtons = document.querySelectorAll(".buy-btn");
     buyButtons.forEach(btn => {
         const price = btn.getAttribute("data-price");
@@ -136,16 +163,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-// ======== MODAL POPUP HANDLING ========
+// ============================================================
+// MODAL (POPUP) HANDLING
+// ============================================================
 const modal = document.getElementById("listingModal");
 const modalDetails = document.getElementById("modalDetails");
 const closeBtn = document.querySelector(".close-btn");
 const modalBuyBtn = document.getElementById("modalBuyBtn");
 
-let currentProduct = null;
+let currentProduct = null; // Tracks currently selected product for modal actions
 
 /**
- * Opens the modal popup for a given product row.
+ * Opens the modal popup for a given product listing.
+ * @param {HTMLElement} parent - The .product-row element clicked.
  */
 function openProductModal(parent) {
     const img = parent.querySelector(".product-img").src;
@@ -161,6 +191,7 @@ function openProductModal(parent) {
 
     currentProduct = { title, price, seller };
 
+    // Fill modal content dynamically
     modalDetails.innerHTML = `
         <img src="${img}" alt="${title}">
         <h2>${title}</h2>
@@ -172,11 +203,17 @@ function openProductModal(parent) {
         </div>
         <p><strong>Description:</strong> ${description}</p>
     `;
+
+    // Update button and display modal
     modalBuyBtn.textContent = `Buy Now (${price})`;
     modal.style.display = "block";
 }
 
-// Show popup when clicking product info
+// ============================================================
+// MODAL TRIGGER EVENTS
+// ============================================================
+
+// Open modal when clicking product info
 document.querySelectorAll(".product-info").forEach(info => {
     info.addEventListener("click", () => {
         const parent = info.closest(".product-row");
@@ -184,22 +221,32 @@ document.querySelectorAll(".product-info").forEach(info => {
     });
 });
 
-// Show popup when clicking main "Buy Now" button
+// Open modal when clicking main "Buy Now" button
 document.querySelectorAll(".buy-btn").forEach(btn => {
     btn.addEventListener("click", e => {
-        e.stopPropagation(); // prevent triggering both listeners
+        e.stopPropagation(); // Prevent product-info click firing
         const parent = btn.closest(".product-row");
         openProductModal(parent);
     });
 });
 
-// Close when clicking X or outside modal
+// ============================================================
+// MODAL CLOSE HANDLING
+// ============================================================
+
+// Close via the “X” button
 closeBtn.addEventListener("click", () => modal.style.display = "none");
+
+// Close when clicking outside the modal content
 window.addEventListener("click", (e) => {
     if (e.target === modal) modal.style.display = "none";
 });
 
-// Handle Buy Now click inside modal
+// ============================================================
+// BUY NOW ACTION INSIDE MODAL
+// ============================================================
+
+// Displays alert for now — could be replaced by checkout flow
 modalBuyBtn.addEventListener("click", () => {
     if (currentProduct) {
         alert(`Purchase initiated for ${currentProduct.title} at ${currentProduct.price}.`);

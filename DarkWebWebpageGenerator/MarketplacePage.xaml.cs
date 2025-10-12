@@ -1,3 +1,10 @@
+// ==========================================================
+// File: MarketplacePage.xaml.cs
+// Description: Backend logic for the MarketplacePage in the
+// Dark Web Webpage Generator. Handles listing management,
+// export process, image uploads, and file packaging.
+// ==========================================================
+
 using Ionic.Zip;
 using Microsoft.VisualBasic;
 using System;
@@ -19,11 +26,21 @@ namespace DarkWebWebpageGenerator
 {
     public partial class MarketplacePage : Page
     {
-        private ObservableCollection<Listing> _listings;
-        public ICommand UploadImageCommand { get; }
+        // ==========================
+        // COLLECTIONS & COMMANDS
+        // ==========================
+        private ObservableCollection<Listing> _listings; // Holds all product listings on the page
+        public ICommand UploadImageCommand { get; }      // Command to trigger image uploads from UI
 
+        // ==========================
+        // STATIC CATEGORY MAPPING
+        // ==========================
         public static Dictionary<string, List<string>> CategoryMap { get; private set; }
 
+        // ==========================
+        // CONSTRUCTOR
+        // Initializes categories, bindings, and default listing
+        // ==========================
         public MarketplacePage()
         {
             InitializeComponent();
@@ -32,15 +49,10 @@ namespace DarkWebWebpageGenerator
             UploadImageCommand = new RelayCommand<Listing>(UploadImage);
             this.DataContext = this;
 
-            // Initialize dictionary
+            // Initialize main category–subcategory mapping
             CategoryMap = new Dictionary<string, List<string>>
             {
-                { "Illicit Goods", new List<string>
-                    {
-                        "Counterfeit Goods",
-                        "Other"
-                    }
-                },
+                { "Illicit Goods", new List<string> { "Counterfeit Goods", "Other" } },
                 { "Digital Contraband", new List<string>
                     {
                         "Stolen Personal Data",
@@ -63,7 +75,7 @@ namespace DarkWebWebpageGenerator
                 }
             };
 
-            // Start with one empty listing
+            // Start with one empty listing row on load
             _listings.Add(new Listing
             {
                 ItemTitle = "",
@@ -74,23 +86,38 @@ namespace DarkWebWebpageGenerator
             });
         }
 
+        // ==========================================================
+        // VALIDATION HANDLING
+        // Checks all listing fields for required values before export
+        // ==========================================================
         private bool ValidateAll()
         {
             bool ok = true;
+
             foreach (var l in _listings)
             {
-                string[] props = { "ItemTitle", "Category", "SubCategory", "Description", "SellerName", "SourceCountry", "DestinationCountry", "Price" };
+                string[] props = {
+                    "ItemTitle", "Category", "SubCategory", "Description",
+                    "SellerName", "SourceCountry", "DestinationCountry", "Price"
+                };
+
                 foreach (var p in props)
                 {
                     var err = (l as IDataErrorInfo)[p];
                     if (!string.IsNullOrEmpty(err))
                         ok = false;
                 }
+
                 l.IsValid = ok;
             }
             return ok;
         }
 
+        // ==========================================================
+        // EXPORT BUTTON EVENT
+        // Triggered by the "Export" button on UI
+        // Validates all listings, then runs export logic
+        // ==========================================================
         private void ExportButton_Click(object sender, RoutedEventArgs e)
         {
             if (!ValidateAll())
@@ -106,38 +133,44 @@ namespace DarkWebWebpageGenerator
             exportPage();
         }
 
+        // ==========================================================
+        // EXPORT FUNCTION
+        // Generates an HTML marketplace page and packages all assets
+        // (HTML, CSS, JS, images) into a ZIP file.
+        // ==========================================================
         public void exportPage()
         {
             try
             {
+                // --- Create temp workspace ---
                 string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
                 Directory.CreateDirectory(tempDir);
-
                 string htmlPath = Path.Combine(tempDir, "marketplace.html");
 
-                // ---- Load template HTML ----
+                // --- Load HTML template ---
                 string templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "MarketplaceTemplate.html");
                 string htmlTemplate = File.ReadAllText(templatePath);
 
-                // ---- Prepare images folder ----
+                // --- Prepare assets folders ---
                 string imagesFolder = Path.Combine(tempDir, "images");
                 Directory.CreateDirectory(imagesFolder);
+                bool fallbackCopied = false; // Tracks NoImage.png usage
 
-                // ---- NoImage.png in export folder ----
-                bool fallbackCopied = false;
-
-                // Check if banner should be included
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
 
-                // ---- Build product rows ----
+                // ==========================================================
+                // BUILD PRODUCT LISTINGS SECTION
+                // Replaces the {{LISTINGS}} placeholder in HTML
+                // ==========================================================
                 var sbListings = new StringBuilder();
+
                 foreach (var listing in _listings)
                 {
                     string imagePath;
 
+                    // --- Save user-uploaded image ---
                     if (listing.Image != null)
                     {
-                        // Save uploaded image
                         var bitmap = listing.Image as BitmapSource;
                         string safeName = string.Join("_", listing.ItemTitle.Split(Path.GetInvalidFileNameChars()));
                         string filePath = Path.Combine(imagesFolder, $"{safeName}.png");
@@ -153,19 +186,19 @@ namespace DarkWebWebpageGenerator
                     }
                     else
                     {
+                        // --- Copy fallback image once if needed ---
                         if (!fallbackCopied)
                         {
                             string fallbackSrc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
                             string fallbackDest = Path.Combine(imagesFolder, "NoImage.png");
                             if (File.Exists(fallbackSrc))
                                 File.Copy(fallbackSrc, fallbackDest, true);
-
-                            fallbackCopied = true; // only copy once
-
+                            fallbackCopied = true;
                         }
                         imagePath = "images/NoImage.png";
                     }
 
+                    // --- Append product row markup ---
                     sbListings.AppendLine($@"
 <div class='product-row' 
      data-category='{listing.Category}' 
@@ -180,144 +213,136 @@ namespace DarkWebWebpageGenerator
   </div>
   <button class='buy-btn' data-price='{listing.Price} BTC'>Buy Now</button>
 </div>");
-
                 }
 
-                /// ---- Replace placeholder ----
+                // --- Replace placeholder in HTML template ---
                 string finalHtml = htmlTemplate.Replace("<!-- {{LISTINGS}} -->", sbListings.ToString());
                 File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
 
+                // ==========================================================
+                // OPTIONAL: EXERCISE BANNERS
+                // Adds "EXERCISE EXERCISE" disclaimer if enabled
+                // ==========================================================
                 string bannerTopHtml = @"
 <!-- Exercise Banner - Top -->
 <div id='exercise-banner-top'>
     <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
     <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
-</div>
-";
-                /// ---- Add banner if needed ---- ///
-                if (includeBanner)
-                {
-                    string bannerTopPlaceholder = "<!-- {{BANNER-TOP}} -->";
-                    finalHtml = finalHtml.Replace(bannerTopPlaceholder, bannerTopHtml);
-                    // If banner is included, add 'with-banner' class to <body>
-                    finalHtml = Regex.Replace(finalHtml,
-       @"<body([^>]*)>",
-       "<body$1 class='with-banner'>",
-       RegexOptions.IgnoreCase);
-
-                    File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
-                }
+</div>";
 
                 string bannerBottomHtml = @"
 <!-- Exercise Banner - Bottom -->
 <div id='exercise-banner-bottom'>
     <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
     <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
-</div>
-";
-                /// ---- Add banner if needed ---- ///
+</div>";
+
                 if (includeBanner)
                 {
-                    string bannerBottomPlaceholder = "<!-- {{BANNER-BOTTOM}} -->";
-                    finalHtml = finalHtml.Replace(bannerBottomPlaceholder, bannerBottomHtml);
+                    finalHtml = finalHtml.Replace("<!-- {{BANNER-TOP}} -->", bannerTopHtml);
+                    finalHtml = Regex.Replace(finalHtml,
+                        @"<body([^>]*)>",
+                        "<body$1 class='with-banner'>",
+                        RegexOptions.IgnoreCase);
+                    finalHtml = finalHtml.Replace("<!-- {{BANNER-BOTTOM}} -->", bannerBottomHtml);
                     File.WriteAllText(htmlPath, finalHtml, Encoding.UTF8);
                 }
 
-                    // ---- Copy CSS/JS ----
-                    string cssFolder = Path.Combine(tempDir, "css");
-                    string jsFolder = Path.Combine(tempDir, "js");
-                    Directory.CreateDirectory(cssFolder);
-                    Directory.CreateDirectory(jsFolder);
+                // ==========================================================
+                // COPY CSS/JS FILES
+                // ==========================================================
+                string cssFolder = Path.Combine(tempDir, "css");
+                string jsFolder = Path.Combine(tempDir, "js");
+                Directory.CreateDirectory(cssFolder);
+                Directory.CreateDirectory(jsFolder);
 
-                    string cssPath = Path.Combine(cssFolder, "MarketplaceTemplate.css");
-                    string jsPath = Path.Combine(jsFolder, "MarketplaceTemplate.js");
+                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "css", "MarketplaceTemplate.css"),
+                    Path.Combine(cssFolder, "MarketplaceTemplate.css"), true);
+                File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "js", "MarketplaceTemplate.js"),
+                    Path.Combine(jsFolder, "MarketplaceTemplate.js"), true);
 
-                    File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "css", "MarketplaceTemplate.css"), cssPath, true);
-                    File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "js", "MarketplaceTemplate.js"), jsPath, true);
+                // ==========================================================
+                // PROMPT SAVE LOCATION
+                // ==========================================================
+                var dialog = new SaveFileDialog
+                {
+                    Title = "Export Marketplace Page",
+                    Filter = "Zip Archive (*.zip)|*.zip",
+                    FileName = "MarketplaceExport.zip"
+                };
+                if (dialog.ShowDialog() != DialogResult.OK) return;
 
-                    // ---- SaveFileDialog ----
-                    var dialog = new SaveFileDialog
+                // ==========================================================
+                // PASSWORD PROTECTION PROMPT
+                // ==========================================================
+                var result = System.Windows.MessageBox.Show(
+                    "Do you want to password protect the ZIP export?",
+                    "Password Protection",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question
+                );
+
+                string password = null;
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    // Prompt until valid password entered
+                    while (true)
                     {
-                        Title = "Export Marketplace Page",
-                        Filter = "Zip Archive (*.zip)|*.zip",
-                        FileName = "MarketplaceExport.zip"
-                    };
-                    if (dialog.ShowDialog() != DialogResult.OK) return;
+                        password = Interaction.InputBox("Enter a password for the ZIP file:", "ZIP Password", "");
 
-                    // ---- Ask if user wants a password ----
-                    var result = System.Windows.MessageBox.Show(
-                        "Do you want to password protect the ZIP export?",
-                        "Password Protection",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Question
-                    );
-
-                    string password = null;
-
-                    if (result == MessageBoxResult.Yes)
-                    {
-                        // Prompt for password
-                        while (true)
+                        if (password == null)
                         {
-                            password = Microsoft.VisualBasic.Interaction.InputBox(
-                                "Enter a password for the ZIP file:",
-                                "ZIP Password",
-                                ""
-                            );
-
-                            if (password == null)
-                            {
-                                // user hit Cancel
-                                System.Windows.MessageBox.Show("Export cancelled.", "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
-                                return;
-                            }
-
-                            if (string.IsNullOrWhiteSpace(password))
-                            {
-                                System.Windows.MessageBox.Show("Password cannot be empty. Please try again.", "Invalid Password",
-                                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                                continue;
-                            }
-
-                            break;
+                            System.Windows.MessageBox.Show("Export cancelled.", "Export",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
                         }
+
+                        if (string.IsNullOrWhiteSpace(password))
+                        {
+                            System.Windows.MessageBox.Show("Password cannot be empty. Please try again.",
+                                "Invalid Password", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            continue;
+                        }
+                        break;
                     }
-
-                    // ---- Always password protected ----
-                    using (var zip = new ZipFile())
-                    {
-                        if (!string.IsNullOrWhiteSpace(password))
-                        {
-                            zip.Password = password;
-                            zip.Encryption = EncryptionAlgorithm.WinZipAes256;
-                        }
-
-                        zip.AddFile(htmlPath, "");
-                        zip.AddFile(cssPath, "css");
-                        zip.AddFile(jsPath, "js");
-
-                        if (Directory.Exists(imagesFolder))
-                        {
-                            var files = Directory.GetFiles(imagesFolder);
-                            foreach (var file in files)
-                                zip.AddFile(file, "images");
-                        }
-
-                        zip.Save(dialog.FileName);
-                    }
-
-                    Directory.Delete(tempDir, true);
-
-                    // Show success message
-                    string bannerStatus = includeBanner ? "with exercise banner" : "without exercise banner";
-                    string successMessage = !string.IsNullOrWhiteSpace(password) ?
-                        $"Exported successfully {bannerStatus} with password protection!" :
-                        $"Exported successfully {bannerStatus}!";
-
-                    System.Windows.MessageBox.Show(successMessage, "Export",
-                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 }
-            
+
+                // ==========================================================
+                // ZIP CREATION
+                // Packages HTML, CSS, JS, and images into archive
+                // ==========================================================
+                using (var zip = new ZipFile())
+                {
+                    if (!string.IsNullOrWhiteSpace(password))
+                    {
+                        zip.Password = password;
+                        zip.Encryption = EncryptionAlgorithm.WinZipAes256;
+                    }
+
+                    zip.AddFile(htmlPath, "");
+                    zip.AddFile(Path.Combine(cssFolder, "MarketplaceTemplate.css"), "css");
+                    zip.AddFile(Path.Combine(jsFolder, "MarketplaceTemplate.js"), "js");
+
+                    if (Directory.Exists(imagesFolder))
+                    {
+                        foreach (var file in Directory.GetFiles(imagesFolder))
+                            zip.AddFile(file, "images");
+                    }
+
+                    zip.Save(dialog.FileName);
+                }
+
+                Directory.Delete(tempDir, true);
+
+                // --- Success message ---
+                string bannerStatus = includeBanner ? "with exercise banner" : "without exercise banner";
+                string successMessage = !string.IsNullOrWhiteSpace(password)
+                    ? $"Exported successfully {bannerStatus} with password protection!"
+                    : $"Exported successfully {bannerStatus}!";
+                System.Windows.MessageBox.Show(successMessage, "Export",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
             catch (Exception ex)
             {
                 System.Windows.MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
@@ -325,7 +350,9 @@ namespace DarkWebWebpageGenerator
             }
         }
 
-
+        // ==========================================================
+        // LIST MANAGEMENT BUTTONS (Add, Move, Delete)
+        // ==========================================================
         private void AddPanelButton_Click(object sender, RoutedEventArgs e)
         {
             var newListing = new Listing { Position = _listings.Count };
@@ -364,12 +391,17 @@ namespace DarkWebWebpageGenerator
             UpdatePositions();
         }
 
+        // Updates the order index of all listings after move/delete
         private void UpdatePositions()
         {
             for (int i = 0; i < _listings.Count; i++)
                 _listings[i].Position = i;
         }
 
+        // ==========================================================
+        // IMAGE UPLOAD HANDLER
+        // Opens file dialog and loads selected image as BitmapImage
+        // ==========================================================
         private void UploadImage(Listing listing)
         {
             var dialog = new OpenFileDialog
@@ -377,6 +409,7 @@ namespace DarkWebWebpageGenerator
                 Title = "Select Image",
                 Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
             };
+
             if (dialog.ShowDialog() == DialogResult.OK)
             {
                 try
@@ -398,6 +431,10 @@ namespace DarkWebWebpageGenerator
             }
         }
 
+        // ==========================================================
+        // REUSABLE COMMAND WRAPPER
+        // Allows binding UI buttons to parameterized actions
+        // ==========================================================
         public class RelayCommand<T> : ICommand
         {
             private readonly Action<T> _execute;
@@ -408,7 +445,10 @@ namespace DarkWebWebpageGenerator
         }
     }
 
-    // Validation rule embedded in the same file to avoid extra files
+    // ==========================================================
+    // DECIMAL VALIDATION RULE
+    // Used for validating Price fields in the listing form
+    // ==========================================================
     public class DecimalValidationRule : ValidationRule
     {
         public bool AllowNegative { get; set; } = false;
@@ -422,7 +462,7 @@ namespace DarkWebWebpageGenerator
             if (!decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var d))
                 return new ValidationResult(false, "Must be a number");
 
-            if (d <= 0m) // <-- strictly greater than 0
+            if (d <= 0m)
                 return new ValidationResult(false, "Must be greater than 0");
 
             return ValidationResult.ValidResult;

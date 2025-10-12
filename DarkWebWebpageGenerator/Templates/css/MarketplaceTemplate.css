@@ -1,3 +1,6 @@
+/* =========================================================
+   FONT IMPORTS
+   ========================================================= */
 @font-face {
     font-family: 'Copperplate Gothic Bold';
     src: url('../fonts/copperplategothic_bold.ttf') format('truetype');
@@ -5,24 +8,25 @@
     font-style: normal;
 }
 
+/* =========================================================
+   GLOBAL VARIABLES & BODY SETTINGS
+   ========================================================= */
 :root {
     --top-offset: 0px;
     --bottom-offset: 0px;
 }
 
+/* Adjust layout padding when banners are visible */
 body.with-banner {
     --top-offset: 60px;
-    /* banner height */
     --bottom-offset: 60px;
-    /* banner height */
 }
 
-
+/* Prevent page scrolling — contained layout */
 html,
 body {
     height: 100%;
     overflow: hidden;
-    /* prevent page-level scroll entirely */
 }
 
 body {
@@ -40,6 +44,9 @@ body {
         box-sizing: border-box;
     }
 
+/* =========================================================
+   HEADER & NAVIGATION BAR
+   ========================================================= */
 header {
     background-color: #FFFFFF;
     color: #000000;
@@ -48,32 +55,26 @@ header {
     justify-content: space-between;
     align-items: center;
     position: sticky;
-    flex-shrink: 0;
     top: 0;
     z-index: 1000;
     border: 3px solid #000000;
-    margin: 0.5rem;
-    margin-bottom: 0rem;
+    margin: 0.5rem 0.5rem 0 0.5rem;
 }
 
-/*for some reason searchbar will not in any way shape or form have a right margin
-we have had to set the width to 98.5% just to make it look presentable*/
+/* Search bar alignment fix (temporary workaround) */
 #searchBar {
     width: 98.5%;
     padding: 0.5rem;
     border: 1px solid #DBE8FF;
     border-radius: 8px;
-    margin-bottom: 0.8rem;
+    margin: 0.5rem 1rem 0.8rem 0.5rem;
     align-items: flex-start;
     flex-shrink: 0;
     top: 0;
     z-index: 900;
-    margin-right: 1rem;
-    margin-left: 0.5rem;
-    margin-top: 0.5rem
 }
 
-
+/* Site title styling */
 header h1 {
     margin: 0;
     text-align: center;
@@ -85,12 +86,14 @@ header h1 {
     padding-left: 1.5rem;
 }
 
+/* Navigation link area */
 nav {
     text-align: left;
     color: #000000;
     padding-right: 1rem;
 }
 
+/* Info blocks inside nav (username, balance, etc.) */
 .nav-info {
     margin-bottom: 0.5rem;
     font-size: 1.2rem;
@@ -98,18 +101,13 @@ nav {
     letter-spacing: 0.9px;
 }
 
-    .nav-info .label {
-        color: #225CC7;
-        /* Username: / Balance: */
-        font-weight: bold;
-    }
-
+    .nav-info .label,
     .nav-info .btc {
         color: #225CC7;
-        /* BTC */
         font-weight: bold;
     }
 
+/* Inline navigation menu */
 nav ul {
     list-style: none;
     padding: 0;
@@ -118,21 +116,14 @@ nav ul {
     gap: 0.5rem;
 }
 
-nav li {
-    display: inline;
+nav li:not(:last-child)::after {
+    content: "|";
+    margin: 0 0.5rem;
+    color: #000000;
 }
-
-    nav li:not(:last-child)::after {
-        content: "|";
-        margin-left: 0.5rem;
-        margin-right: 0.5rem;
-        color: #000000;
-        /* Divider in black */
-    }
 
 nav a {
     color: #000000;
-    /* Black links */
     text-decoration: none;
     font-weight: 500;
 }
@@ -141,18 +132,13 @@ nav a {
         text-decoration: underline;
     }
 
-.account-info {
-    margin-top: 0.5rem;
-    font-size: 0.9rem;
-}
-
-
-
+/* =========================================================
+   FILTERS & CATEGORY SIDEBAR
+   ========================================================= */
 .filters-header {
     background-color: #225CC7;
     color: #FFFFFF;
     padding: 0.75rem;
-    text-align: left;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
 }
@@ -176,11 +162,7 @@ nav a {
     border-bottom-right-radius: 8px;
 }
 
-.categories {
-    display: flex;
-    gap: 1rem;
-}
-
+/* Category filter buttons */
 .filter-btn {
     width: 100%;
     padding: 0.75rem;
@@ -188,12 +170,9 @@ nav a {
     border-radius: 6px;
     background-color: #DBE8FF;
     color: #000000;
-    cursor: pointer;
     font-size: 1rem;
-    text-align: left;
-    cursor: pointer;
     font-family: 'Convergence', sans-serif;
-    font-size: 1rem;
+    cursor: pointer;
 }
 
     .filter-btn.active {
@@ -201,6 +180,7 @@ nav a {
         color: #000000;
     }
 
+/* Category boxes container */
 .categories-box {
     flex: 1;
     display: flex;
@@ -208,15 +188,14 @@ nav a {
     border-radius: 8px;
     overflow-y: auto;
     margin-top: 1rem;
-    /* space between stacked boxes */
+    background: #FFFFFF;
 }
 
-/* Headers */
+/* Category headers and buttons */
 .categories-header {
     background-color: #225CC7;
     color: #FFFFFF;
     padding: 0.75rem;
-    text-align: left;
     flex-shrink: 0;
 }
 
@@ -224,81 +203,50 @@ nav a {
         margin: 0;
         font-size: 1.8rem;
         font-weight: normal;
-        font-family: 'Convergence', sans-serif;
     }
 
-/* Bodies */
-.categories-body {
-    background-color: #FFFFFF;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-    overflow-y: auto;
-    gap: 0rem;
-    /* space between buttons */
-}
-
-/* Buttons */
+/* Category button styling */
 .category-btn {
     width: 100%;
-    border: 0px;
+    border: 0;
     background-color: #FFFFFF;
     color: #000000;
     cursor: pointer;
-    font-size: 1rem;
-    text-align: left;
     padding: 1rem;
     margin-top: 0.5rem;
-    cursor: pointer;
-    font-family: 'Convergence', sans-serif;
     font-size: 1rem;
 }
 
-    .category-btn.active {
-        background-color: #c2d9ff;
-        color: #000000;
-    }
-
+    .category-btn.active,
     .category-btn:hover {
         background-color: #c2d9ff;
     }
 
+/* Subcategory list (hidden until expanded) */
 .subcategories {
     display: none;
-    /* hidden by default */
     flex-direction: column;
-    margin-left: 0rem;
-    /* indent under category */
-    gap: 0rem;
+    margin-left: 0;
 }
 
 .subcategory-btn {
     width: 100%;
     background-color: #FFFFFF;
     color: #000000;
-    border: 0px;
-    padding: 1rem;
-    padding-left: 2rem;
+    border: 0;
+    padding: 1rem 1rem 1rem 2rem;
     margin-top: 0.5rem;
     text-align: left;
     cursor: pointer;
-    font-family: 'Convergence', sans-serif;
     font-size: 0.95rem;
 }
 
-    .subcategory-btn:hover {
-        background-color: #c2d9ff;
-    }
-
+    .subcategory-btn:hover,
     .subcategory-btn.active {
         background-color: #c2d9ff;
-        color: #000000;
     }
 
+/* Active selection chip */
 .selected-item {
     background-color: #c2d9ff;
     color: #225CC7;
@@ -316,26 +264,16 @@ nav a {
         color: #225CC7;
     }
 
+/* =========================================================
+   MARKETPLACE GRID LAYOUT
+   ========================================================= */
 main {
-    padding: 0rem;
+    padding: 0;
     display: flex;
     flex: 1;
     overflow: hidden;
 }
 
-/* Sidebar (filters + categories) */
-aside {
-    width: fill;
-    /* adjust to your design */
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    /* lock sidebar */
-}
-
-/* ---------- GRID LAYOUT (left filters & right content) ---------- */
-/* ===== Main Layout Grid ===== */
 .marketplace-layout {
     display: grid;
     grid-template-columns: 450px 1fr;
@@ -345,24 +283,9 @@ aside {
     height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 200px);
     overflow: hidden;
     margin-bottom: 0.7rem;
-    /* prevent outer scroll */
 }
 
-body {
-    display: flex;
-    flex-direction: column;
-}
-
-header,
-.marketplace-layout {
-    flex: 1 1 auto;
-    margin-bottom: 15px;
-    /* background gap above banner or taskbar */
-    border-radius: 8px;
-    /* optional – softens the edge visually */
-}
-
-/* Left column (filters + categories stacked) */
+/* Sidebar and content columns */
 .left-column {
     display: flex;
     flex-direction: column;
@@ -370,19 +293,6 @@ header,
     overflow: hidden;
 }
 
-/* Filters stay fixed height (content fits naturally) */
-.filters {
-    flex-shrink: 0;
-}
-
-/* Categories grow until they hit bottom, then scroll */
-.categories-box {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    background: #FFFFFF;
-}
-
-/* Right column (selected categories + products) */
 .right-column {
     display: flex;
     flex-direction: column;
@@ -391,27 +301,22 @@ header,
     margin-right: 0.5rem;
 }
 
-/* Product display expands naturally, then scrolls when full */
-/* --- Product display expands until page height, then scrolls --- */
+/* =========================================================
+   PRODUCT DISPLAY AREA
+   ========================================================= */
 .product-display-box {
     background: #225CC7;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
+    border-radius: 0 0 8px 8px;
     width: 99%;
-    /* The magic: dynamic sizing behaviour */
     max-height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 200px);
-    /* subtract banners, header, search bar, margins */
     overflow-y: auto;
-    /* enable scroll only when content exceeds height */
-    /* Keep a bit of breathing room visually */
     border: 3px solid #225CC7;
     box-sizing: border-box;
 }
 
-/* Selected categories box */
+/* Selected category tags section */
 .selected-categories {
-    padding-top: 0.7rem;
-    padding-bottom: 0.5rem;
+    padding: 0.7rem 0 0.5rem;
     background: #FFFFFF;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
@@ -427,21 +332,20 @@ header,
     font-size: 1rem;
     color: #225CC7;
     min-height: 40px;
-    /* ensures visible area even if empty */
     align-items: center;
     display: none;
 }
 
+/* Clear selection button */
 #clearCategories {
     margin-left: 0.7rem;
     padding: 0.3rem 0.8rem;
-    border: 0px;
+    border: 0;
     border-radius: 6px;
     background-color: #c2d9ff;
     color: #225CC7;
     cursor: pointer;
     font-size: 1rem;
-    font-family: 'Convergence', sans-serif;
 }
 
     #clearCategories:hover {
@@ -449,89 +353,60 @@ header,
         color: #FFFFFF;
     }
 
-
-#productGrid {
-    display: flex;
-    flex-direction: column;
-    gap: 0rem;
-}
-
-/* Product list and row styling (wide rectangular rows) */
+/* Product listing grid and rows */
 .product-list {
     display: flex;
     flex-direction: column;
-    gap: 0.rem;
+    gap: 0;
 }
-
-.item-name {
-    margin: 0 0 0.35rem 0;
-    color: #225CC7;
-    font-size: 1.15rem;
-}
-
-/* Product row adjustments */
-
 
 .product-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0rem;
     background: #FFFFFF;
     border: 3px solid #225CC7;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-/* Square product image on the left */
+/* Product image (square thumbnail) */
 .product-img {
     width: 150px;
     height: 150px;
     object-fit: cover;
-    flex-shrink: 0;
-    /* don’t let it shrink */
     background: #9c9c9c;
+    flex-shrink: 0;
 }
 
-/* Info takes the middle column */
+/* Product information block */
 .product-info {
     flex: 1 1 auto;
     min-width: 0;
-    /* good for text overflow handling */
 }
 
-/* Big Buy button stays on the right */
+/* Buy button (right side) */
 .buy-btn {
     flex: 0 0 170px;
-    /* fixed width */
     height: 150px;
     background: #c2d9ff;
     border-left: 3px solid #225CC7;
-    border-right: none;
-    border-top: none;
-    border-bottom: none;
     color: #225CC7;
     font-weight: 500;
     cursor: pointer;
     font-size: 1.5rem;
-    font-family: 'Convergence', sans-serif;
 }
 
-/* hover */
-.product-info:hover {
-    cursor: pointer;
-}
+    .buy-btn:hover {
+        background: #225CC7;
+        color: #FFFFFF;
+    }
 
-.buy-btn:hover {
-    background: #225CC7;
-    color: #FFFFFF;
-}
-
-/* Responsive fallback: stack columns on narrow screens */
+/* =========================================================
+   RESPONSIVE ADJUSTMENTS (≤ 880px)
+   ========================================================= */
 @media (max-width: 880px) {
     .marketplace-layout {
         grid-template-columns: 1fr;
-        /* single column */
     }
 
     .left-column {
@@ -539,7 +414,6 @@ header,
         max-height: 57vh;
     }
 
-    /* filters appear above */
     .right-column {
         order: 1;
     }
@@ -551,12 +425,12 @@ header,
     }
 }
 
-/** Exercise Banner CSS - Sticky Positioning */
-
-/* Exercise Banner Styles - Top Banner (Fixed to Top) */
-#exercise-banner-top {
+/* =========================================================
+   EXERCISE BANNER (TOP/BOTTOM WARNING STRIPS)
+   ========================================================= */
+#exercise-banner-top,
+#exercise-banner-bottom {
     position: fixed;
-    top: 0;
     left: 0;
     width: 100%;
     background-color: #cc0000;
@@ -567,102 +441,35 @@ header,
     font-weight: bold;
     padding: 10px 0;
     z-index: 9999;
-    border-bottom: 2px solid #ffffff;
-    margin: 0;
+    border: 2px solid #ffffff;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Exercise Banner Styles - Bottom Banner (Fixed to Bottom) */
+#exercise-banner-top {
+    top: 0;
+    border-bottom-width: 2px;
+}
+
 #exercise-banner-bottom {
-    position: fixed;
     bottom: 0;
-    left: 0;
-    width: 100%;
-    background-color: #cc0000;
-    color: white;
-    text-align: center;
-    font-family: monospace;
+    border-top-width: 2px;
+}
+
+.banner-main {
     font-size: 18px;
     font-weight: bold;
-    padding: 10px 0;
-    z-index: 9999;
-    border-top: 2px solid #ffffff;
-    margin: 0;
-    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.3);
 }
 
-    /* Main banner text styling for both banners */
-    #exercise-banner-top .banner-main,
-    #exercise-banner-bottom .banner-main {
-        font-size: 18px;
-        font-weight: bold;
-        line-height: 1.2;
-    }
-
-    /* Subtitle text styling for both banners */
-    #exercise-banner-top .banner-subtitle,
-    #exercise-banner-bottom .banner-subtitle {
-        font-size: 12px;
-        font-weight: normal;
-        margin-top: 2px;
-        line-height: 1.2;
-    }
-
-/* Body padding adjustment when banners are present */
-body.with-banner {
-    padding-top: 70px !important;
-    margin: 0 !important;
-    min-height: 100vh;
-    box-sizing: border-box;
+.banner-subtitle {
+    font-size: 12px;
+    margin-top: 2px;
 }
 
-    /* Ensure no gaps between top banner and header */
-    body.with-banner header {
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-    }
-
-    /* Remove any default margins from the first element after body */
-    body.with-banner > *:first-child:not(#exercise-banner-top) {
-        margin-top: 0 !important;
-    }
-
-    /* Ensure main content doesn't overlap with fixed banners */
-    body.with-banner main {
-        margin-bottom: 0 !important;
-        padding-bottom: 0 !important;
-    }
-
-    /* Prevent content from being hidden behind bottom banner */
-    body.with-banner > *:last-child:not(#exercise-banner-bottom) {
-        margin-bottom: 0 !important;
-    }
-
-    /* Ensure proper spacing for the content area */
-    body.with-banner .content-col,
-    body.with-banner main,
-    body.with-banner .exp_post {
-        margin-bottom: 0 !important;
-        padding-bottom: 20px !important;
-    }
-
-/* Handle scrollbar adjustments if needed */
-html {
-    overflow-x: hidden;
-}
-
-/* Ensure banners are always visible above other fixed elements */
-#exercise-banner-top,
-#exercise-banner-bottom {
-    pointer-events: auto;
-}
-
-/* =======================
-   Modal (Popup) Styling
-   ======================= */
+/* =========================================================
+   MODAL POPUP STYLING
+   ========================================================= */
 .modal {
     display: none;
-    /* Hidden by default */
     position: fixed;
     z-index: 10000;
     left: 0;
@@ -673,6 +480,7 @@ html {
     background-color: rgba(0, 0, 0, 0.6);
 }
 
+/* Modal inner container */
 .modal-content {
     background-color: #FFFFFF;
     margin: 8% auto;
@@ -682,9 +490,9 @@ html {
     width: 60%;
     max-width: 800px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
-    font-family: 'Convergence', sans-serif;
 }
 
+/* Close (X) button */
 .close-btn {
     float: right;
     font-size: 28px;
@@ -697,6 +505,7 @@ html {
         color: #000000;
     }
 
+/* Modal image and content layout */
 #modalDetails {
     margin-top: 10px;
     line-height: 1.6;
@@ -705,22 +514,14 @@ html {
     #modalDetails img {
         display: block;
         margin: 0 auto 20px auto;
-        /* centers the image horizontally */
         width: 80%;
-        /* make image much larger */
         max-width: 300px;
-        /* prevent it from being too big */
         height: auto;
-        /* keep proper aspect ratio */
-        max-height: 300px;
         object-fit: cover;
-        /* show entire image without cropping */
         border: 3px solid #225CC7;
     }
 
-/* =======================
-   Modal Buy Button
-   ======================= */
+/* Modal Buy Button */
 .modal-buy-btn {
     display: block;
     width: 100%;
@@ -732,7 +533,6 @@ html {
     border: 2px solid #225CC7;
     border-radius: 8px;
     cursor: pointer;
-    font-family: 'Convergence', sans-serif;
     font-weight: bold;
     transition: all 0.2s ease-in-out;
 }
@@ -742,7 +542,7 @@ html {
         color: #FFFFFF;
     }
 
-/* Subcategory line inside modal */
+/* Additional text formatting within modal */
 .modal-category {
     margin-bottom: 8px;
 }
