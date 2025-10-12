@@ -1,3 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
 namespace DarkWebWebpageGenerator
 {
     /// <summary>
@@ -13,20 +19,117 @@ namespace DarkWebWebpageGenerator
         public static string GenerateCss(bool includeBanner = false)
         {
             string bannerStyles = includeBanner ? @"
-/* Exercise Banner Styles */
+/* Exercise Banner Styles - Fixed Positioning for Home Page */
 .exercise-banner {
+  position: fixed;
+  left: 0;
+  width: 100%;
   background-color: #dc2626;
   color: white;
   text-align: center;
   padding: 0.5rem 0;
   font-weight: bold;
   font-size: 0.875rem;
+  z-index: 9999;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Top banner specific styling */
+.exercise-banner.top {
+  top: 0;
+  border-bottom: 2px solid #ffffff;
+  border-top: none;
+}
+
+/* Bottom banner specific styling */
+.exercise-banner.bottom {
+  bottom: 0;
+  border-top: 2px solid #ffffff;
+  border-bottom: none;
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .exercise-banner .container {
   max-width: 80rem;
   margin: 0 auto;
   padding: 0 1.5rem;
+}
+
+/* Body padding adjustment when banners are present */
+body.with-banner {
+  padding-top: 60px !important;
+  padding-bottom: 60px !important;
+  margin: 0 !important;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* Ensure no gaps between top banner and header */
+body.with-banner .header {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Remove any default margins from the first element after body */
+body.with-banner > *:first-child:not(.exercise-banner) {
+  margin-top: 0 !important;
+}
+
+/* Ensure main content doesn't overlap with fixed banners */
+body.with-banner .main-content,
+body.with-banner .hero-section {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Prevent content from being hidden behind bottom banner */
+body.with-banner > *:last-child:not(.exercise-banner) {
+  margin-bottom: 0 !important;
+}
+
+/* Ensure proper spacing for the footer */
+body.with-banner .footer {
+  margin-bottom: 0 !important;
+  padding-bottom: 1.5rem !important;
+}
+
+/* Handle scrollbar adjustments if needed */
+html {
+  overflow-x: hidden;
+}
+
+/* Ensure banners are always visible above other fixed elements */
+.exercise-banner {
+  pointer-events: auto;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 768px) {
+  body.with-banner {
+    padding-top: 50px !important;
+    padding-bottom: 50px !important;
+  }
+  
+  .exercise-banner {
+    font-size: 0.75rem;
+    padding: 0.375rem 0;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .exercise-banner {
+    border-width: 3px;
+    border-color: #ffffff;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .exercise-banner {
+    transition: none;
+  }
 }" : "";
 
             return $@"/* Advisory Home Page Styles */

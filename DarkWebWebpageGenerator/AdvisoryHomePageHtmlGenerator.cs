@@ -94,7 +94,7 @@ namespace DarkWebWebpageGenerator
         /// Generates HTML content for the Advisory home page with simplified advisory data
         /// </summary>
         /// <param name="advisories">List of simple advisory items to display</param>
-        /// <param name="includeBanner">Whether to include the exercise banner at the top</param>
+        /// <param name="includeBanner">Whether to include the exercise banner at the top and bottom</param>
         /// <param name="pageTitle">Custom page title (defaults to standard title)</param>
         /// <returns>Complete HTML content as string</returns>
         public static string GenerateHtml(List<SimpleAdvisoryItem> advisories = null, bool includeBanner = false, string pageTitle = null)
@@ -111,22 +111,25 @@ namespace DarkWebWebpageGenerator
                 pageTitle = "Cyber Security Alerts and Advisories";
             }
 
-            // Build exercise banners if requested
+            // Build exercise banners if requested - fixed to top and bottom
             string topExerciseBanner = "";
             string bottomExerciseBanner = "";
+            string bodyClass = "";
+            
             if (includeBanner)
             {
+                bodyClass = " class=\"with-banner\"";
                 topExerciseBanner = @"
-<!-- Exercise Banner - Top -->
-<div class=""exercise-banner"">
+<!-- Exercise Banner - Fixed Top -->
+<div class=""exercise-banner top"">
     <div class=""container"">
         EXERCISE EXERCISE EXERCISE - THIS IS NOT A REAL WEBSITE
     </div>
 </div>";
 
                 bottomExerciseBanner = @"
-<!-- Exercise Banner - Bottom -->
-<div class=""exercise-banner"">
+<!-- Exercise Banner - Fixed Bottom -->
+<div class=""exercise-banner bottom"">
     <div class=""container"">
         EXERCISE EXERCISE EXERCISE - THIS IS NOT A REAL WEBSITE
     </div>
@@ -136,7 +139,7 @@ namespace DarkWebWebpageGenerator
             // Generate JSON data for the JavaScript
             string jsonData = GenerateJsonData(advisories);
 
-            // Build complete HTML
+            // Build complete HTML with fixed banners
             string htmlContent = $@"<!doctype html>
 <html lang=""en"">
 <head>
@@ -145,7 +148,7 @@ namespace DarkWebWebpageGenerator
   <title>ADMJNS - {WebUtility.HtmlEncode(pageTitle)}</title>
   <link rel=""stylesheet"" type=""text/css"" href=""css/style.css"" />
 </head>
-<body>{topExerciseBanner}
+<body{bodyClass}>{topExerciseBanner}
   <header class=""header"">
     <div class=""header-top"">
       <div class=""container header-top-content"">
@@ -374,7 +377,7 @@ namespace DarkWebWebpageGenerator
     </div>
   </footer>
 
-  <script src=""js/home.js""></script>" + bottomExerciseBanner + @"
+  <script src=""js/home.js""></script>{bottomExerciseBanner}
 </body>
 </html>";
 
