@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Collections.Generic;
 
 namespace DarkWebWebpageGenerator
 {
@@ -25,25 +26,68 @@ namespace DarkWebWebpageGenerator
                 string templatePath = Path.Combine("Templates", "forumtemplate.html");
                 string htmlTemplate = File.ReadAllText(templatePath, Encoding.UTF8);
 
+                // Protect HTML comments by temporarily replacing them with placeholders
+                var (htmlWithoutComments, commentPlaceholders) = ProtectHtmlComments(htmlTemplate);
+
                 // Replace navigation items
-                htmlTemplate = ReplaceNavigationItems(htmlTemplate);
+                htmlWithoutComments = ReplaceNavigationItems(htmlWithoutComments);
 
                 // Replace the main post content
-                htmlTemplate = ReplacePostContent(htmlTemplate);
+                htmlWithoutComments = ReplacePostContent(htmlWithoutComments);
 
                 // Replace comments/replies
-                htmlTemplate = ReplaceComments(htmlTemplate);
+                htmlWithoutComments = ReplaceComments(htmlWithoutComments);
 
                 // Add Advisory-style exercise banners (top and bottom)
-                htmlTemplate = AddAdvisoryStyleExerciseBanners(htmlTemplate);
+                htmlWithoutComments = AddAdvisoryStyleExerciseBanners(htmlWithoutComments);
 
-                return htmlTemplate;
+                // Restore original HTML comments
+                string finalHtml = RestoreHtmlComments(htmlWithoutComments, commentPlaceholders);
+
+                return finalHtml;
             }
             catch (Exception ex)
             {
                 // Fallback to ASCII art if template loading fails
                 return GenerateFallbackHtml($"Error loading template: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Temporarily replaces HTML comments with unique placeholders to prevent regex operations inside comments
+        /// </summary>
+        /// <param name="html">HTML content with comments</param>
+        /// <returns>Tuple of HTML with placeholders and the comment mapping</returns>
+        private static (string html, Dictionary<string, string> placeholders) ProtectHtmlComments(string html)
+        {
+            var placeholders = new Dictionary<string, string>();
+            int commentIndex = 0;
+
+            // Replace HTML comments with unique placeholders
+            string result = Regex.Replace(html, @"<!--(.*?)-->", match =>
+            {
+                string placeholder = $"__HTML_COMMENT_PLACEHOLDER_{commentIndex++}__";
+                placeholders[placeholder] = match.Value;
+                return placeholder;
+            }, RegexOptions.Singleline);
+
+            return (result, placeholders);
+        }
+
+        /// <summary>
+        /// Restores HTML comments from placeholders
+        /// </summary>
+        /// <param name="html">HTML content with placeholders</param>
+        /// <param name="placeholders">Mapping of placeholders to original comments</param>
+        /// <returns>HTML with original comments restored</returns>
+        private static string RestoreHtmlComments(string html, Dictionary<string, string> placeholders)
+        {
+            string result = html;
+            foreach (var kvp in placeholders)
+            {
+                result = result.Replace(kvp.Key, kvp.Value);
+            }
+            return result;
         }
 
         /// <summary>
@@ -146,12 +190,12 @@ namespace DarkWebWebpageGenerator
 
             // Add top banner after opening body tag
             string bodyOpenPattern = @"(<body[^>]*>)";
-            string bodyOpenReplacement = $"$1{topExerciseBanner}";
+            string bodyOpenReplacement = "$1" + topExerciseBanner;
             htmlTemplate = Regex.Replace(htmlTemplate, bodyOpenPattern, bodyOpenReplacement, RegexOptions.IgnoreCase);
 
             // Add bottom banner before closing body tag
             string bodyClosePattern = @"(</body>)";
-            string bodyCloseReplacement = $"{bottomExerciseBanner}$1";
+            string bodyCloseReplacement = bottomExerciseBanner + "$1";
             htmlTemplate = Regex.Replace(htmlTemplate, bodyClosePattern, bodyCloseReplacement, RegexOptions.IgnoreCase);
 
             return htmlTemplate;
@@ -185,7 +229,7 @@ namespace DarkWebWebpageGenerator
             // Replace the navigation section
             // Look for the nav element and replace its content
             string navPattern = @"(<nav>\s*)(.*?)(\s*</nav>)";
-            string navReplacement = $"$1{navBuilder}$3";
+            string navReplacement = "$1" + navBuilder.ToString() + "$3";
 
             return Regex.Replace(htmlTemplate, navPattern, navReplacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -229,7 +273,7 @@ namespace DarkWebWebpageGenerator
 
             // Look for h1 inside post-box section and replace its content
             string pattern = @"(<section\s+class=[""']post-box[""'][^>]*>.*?<h1[^>]*>)(.*?)(</h1>)";
-            string replacement = $"$1{title.Trim()}$3";
+            string replacement = "$1" + title.Trim() + "$3";
             
             return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -298,7 +342,7 @@ namespace DarkWebWebpageGenerator
             // Fallback pattern for original structure without profile pictures
             string fallbackPattern = @"(</span>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
             
-            string replacement = $"$1{contentBuilder}$3";
+            string replacement = "$1" + contentBuilder.ToString() + "$3";
             
             // Try the new pattern first, then fall back to the original
             var result = Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
@@ -339,7 +383,7 @@ namespace DarkWebWebpageGenerator
 
             // Replace the tags div content (this will empty it if no custom tags)
             string tagsPattern = @"(<div\s+class=[""']tags[""']\s*>\s*)(.*?)(\s*</div>)";
-            string tagsReplacement = $"$1{tagsBuilder}$3";
+            string tagsReplacement = "$1" + tagsBuilder.ToString() + "$3";
 
             return Regex.Replace(htmlTemplate, tagsPattern, tagsReplacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
@@ -480,17 +524,14 @@ namespace DarkWebWebpageGenerator
         /// </summary>
         private static string GenerateFallbackHtml(string errorMessage)
         {
-            // Define ASCII art for the forum page - represents a computer/server rack
+            // Simple ASCII art to avoid string escaping issues
             string asciiArt = @"
-   ---------------------------.
- `/""""/""""/|""|'|""||""|   ' \.
- /    /    / |__| |__||__|      |
-/----------=====================|
-| \  /V\  /    _.               |
-|()\ \W/ /()   _            _   |
-|   \   /     / \          / \  |-( )
-=C========C==_| ) |--------| ) _/==] _-{_}_)
- \_\_/__..  \_\_/_ \_\_/ \_\_/__.__.
++---------------------------+
+|        FORUM PAGE         |
+|      TEMPLATE ERROR       |
+|                           |
+|       [ ASCII ART ]       |
++---------------------------+
 ";
 
             // Define Advisory-style exercise banner HTML with additional warning line

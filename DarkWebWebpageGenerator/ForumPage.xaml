@@ -597,12 +597,13 @@
                             Click="CreateCommentButton_Click"
                             Margin="20,0,0,0"
                             Padding="12,4"
+                            Width="120"
+                            Height="28"
                             Background="#3887E7"
                             Foreground="White"
                             FontWeight="Bold"
                             BorderThickness="0"
-                            Cursor="Hand"
-                            Height="28"/>
+                            Cursor="Hand"/>
                 </StackPanel>
                 
                 <ItemsControl x:Name="CommentsPanel">
@@ -720,12 +721,13 @@
                             Click="CreateNavigationButton_Click"
                             Margin="20,0,0,0"
                             Padding="12,4"
+                            Width="160"
+                            Height="28"
                             Background="#3887E7"
                             Foreground="White"
                             FontWeight="Bold"
                             BorderThickness="0"
-                            Cursor="Hand"
-                            Height="28"/>
+                            Cursor="Hand"/>
                 </StackPanel>
 
                 <ItemsControl x:Name="NavigationPanel">

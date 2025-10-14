@@ -115,6 +115,29 @@ main.exp_post {
   margin-top: 2rem;
 }
 
+/* Reply button sizing and layout overrides */
+.content-col .reply-toggle,
+.reply-toggle {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: max-content;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.2;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px; 
+  background: #f5f5f5;
+  color: #333;
+  cursor: pointer;
+  align-self: flex-start; /* prevent stretching in flex containers */
+}
+
+.reply-toggle:hover {
+  background: #eeeeee;
+}
+
 /* VIP Sidebar */
 .vip-sidebar {
   background-color: #f5edca;
@@ -145,4 +168,210 @@ main.exp_post {
 
 .vip-button:hover {
   background-color: #8a6900;
+}
+
+/* ===============================
+   Added: Image styles (from ForumCssGenerator.GetImageStyles)
+   =============================== */
+/** Image Styles for Posts and Comments **/
+.post-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: block;
+}
+
+.comment-image {
+  max-width: 300px;
+  height: auto;
+  border-radius: 6px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  display: block;
+}
+
+/* Responsive image behavior */
+@media (max-width: 768px) {
+  .post-image,
+  .comment-image {
+    max-width: 100%;
+  }
+}
+
+/* Image hover effects */
+.post-image:hover,
+.comment-image:hover {
+  transform: scale(1.02);
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+/* ===============================
+   Added: Profile picture + unified header styles
+   (from ForumCssGenerator.GetProfilePictureStyles)
+   =============================== */
+/** Profile Picture Styles - Unified for Posts and Comments */
+.profile-picture {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ddd;
+  margin-right: 10px;
+  flex-shrink: 0;
+  background-color: #f0f0f0;
+}
+
+.profile-picture-comment {
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+}
+
+.profile-picture-post {
+  width: 40px;
+  height: 40px;
+}
+
+/* Profile picture placeholder for users without uploaded images */
+.profile-picture-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  border: 2px solid #ddd;
+  margin-right: 10px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.profile-picture-placeholder.profile-picture-comment {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  margin-right: 8px;
+}
+
+.profile-picture-placeholder.profile-picture-post {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  margin-right: 10px;
+}
+
+/* Unified header layout for posts and comments */
+.post-header,
+.comment-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.post-info,
+.comment-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.post-author,
+.comment-author {
+  font-size: 0.9rem;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.post-timestamp,
+.comment-timestamp {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+/* Content alignment for consistent structure */
+.post-content {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.comment-content {
+  margin: 0;
+  margin-left: 40px; /* Align with profile picture */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .profile-picture,
+  .profile-picture-image {
+    width: 36px;
+    height: 36px;
+  }
+
+  .profile-picture-placeholder {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .profile-picture-comment,
+  .profile-picture-image.profile-picture-comment,
+  .profile-picture-placeholder.profile-picture-comment {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .profile-picture-post,
+  .profile-picture-image.profile-picture-post,
+  .profile-picture-placeholder.profile-picture-post {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .comment-content {
+    margin-left: 36px;
+  }
+}
+
+/* Hover effects */
+.profile-picture:hover,
+.profile-picture-image:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+/* Accessibility and high-contrast tweaks */
+.profile-picture-image:focus,
+.profile-picture-placeholder:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+@media (prefers-contrast: high) {
+  .profile-picture,
+  .profile-picture-image,
+  .profile-picture-placeholder {
+    border-width: 3px;
+    border-color: #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .profile-picture:hover,
+  .profile-picture-image:hover {
+    transform: none;
+    transition: none;
+  }
 }
