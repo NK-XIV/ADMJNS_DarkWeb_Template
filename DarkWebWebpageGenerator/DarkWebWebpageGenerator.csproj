@@ -67,6 +67,9 @@
     <Compile Include="AdvisorySection.cs" />
     <Compile Include="DarkWebWebpageGenerator\IsFirstRowConverter.cs" />
     <Compile Include="HomeJsGenerator.cs" />
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="RichTextBoxHelper.cs" />
     <Compile Include="StyleCssGenerator.cs" />
     <Compile Include="TableCellValue.cs" />
@@ -102,10 +105,6 @@
       <DependentUpon>ForumPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Listing.cs" />
-    <Compile Include="MainWindow.xaml.cs">
-      <DependentUpon>MainWindow.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
     <Page Include="MarketplacePage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

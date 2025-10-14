@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Globalization;
 using System.Windows;
@@ -142,17 +142,23 @@ namespace DarkWebWebpageGenerator
             
             try
             {
+                // Calculate default 80% screen size
+                var screenWidth = SystemParameters.WorkArea.Width;
+                var screenHeight = SystemParameters.WorkArea.Height;
+                var defaultWidth = screenWidth * 0.8;
+                var defaultHeight = screenHeight * 0.8;
+                
                 if (!File.Exists(_settingsFilePath))
                 {
-                    System.Diagnostics.Debug.WriteLine("Settings file does not exist, using defaults");
-                    this.Width = 1600;
-                    this.Height = 840;
+                    System.Diagnostics.Debug.WriteLine("Settings file does not exist, using 80% screen size defaults");
+                    this.Width = defaultWidth;
+                    this.Height = defaultHeight;
                     this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
                     return;
                 }
 
                 var lines = File.ReadAllLines(_settingsFilePath);
-                double left = double.NaN, top = double.NaN, width = 1600, height = 840;
+                double left = double.NaN, top = double.NaN, width = defaultWidth, height = defaultHeight;
                 bool isMaximized = false;
                 
                 foreach (var line in lines)
@@ -208,21 +214,24 @@ namespace DarkWebWebpageGenerator
                         this.WindowState = WindowState.Maximized;
                     }
 
-                    System.Diagnostics.Debug.WriteLine($"Applied settings - Left: {this.Left}, Top: {this.Top}, Width: {this.Width}, Height: {this.Height}, Maximized: {isMaximized}");
+                    System.Diagnostics.Debug.WriteLine($"Applied saved settings - Left: {this.Left}, Top: {this.Top}, Width: {this.Width}, Height: {this.Height}, Maximized: {isMaximized}");
                 }
                 else
                 {
-                    System.Diagnostics.Debug.WriteLine("Loaded settings were invalid, using defaults");
-                    this.Width = width;
-                    this.Height = height;
+                    System.Diagnostics.Debug.WriteLine("Loaded settings were invalid, using 80% screen size defaults");
+                    this.Width = defaultWidth;
+                    this.Height = defaultHeight;
                     this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Failed to load settings: {ex.Message}");
-                this.Width = 1600;
-                this.Height = 840;
+                // Fallback to 80% screen size instead of hardcoded values
+                var screenWidth = SystemParameters.WorkArea.Width;
+                var screenHeight = SystemParameters.WorkArea.Height;
+                this.Width = screenWidth * 0.8;
+                this.Height = screenHeight * 0.8;
                 this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             }
             finally
@@ -374,7 +383,7 @@ namespace DarkWebWebpageGenerator
 
         /// <summary>
         /// Handles window state changes to properly handle maximized state for borderless window
-        /// Enhanced to store and restore original dimensions
+        /// Simplified to not interfere with direct sizing
         /// </summary>
         private void MainWindow_StateChanged(object sender, EventArgs e)
         {
@@ -427,15 +436,8 @@ namespace DarkWebWebpageGenerator
                 MaximizeButton.Content = "\uE922"; // Maximize icon
                 MaximizeButton.ToolTip = "Maximize";
                 
-                // Restore the original dimensions if we have them stored
-                if (_hasStoredDimensions)
-                {
-                    // Use Dispatcher.BeginInvoke to ensure this happens after the state change is complete
-                    this.Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        RestoreStoredDimensions();
-                    }), System.Windows.Threading.DispatcherPriority.Loaded);
-                }
+                // Don't automatically restore dimensions - let MaximizeButton_Click handle sizing
+                System.Diagnostics.Debug.WriteLine("Window state changed to Normal - not auto-restoring dimensions");
             }
         }
 
@@ -699,12 +701,20 @@ namespace DarkWebWebpageGenerator
         /// <summary>
         /// Handles dragging the window when the title bar is clicked and dragged
         /// Also handles restoring from maximized state when dragging
-        /// Fixed to properly handle window dragging
+        /// Fixed to properly handle window dragging and restore to 80% screen size
         /// </summary>
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
             {
+                // Check for double-click to toggle maximize/restore
+                if (e.ClickCount == 2)
+                {
+                    MaximizeButton_Click(sender, e);
+                    e.Handled = true;
+                    return;
+                }
+                
                 // Mark this event as handled to prevent resize logic from interfering
                 e.Handled = true;
                 
@@ -718,38 +728,50 @@ namespace DarkWebWebpageGenerator
                         var titleBarWidth = (sender as FrameworkElement).ActualWidth;
                         var relativePosition = titleBarClickPosition.X / titleBarWidth;
                         
-                        // Restore the window to normal state (this will trigger RestoreStoredDimensions)
-                        WindowState = WindowState.Normal;
+                        // Get the current monitor bounds for 80% sizing
+                        var hwnd = new WindowInteropHelper(this).Handle;
+                        var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+                        var monitorInfo = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
                         
-                        // If we don't have stored dimensions, position using the old logic
-                        if (!_hasStoredDimensions)
+                        if (GetMonitorInfo(monitor, ref monitorInfo))
                         {
-                            // Position the window so the mouse stays at the same relative position
-                            var newLeft = mousePosition.X - (this.Width * relativePosition);
-                            var newTop = mousePosition.Y - titleBarClickPosition.Y;
-                            
-                            // Get the bounds of the monitor where the mouse is located
-                            var monitorBounds = GetMonitorBounds(mousePosition);
+                            var workArea = monitorInfo.rcWork;
                             
                             // Convert to WPF coordinates
                             var source = PresentationSource.FromVisual(this);
                             if (source?.CompositionTarget != null)
                             {
                                 var transform = source.CompositionTarget.TransformFromDevice;
-                                var topLeft = transform.Transform(new Point(monitorBounds.Left, monitorBounds.Top));
-                                var bottomRight = transform.Transform(new Point(monitorBounds.Right, monitorBounds.Bottom));
+                                var topLeft = transform.Transform(new Point(workArea.Left, workArea.Top));
+                                var bottomRight = transform.Transform(new Point(workArea.Right, workArea.Bottom));
+                                
+                                // Calculate 80% of screen size
+                                var screenWidth = bottomRight.X - topLeft.X;
+                                var screenHeight = bottomRight.Y - topLeft.Y;
+                                var targetWidth = screenWidth * 0.8;
+                                var targetHeight = screenHeight * 0.8;
+                                
+                                // Position the window so the mouse stays at the same relative position
+                                var newLeft = mousePosition.X - (targetWidth * relativePosition);
+                                var newTop = mousePosition.Y - titleBarClickPosition.Y;
                                 
                                 // Make sure the window doesn't go off the current monitor
-                                this.Left = Math.Max(topLeft.X, Math.Min(newLeft, bottomRight.X - this.Width));
-                                this.Top = Math.Max(topLeft.Y, Math.Min(newTop, bottomRight.Y - this.Height));
-                            }
-                            else
-                            {
-                                // Fallback if coordinate transform fails
-                                this.Left = Math.Max(monitorBounds.Left, Math.Min(newLeft, monitorBounds.Right - this.Width));
-                                this.Top = Math.Max(monitorBounds.Top, Math.Min(newTop, monitorBounds.Bottom - this.Height));
+                                newLeft = Math.Max(topLeft.X, Math.Min(newLeft, bottomRight.X - targetWidth));
+                                newTop = Math.Max(topLeft.Y, Math.Min(newTop, bottomRight.Y - targetHeight));
+                                
+                                // Store these as the "original" dimensions
+                                _originalLeft = newLeft;
+                                _originalTop = newTop;
+                                _originalWidth = targetWidth;
+                                _originalHeight = targetHeight;
+                                _hasStoredDimensions = true;
+                                
+                                System.Diagnostics.Debug.WriteLine($"Drag restore to 80% - Width: {targetWidth}, Height: {targetHeight}, Left: {newLeft}, Top: {newTop}");
                             }
                         }
+                        
+                        // Restore the window to normal state (this will trigger RestoreStoredDimensions)
+                        WindowState = WindowState.Normal;
                     }
                     
                     // Always call DragMove() for both maximized restore and normal drag
@@ -778,21 +800,75 @@ namespace DarkWebWebpageGenerator
 
         /// <summary>
         /// Maximize/Restore button click handler
-        /// Enhanced to store dimensions before maximizing
+        /// Simplified to directly set 80% dimensions without complex state management
         /// </summary>
         private void MaximizeButton_Click(object sender, RoutedEventArgs e)
         {
             if (WindowState == WindowState.Maximized)
             {
-                WindowState = WindowState.Normal;
-                // Note: Dimensions will be restored by MainWindow_StateChanged event
+                // Get the current monitor bounds
+                var hwnd = new WindowInteropHelper(this).Handle;
+                var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+                var monitorInfo = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+                
+                if (GetMonitorInfo(monitor, ref monitorInfo))
+                {
+                    var workArea = monitorInfo.rcWork;
+                    
+                    // Convert to WPF coordinates
+                    var source = PresentationSource.FromVisual(this);
+                    if (source?.CompositionTarget != null)
+                    {
+                        var transform = source.CompositionTarget.TransformFromDevice;
+                        var topLeft = transform.Transform(new Point(workArea.Left, workArea.Top));
+                        var bottomRight = transform.Transform(new Point(workArea.Right, workArea.Bottom));
+                        
+                        // Calculate 80% of screen size
+                        var screenWidth = bottomRight.X - topLeft.X;
+                        var screenHeight = bottomRight.Y - topLeft.Y;
+                        var targetWidth = screenWidth * 0.8;
+                        var targetHeight = screenHeight * 0.8;
+                        
+                        // Center the window on the screen
+                        var targetLeft = topLeft.X + (screenWidth - targetWidth) / 2;
+                        var targetTop = topLeft.Y + (screenHeight - targetHeight) / 2;
+                        
+                        System.Diagnostics.Debug.WriteLine($"Restoring to 80% - Width: {targetWidth}, Height: {targetHeight}, Left: {targetLeft}, Top: {targetTop}");
+                        
+                        // Set to normal state first
+                        WindowState = WindowState.Normal;
+                        
+                        // Then directly set the size and position
+                        this.Left = targetLeft;
+                        this.Top = targetTop;
+                        this.Width = targetWidth;
+                        this.Height = targetHeight;
+                        
+                        // Store these dimensions for future use
+                        _originalLeft = targetLeft;
+                        _originalTop = targetTop;
+                        _originalWidth = targetWidth;
+                        _originalHeight = targetHeight;
+                        _hasStoredDimensions = true;
+                    }
+                }
+                else
+                {
+                    // Fallback if GetMonitorInfo fails
+                    WindowState = WindowState.Normal;
+                    var screenWidth = SystemParameters.WorkArea.Width;
+                    var screenHeight = SystemParameters.WorkArea.Height;
+                    this.Width = screenWidth * 0.8;
+                    this.Height = screenHeight * 0.8;
+                    this.Left = (screenWidth - this.Width) / 2 + SystemParameters.WorkArea.Left;
+                    this.Top = (screenHeight - this.Height) / 2 + SystemParameters.WorkArea.Top;
+                }
             }
             else
             {
                 // Store current dimensions before maximizing
                 StoreCurrentDimensions();
                 WindowState = WindowState.Maximized;
-                // Note: Icon will be updated by MainWindow_StateChanged event
             }
         }
 
