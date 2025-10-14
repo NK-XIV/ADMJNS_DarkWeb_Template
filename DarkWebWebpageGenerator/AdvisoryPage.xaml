@@ -453,7 +453,7 @@
                                         <!-- Right side: Section control buttons with same styling as content buttons -->
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0,0,0">
                                             <Button Content="Move Up" 
-                                                    Padding="8,4" 
+                                                    Padding="16,4" 
                                                     Margin="0,0,5,0"
                                                     Height="28"
                                                     Background="#484B51"
@@ -463,7 +463,7 @@
                                                     Click="MoveSectionUpButton_Click"
                                                     ToolTip="Move section up"/>
                                             <Button Content="Move Down" 
-                                                    Padding="8,4" 
+                                                    Padding="16,4" 
                                                     Margin="0,0,5,0"
                                                     Height="28"
                                                     Background="#484B51"
@@ -477,7 +477,7 @@
                                                     Foreground="#FFFFFF" 
                                                     BorderThickness="1"
                                                     BorderBrush="#C0392B"
-                                                    Padding="8,4" 
+                                                    Padding="16,4" 
                                                     Height="28" 
                                                     Click="DeleteSectionButton_Click"
                                                     ToolTip="Delete this section"/>
@@ -490,7 +490,7 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                             <Button Content="Add Content"
                                                     Click="AddContentButton_Click"
-                                                    Padding="10,4"
+                                                    Padding="16,4"
                                                     Margin="0,0,10,0"
                                                     Background="#4CAF50"
                                                     Foreground="#FFFFFF"
@@ -521,7 +521,7 @@
                                             </Button>
                                             <Button Content="Add Sub Heading"
                                                     Click="AddSubHeadingButton_Click"
-                                                    Padding="10,4"
+                                                    Padding="16,4"
                                                     Margin="0,0,10,0"
                                                     Background="#FF9800"
                                                     Foreground="#FFFFFF"
@@ -552,7 +552,7 @@
                                             </Button>
                                             <Button Content="Add Table"
                                                     Click="AddTableButton_Click"
-                                                    Padding="10,4"
+                                                    Padding="16,4"
                                                     Background="#9C27B0"
                                                     Foreground="#FFFFFF"
                                                     BorderThickness="0"
@@ -806,7 +806,7 @@
                                                             <!-- Content Item controls -->
                                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,0">
                                                                 <Button Content="Move Up" 
-                                                                        Padding="8,4" 
+                                                                        Padding="16,4" 
                                                                         Margin="0,0,5,0"
                                                                         Height="28"
                                                                         Background="#484B51"
@@ -815,7 +815,7 @@
                                                                         BorderThickness="1"
                                                                         Click="MoveContentUpButton_Click"/>
                                                                 <Button Content="Move Down" 
-                                                                        Padding="8,4" 
+                                                                        Padding="16,4" 
                                                                         Margin="0,0,5,0"
                                                                         Height="28"
                                                                         Background="#484B51"
@@ -828,7 +828,7 @@
                                                                         Foreground="#FFFFFF" 
                                                                         BorderThickness="1"
                                                                         BorderBrush="#C0392B"
-                                                                        Padding="8,4" 
+                                                                        Padding="16,4" 
                                                                         Height="28" 
                                                                         Click="DeleteContentButton_Click"/>
                                                             </StackPanel>
