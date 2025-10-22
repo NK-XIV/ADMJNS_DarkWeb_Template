@@ -375,6 +375,8 @@ main {
     height: 150px;
     object-fit: cover;
     background: #9c9c9c;
+    margin-left: 0.4rem;
+    margin-right: 0.4rem;
     flex-shrink: 0;
 }
 
@@ -390,6 +392,7 @@ main {
     height: 150px;
     background: #c2d9ff;
     border-left: 3px solid #225CC7;
+    margin-right: 0.4rem;
     color: #225CC7;
     font-weight: 500;
     cursor: pointer;

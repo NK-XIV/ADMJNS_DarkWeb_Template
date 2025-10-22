@@ -154,7 +154,11 @@ namespace DarkWebWebpageGenerator
                 // --- Prepare assets folders ---
                 string imagesFolder = Path.Combine(tempDir, "images");
                 Directory.CreateDirectory(imagesFolder);
-                bool fallbackCopied = false; // Tracks NoImage.png usage
+                    
+                string fallbackSrc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
+                string fallbackDest = Path.Combine(imagesFolder, "NoImage.png");
+                if (File.Exists(fallbackSrc))
+                    File.Copy(fallbackSrc, fallbackDest, true);
 
                 bool includeBanner = AddBannerCheckBox.IsChecked == true;
 
@@ -186,15 +190,7 @@ namespace DarkWebWebpageGenerator
                     }
                     else
                     {
-                        // --- Copy fallback image once if needed ---
-                        if (!fallbackCopied)
-                        {
-                            string fallbackSrc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "NoImage.png");
-                            string fallbackDest = Path.Combine(imagesFolder, "NoImage.png");
-                            if (File.Exists(fallbackSrc))
-                                File.Copy(fallbackSrc, fallbackDest, true);
-                            fallbackCopied = true;
-                        }
+                        // --- Copy fallback image ---
                         imagePath = "images/NoImage.png";
                     }
 
