@@ -875,42 +875,6 @@ namespace DarkWebWebpageGenerator
             ForumDataManager.RefreshAllValidation();
         }
 
-        // Post event handlers
-        private void MoveUpButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var post = (ForumPost)button.DataContext;
-            var index = ForumDataManager.Posts.IndexOf(post);
-            if (index > 0)
-            {
-                ForumDataManager.Posts.Move(index, index - 1);
-                ForumDataManager.UpdatePostPositions();
-                ForumDataManager.RefreshAllValidation();
-            }
-        }
-
-        private void MoveDownButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var post = (ForumPost)button.DataContext;
-            var index = ForumDataManager.Posts.IndexOf(post);
-            if (index < ForumDataManager.Posts.Count - 1)
-            {
-                ForumDataManager.Posts.Move(index, index + 1);
-                ForumDataManager.UpdatePostPositions();
-                ForumDataManager.RefreshAllValidation();
-            }
-        }
-
-        private void DeleteButton_Click(object sender, RoutedEventArgs e)
-        {
-            var button = (System.Windows.Controls.Button)sender;
-            var post = (ForumPost)button.DataContext;
-            ForumDataManager.Posts.Remove(post);
-            ForumDataManager.UpdatePostPositions();
-            ForumDataManager.RefreshAllValidation();
-        }
-
         // Tag event handlers
         private void CreateTagButton_Click(object sender, RoutedEventArgs e)
         {
