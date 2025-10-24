@@ -26,23 +26,23 @@ namespace DarkWebWebpageGenerator
                 string templatePath = Path.Combine("Templates", "forumtemplate.html");
                 string htmlTemplate = File.ReadAllText(templatePath, Encoding.UTF8);
 
-                // Protect HTML comments by temporarily replacing them with placeholders
-                var (htmlWithoutComments, commentPlaceholders) = ProtectHtmlComments(htmlTemplate);
+                // Protect placeholder sections by temporarily replacing them with markers
+                var (htmlWithProtectedPlaceholders, placeholderMap) = ProtectPlaceholderSections(htmlTemplate);
 
                 // Replace navigation items
-                htmlWithoutComments = ReplaceNavigationItems(htmlWithoutComments);
+                htmlWithProtectedPlaceholders = ReplaceNavigationItems(htmlWithProtectedPlaceholders);
 
                 // Replace the main post content
-                htmlWithoutComments = ReplacePostContent(htmlWithoutComments);
+                htmlWithProtectedPlaceholders = ReplacePostContent(htmlWithProtectedPlaceholders);
 
                 // Replace comments/replies
-                htmlWithoutComments = ReplaceComments(htmlWithoutComments);
+                htmlWithProtectedPlaceholders = ReplaceComments(htmlWithProtectedPlaceholders);
 
                 // Add Advisory-style exercise banners (top and bottom)
-                htmlWithoutComments = AddAdvisoryStyleExerciseBanners(htmlWithoutComments);
+                htmlWithProtectedPlaceholders = AddAdvisoryStyleExerciseBanners(htmlWithProtectedPlaceholders);
 
-                // Restore original HTML comments
-                string finalHtml = RestoreHtmlComments(htmlWithoutComments, commentPlaceholders);
+                // Restore placeholder sections
+                string finalHtml = RestorePlaceholderSections(htmlWithProtectedPlaceholders, placeholderMap);
 
                 return finalHtml;
             }
@@ -54,36 +54,48 @@ namespace DarkWebWebpageGenerator
         }
 
         /// <summary>
-        /// Temporarily replaces HTML comments with unique placeholders to prevent regex operations inside comments
+        /// Protects {PLACEHOLDER} sections by temporarily replacing them with unique markers,
+        /// so they are ignored during regex operations but preserved in the final output
         /// </summary>
-        /// <param name="html">HTML content with comments</param>
-        /// <returns>Tuple of HTML with placeholders and the comment mapping</returns>
-        private static (string html, Dictionary<string, string> placeholders) ProtectHtmlComments(string html)
+        /// <param name="html">HTML content with {PLACEHOLDER} sections</param>
+        /// <returns>Tuple of HTML with protected placeholders and the mapping for restoration</returns>
+        private static (string html, Dictionary<string, string> placeholderMap) ProtectPlaceholderSections(string html)
         {
-            var placeholders = new Dictionary<string, string>();
-            int commentIndex = 0;
+            var placeholderMap = new Dictionary<string, string>();
+            int placeholderIndex = 0;
 
-            // Replace HTML comments with unique placeholders
-            string result = Regex.Replace(html, @"<!--(.*?)-->", match =>
+            // Pattern to match content between {PLACEHOLDER} tags (including the tags and everything between them)
+            string pattern = @"<!---\s*\{PLACEHOLDER\}.*?\{PLACEHOLDER\}\s*--->";
+            
+            string result = Regex.Replace(html, pattern, match =>
             {
-                string placeholder = $"__HTML_COMMENT_PLACEHOLDER_{commentIndex++}__";
-                placeholders[placeholder] = match.Value;
-                return placeholder;
-            }, RegexOptions.Singleline);
+                string marker = $"__PROTECTED_PLACEHOLDER_{placeholderIndex++}__";
+                placeholderMap[marker] = match.Value;
+                return marker;
+            }, RegexOptions.Singleline | RegexOptions.IgnoreCase);
 
-            return (result, placeholders);
+            // Also handle cases where the placeholder tags might not be in comments
+            pattern = @"\{PLACEHOLDER\}.*?\{PLACEHOLDER\}";
+            result = Regex.Replace(result, pattern, match =>
+            {
+                string marker = $"__PROTECTED_PLACEHOLDER_{placeholderIndex++}__";
+                placeholderMap[marker] = match.Value;
+                return marker;
+            }, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+
+            return (result, placeholderMap);
         }
 
         /// <summary>
-        /// Restores HTML comments from placeholders
+        /// Restores the original placeholder sections from the protection markers
         /// </summary>
-        /// <param name="html">HTML content with placeholders</param>
-        /// <param name="placeholders">Mapping of placeholders to original comments</param>
-        /// <returns>HTML with original comments restored</returns>
-        private static string RestoreHtmlComments(string html, Dictionary<string, string> placeholders)
+        /// <param name="html">HTML content with protection markers</param>
+        /// <param name="placeholderMap">Mapping of markers to original placeholder content</param>
+        /// <returns>HTML with original placeholder sections restored</returns>
+        private static string RestorePlaceholderSections(string html, Dictionary<string, string> placeholderMap)
         {
             string result = html;
-            foreach (var kvp in placeholders)
+            foreach (var kvp in placeholderMap)
             {
                 result = result.Replace(kvp.Key, kvp.Value);
             }
@@ -311,11 +323,10 @@ namespace DarkWebWebpageGenerator
                     </div>
                 </div>";
 
-            // Look for the author paragraph and timestamp span, and replace both with unified header structure
-            string pattern = @"(<p\s+class=[""']author[""']>Posted\s+by\s+<strong>)(.*?)(</strong></p><span\s+class=[""']timestamp[""']>)(.*?)(</span>)";
-            string replacement = postHeaderHtml;
+            // Look for the existing post-header structure and replace it
+            string pattern = @"<div\s+class=[""']post-header[""']>.*?</div>\s*</div>";
             
-            return Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            return Regex.Replace(htmlTemplate, pattern, postHeaderHtml, RegexOptions.Singleline | RegexOptions.IgnoreCase);
         }
 
         /// <summary>
@@ -328,30 +339,27 @@ namespace DarkWebWebpageGenerator
 
             // Build content with image if available
             var contentBuilder = new StringBuilder();
-            contentBuilder.Append($"<p class=\"post-content\">{content.Trim()}</p>");
+            contentBuilder.Append($"{content.Trim()}");
             
+            string contentHtml = contentBuilder.ToString();
+
+            // Look for the post-content paragraph and replace its content
+            string pattern = @"(<p\s+class=[""']post-content[""'][^>]*>)(.*?)(</p>)";
+            string replacement = "$1" + contentHtml + "$3";
+            
+            htmlTemplate = Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+
+            // Add image after the post content if available
             if (image != null && !string.IsNullOrEmpty(imageFileName))
             {
-                contentBuilder.AppendLine();
-                contentBuilder.AppendLine($"<img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">");
-            }
-
-            // Look for the content paragraph and replace it
-            // Updated pattern to work with the new post header structure
-            string pattern = @"(</div>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
-            // Fallback pattern for original structure without profile pictures
-            string fallbackPattern = @"(</span>\s*</p>\s*<p>)(.*?)(</p>\s*<div\s+class=[""']tags[""']>)";
-            
-            string replacement = "$1" + contentBuilder.ToString() + "$3";
-            
-            // Try the new pattern first, then fall back to the original
-            var result = Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
-            if (result == htmlTemplate) // No replacement occurred
-            {
-                result = Regex.Replace(htmlTemplate, fallbackPattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                string imageHtml = $"\n                <img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">";
+                // Insert the image after the post-content paragraph
+                string imagePattern = @"(</p>\s*)(</div>\s*<div\s+class=[""']tags[""'])";
+                string imageReplacement = "$1" + imageHtml + "\n$2";
+                htmlTemplate = Regex.Replace(htmlTemplate, imagePattern, imageReplacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
             }
             
-            return result;
+            return htmlTemplate;
         }
 
         /// <summary>
@@ -442,8 +450,8 @@ namespace DarkWebWebpageGenerator
                     }
 
                     commentsBuilder.AppendLine($@"
-            <section class=""reply-box"">
-{commentContentBuilder}            </section>");
+                <section class=""reply-box"">
+{commentContentBuilder}                </section>");
                 }
             }
 
