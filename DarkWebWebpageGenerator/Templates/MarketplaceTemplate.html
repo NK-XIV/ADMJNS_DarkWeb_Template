@@ -167,26 +167,28 @@
                          To add new listings manually:
                          -----------------------------------
                          <div class='product-row'
-                              data-category='Illicit Goods'
-                              data-subcategory='Other'
-                              data-description='Description of item'>
-                              <img src='images/Card.png' alt='Event Code' class='product-img'>
+                              data-category='<==Category==>'
+                              data-subcategory='<==Sub-Category==>'
+                              data-description='<==Description==>'>
+                              <img src='<==image path==>' alt='<==alt text==>' class='product-img'>
                               <div class='product-info'>
-                                  <h3 class='item-name'>Shiny Miraidon or Koraidon Distribution event Code</h3>
-                                  <p><strong>Seller:</strong> MechaDeakin</p>
-                                  <p><strong>From:</strong> Australia | <strong>To:</strong> Australia</p>
-                                  <p><strong>Category:</strong> Illicit Goods</p>
+                                  <h3 class='item-name'><==Item name==></h3>
+                                  <p><strong>Seller:</strong> <==Seller==></p>
+                                  <p><strong>From:</strong> <==shipping from==> | <strong>To:</strong> <==shipping to==></p>
+                                  <p><strong>Category:</strong> <==Category==></p>
                               </div>
-                              <button class='buy-btn' data-price='0.01 BTC'>Buy Now</button>
+                              <button class='buy-btn' data-price='<==item price==> BTC'>Buy Now</button>
                          </div>
 
                          Notes:
+                         - items enclosed in <==X==> need to be changed to crreate a new listing
                          - 'data-category' → must match an existing category name.
                          - 'data-subcategory' → must match a subcategory under that category.
                          - 'data-description' → free-form text for product details.
                          - Use 'images/NoImage.png' if no image is available.
                          - Auto-generated fields (seller/from/to) are flexible.
                     -->
+
                     <!-- {{LISTINGS}} -->
                 </div>
             </section>
