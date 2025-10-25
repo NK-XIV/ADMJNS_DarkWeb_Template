@@ -221,12 +221,14 @@ document.querySelectorAll(".product-info").forEach(info => {
     });
 });
 
-// Open modal when clicking main "Buy Now" button
+// Trigger alert directly when clicking main "Buy Now" button
 document.querySelectorAll(".buy-btn").forEach(btn => {
     btn.addEventListener("click", e => {
-        e.stopPropagation(); // Prevent product-info click firing
+        e.stopPropagation();
         const parent = btn.closest(".product-row");
-        openProductModal(parent);
+        const title = parent.querySelector(".item-name")?.textContent || "Unknown Item";
+        const price = btn.getAttribute("data-price") || "";
+        alert(`Purchase initiated for ${title} at ${price}.`);
     });
 });
 
@@ -234,7 +236,7 @@ document.querySelectorAll(".buy-btn").forEach(btn => {
 // MODAL CLOSE HANDLING
 // ============================================================
 
-// Close via the “X” button
+// Close via the X button
 closeBtn.addEventListener("click", () => modal.style.display = "none");
 
 // Close when clicking outside the modal content
@@ -246,7 +248,7 @@ window.addEventListener("click", (e) => {
 // BUY NOW ACTION INSIDE MODAL
 // ============================================================
 
-// Displays alert for now — could be replaced by checkout flow
+// Displays alert for now could be replaced by "checkout flow"
 modalBuyBtn.addEventListener("click", () => {
     if (currentProduct) {
         alert(`Purchase initiated for ${currentProduct.title} at ${currentProduct.price}.`);

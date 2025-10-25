@@ -386,6 +386,13 @@ main {
     min-width: 0;
 }
 
+
+
+    .product-info .item-name:hover {
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
 /* Buy button (right side) */
 .buy-btn {
     flex: 0 0 170px;
