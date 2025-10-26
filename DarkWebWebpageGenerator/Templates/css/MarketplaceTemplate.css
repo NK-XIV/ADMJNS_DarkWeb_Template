@@ -386,8 +386,6 @@ main {
     min-width: 0;
 }
 
-
-
     .product-info .item-name:hover {
         text-decoration: underline;
         cursor: pointer;
