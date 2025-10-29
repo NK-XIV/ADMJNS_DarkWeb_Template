@@ -322,7 +322,7 @@
                                           MinWidth="{TemplateBinding ActualWidth}"
                                           MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                         <Border x:Name="DropDownBorder"
-                                                Background="#484B51"
+                                                Background="#2C2F33"
                                                 BorderBrush="#7289DA"
                                                 BorderThickness="1"
                                                 CornerRadius="4"/>
@@ -454,17 +454,9 @@
                                                    Margin="0,8,10,0"/>
 
                                     <TextBox Grid.Column="1"
-                                                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                                 Background="#484B51"
-                                                 Foreground="#FFFFFF"
-                                                 BorderBrush="#7289DA"
-                                                 BorderThickness="1"
-                                                 Padding="8"
-                                                 FontSize="14"
-                                                 TextWrapping="Wrap"
-                                                 AcceptsReturn="True"
-                                                 VerticalScrollBarVisibility="Auto"/>
+                                                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=true}"
+                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"
+                                                 Background="#484B51" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
                                 </Grid>
 
                                 <!-- Profile Picture Upload Section for Posts -->
@@ -574,7 +566,7 @@
                                                     Foreground="White"
                                                     BorderThickness="0"
                                                     ToolTip="Upload an image to include with this post"/>
-                                        <!-- Image preview - exactly like marketplace (no converter) -->
+                                        <!-- Image preview - exactly like marketplace - no converter needed -->
                                         <Image Source="{Binding Image}" 
                                                    Width="120" 
                                                    Height="90" 
@@ -619,13 +611,10 @@
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="#" Foreground="#AAA" VerticalAlignment="Center" Margin="0,0,2,0"/>
                                                     <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                                                 Width="80" Margin="0,0,4,0"
-                                                                 Background="Transparent"
-                                                                 BorderThickness="0"
-                                                                 Foreground="White"
-                                                                 FontSize="11"
-                                                                 ToolTip="Tag text"/>
+                                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                                             Width="80" Margin="0,0,4,0"
+                                                             Background="#484B51" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="11" CaretBrush="White"
+                                                             ToolTip="Tag text"/>
                                                     <Button Content="&lt;"
                                                                 Click="TagMoveUpButton_Click"
                                                                 Background="Transparent"
@@ -703,8 +692,8 @@
 
                                     <TextBlock Text="Username:" Foreground="White"/>
                                     <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"/>
-
+                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"
+                                             Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
                                     <!-- Profile Picture Upload Section for Comments -->
                                     <TextBlock Text="Profile Picture:" Foreground="White"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
@@ -732,23 +721,27 @@
 
                                     <TextBlock Text="Date &amp; Time:" Foreground="White"/>
                                     <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
-                                            Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"/>
+                                            Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"
+                                            Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14"/>
 
                                     
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
                                         <ComboBox SelectedItem="{Binding SelectedHourString}"
                                                   ItemsSource="{StaticResource HoursArray}"
-                                                  Width="70" Margin="0,0,5,0"/>
+                                                  Width="70" Margin="0,0,5,0"
+                                                  Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8,6" FontSize="14"/>
                                         <TextBlock Text=":" Foreground="White" VerticalAlignment="Center" Margin="0,0,5,0"/>
                                         <ComboBox SelectedItem="{Binding SelectedMinuteString}"
                                                   ItemsSource="{StaticResource MinutesArray}"
-                                                  Width="70"/>
+                                                  Width="70"
+                                                  Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8,6" FontSize="14"/>
                                         <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                     </StackPanel>
                                     <TextBlock Text="Content:" Foreground="White"/>
                                     <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                             Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,2,0,6"/>
+                                             Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,2,0,6"
+                                             Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
                                     <!-- Image Upload Section for Comments -->
                                     <TextBlock Text="Image:" Foreground="White"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
@@ -824,8 +817,9 @@
                                         <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                                  Validation.ErrorTemplate="{StaticResource ValidationTemplate}" 
                                                  Margin="0,2,0,8" Width="200" HorizontalAlignment="Left"
-                                                 ToolTip="Navigation item title (e.g., Home, Forum, Marketplace)"/>
-
+                                                 ToolTip="Navigation item title (e.g., Home, Forum, Marketplace)"
+                                                 Background="#2C2F33"
+                                                 Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
                                         <!-- Navigation Item Footer buttons -->
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                                             <Button Content="Move Up" Padding="16,4" Margin="0,0,10,0"
