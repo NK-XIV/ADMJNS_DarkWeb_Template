@@ -352,25 +352,26 @@ namespace DarkWebWebpageGenerator
             // Build content with image if available
             var contentBuilder = new StringBuilder();
             contentBuilder.Append($"{content.Trim()}");
-            
+  
             string contentHtml = contentBuilder.ToString();
 
-            // Look for the post-content paragraph and replace its content
+ // Look for the post-content paragraph and replace its content
             string pattern = @"(<p\s+class=[""']post-content[""'][^>]*>)(.*?)(</p>)";
-            string replacement = "$1" + contentHtml + "$3";
+        string replacement = "$1" + contentHtml + "$3";
             
-            htmlTemplate = Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+     htmlTemplate = Regex.Replace(htmlTemplate, pattern, replacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
 
-            // Add image after the post content if available
+     // Add image after the post content if available
             if (image != null && !string.IsNullOrEmpty(imageFileName))
             {
-                string imageHtml = $"\n                <img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">";
-                // Insert the image after the post-content paragraph
-                string imagePattern = @"(</p>\s*)(</div>\s*<div\s+class=[""']tags[""'])";
-                string imageReplacement = "$1" + imageHtml + "\n$2";
+    string imageHtml = $"\n     <img src=\"images/{imageFileName}\" alt=\"Post Image\" class=\"post-image\">";
+       // Insert the image after the post-content paragraph and before the tags div
+            // Fixed pattern to match actual template structure: </p> followed directly by <div class="tags">
+        string imagePattern = @"(</p>\s*)(<div\s+class=[""']tags[""'])";
+         string imageReplacement = "$1" + imageHtml + "\n\n        $2";
                 htmlTemplate = Regex.Replace(htmlTemplate, imagePattern, imageReplacement, RegexOptions.Singleline | RegexOptions.IgnoreCase);
-            }
-            
+   }
+        
             return htmlTemplate;
         }
 
