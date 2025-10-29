@@ -191,10 +191,7 @@ namespace DarkWebWebpageGenerator
                         {
                             bitmap = ResizeImage(bitmap, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
                         }
-                        else
-                        {
-                            return; // User chose not to resize
-                        }
+                        // If user chooses No, still use the original bitmap
                     }
 
                     post.Image = bitmap;
@@ -242,10 +239,7 @@ namespace DarkWebWebpageGenerator
                         {
                             bitmap = ResizeImage(bitmap, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
                         }
-                        else
-                        {
-                            return; // User chose not to resize
-                        }
+                        // If user chooses No, still use the original bitmap
                     }
 
                     comment.Image = bitmap;
