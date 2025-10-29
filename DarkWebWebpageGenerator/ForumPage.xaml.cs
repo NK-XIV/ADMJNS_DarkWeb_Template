@@ -83,6 +83,9 @@ namespace DarkWebWebpageGenerator
 
             // Notify when Comments collection changes
             ForumDataManager.Comments.CollectionChanged += (s, e) => OnPropertyChanged(nameof(CommentsVisibility));
+
+            // Notify when Navigation items collection changes
+            ForumDataManager.NavigationItems.CollectionChanged += (s, e) => OnPropertyChanged(nameof(NavigationVisibility));
         }
 
         private void UploadPostProfilePicture(ForumPost post)
@@ -950,6 +953,7 @@ namespace DarkWebWebpageGenerator
         }
 
         public Visibility CommentsVisibility => ForumDataManager.Comments.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility NavigationVisibility => ForumDataManager.NavigationItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>
         /// Relay command implementation for image upload commands
