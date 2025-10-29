@@ -319,96 +319,245 @@
                 <!-- Template for each individual listing card -->
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#313544"
-                                CornerRadius="8"
-                                Padding="12"
-                                Margin="12"
-                                BorderBrush="#3A3F45"
+                        <Border Background="#484B51"
+                                CornerRadius="6"
+                                Padding="15"
+                                Margin="15,15,15,15"
+                                BorderBrush="#7289DA"
                                 BorderThickness="1"
-                                MinWidth="320" MaxWidth="500">
+                                MinWidth="380" MaxWidth="500">
 
                             <!-- Listing content -->
                             <StackPanel>
-                                <TextBlock Text="Listing"
-                                           FontWeight="Bold"
-                                           Foreground="White"
-                                           FontSize="14"
-                                           Margin="0,0,0,8"/>
+                                <Grid Margin="0,0,0,20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Listing"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Item Title -->
-                                <TextBlock Text="Item Title:" Foreground="White"/>
-                                <TextBox Text="{Binding ItemTitle, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,8"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Item Title:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <TextBox Grid.Column="1"
+                                               Text="{Binding ItemTitle, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                               Validation.ErrorTemplate="{StaticResource ValidationTemplate}" 
+                                               Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Image Upload -->
-                                <TextBlock Text="Image Upload:" Foreground="White"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Content="Choose File"
-                                            Command="{Binding DataContext.UploadImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                            CommandParameter="{Binding}"
-                                            Margin="0,2,8,2" Width="100"/>
-                                    <Image Source="{Binding Image}" Width="60" Height="60" Margin="8,0,0,0"/>
-                                </StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Image Upload:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="Choose File"
+                                                Command="{Binding DataContext.UploadImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Margin="0,8,10,0" 
+                                                Width="100"/>
+                                        <Image Source="{Binding Image}" Width="60" Height="60" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                </Grid>
 
                                 <!-- Category -->
-                                <TextBlock Text="Category:" Foreground="White"/>
-                                <ComboBox ItemsSource="{Binding DataContext.CategoryMap.Keys, RelativeSource={RelativeSource AncestorType=Page}}"
-                                          SelectedItem="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
-                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                          Width="250" Margin="0,2,0,8"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Category:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding DataContext.CategoryMap.Keys, RelativeSource={RelativeSource AncestorType=Page}}"
+                                              SelectedItem="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                              Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Sub-Category -->
-                                <TextBlock Text="Sub-Category:" Foreground="White"/>
-                                <ComboBox ItemsSource="{Binding SubCategories}"
-                                          SelectedItem="{Binding SubCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
-                                          Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                          ToolTip="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"
-                                          Width="250" Margin="0,2,0,8"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Sub-Category:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding SubCategories}"
+                                              SelectedItem="{Binding SubCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                              ToolTip="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}" 
+                                              Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Price -->
-                                <TextBlock Text="Price (BTC):" Foreground="White"/>
-                                <TextBox Width="120" Validation.ErrorTemplate="{StaticResource ValidationTemplate}">
-                                    <TextBox.Text>
-                                        <Binding Path="Price"
-                                                 UpdateSourceTrigger="PropertyChanged"
-                                                 ValidatesOnDataErrors="True"
-                                                 ValidatesOnExceptions="True">
-                                            <Binding.ValidationRules>
-                                                <local:DecimalValidationRule AllowNegative="False"/>
-                                            </Binding.ValidationRules>
-                                        </Binding>
-                                    </TextBox.Text>
-                                </TextBox>
-
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Price (BTC):"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,8,10,0">
+                                        <TextBox.Text>
+                                            <Binding Path="Price"
+                                                     UpdateSourceTrigger="PropertyChanged"
+                                                     ValidatesOnDataErrors="True"
+                                                     ValidatesOnExceptions="True">
+                                                <Binding.ValidationRules>
+                                                    <local:DecimalValidationRule AllowNegative="False"/>
+                                                </Binding.ValidationRules>
+                                            </Binding>
+                                        </TextBox.Text>
+                                    </TextBox>
+                                </Grid>
+                                
                                 <!-- Description -->
-                                <TextBlock Text="Description:" Foreground="White"/>
-                                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                         Height="40" TextWrapping="Wrap"/>
+                                <StackPanel Margin="0,0,0,20">
+                                    <TextBlock Text="Description:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,8"/>
+                                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                             Background="#484B51"
+                                             Foreground="#FFFFFF"
+                                             BorderBrush="#7289DA"
+                                             BorderThickness="1"
+                                             Padding="8"
+                                             FontSize="14"
+                                             Height="40"
+                                             TextWrapping="Wrap"/>
+                                </StackPanel>
 
                                 <!-- Seller -->
-                                <TextBlock Text="Seller Name:" Foreground="White"/>
-                                <TextBox Text="{Binding SellerName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Width="200"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Seller Name:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding SellerName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                             Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Shipping From -->
-                                <TextBlock Text="Ships From (Country):" Foreground="White"/>
-                                <TextBox Text="{Binding SourceCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Width="200"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Ships From (Country):"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding SourceCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                             Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Shipping To -->
-                                <TextBlock Text="Ships To (Country):" Foreground="White"/>
-                                <TextBox Text="{Binding DestinationCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                         Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Width="200"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Ships To (Country):"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,8,10,0"/>
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding DestinationCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                             Margin="0,8,10,0"/>
+                                </Grid>
 
                                 <!-- Footer buttons for reordering or deleting the listing -->
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                                    <Button Content="Move Up" Padding="16,4" Margin="0,0,10,0"
-                                            Height="28" Click="MoveUpButton_Click"/>
-                                    <Button Content="Move Down" Padding="16,4" Margin="0,0,10,0"
-                                            Height="28" Click="MoveDownButton_Click"/>
-                                    <Button Content="Delete" Background="#E55353" Foreground="White" BorderThickness="0"
-                                            Padding="16,4" Height="28" Click="DeleteButton_Click"/>
+                                    <Button Content="Move Up" 
+                                            Padding="16,4" 
+                                            Margin="0,0,5,0"
+                                            Height="28"
+                                            Background="#484B51"
+                                            Foreground="#FFFFFF"
+                                            BorderBrush="#7289DA"
+                                            BorderThickness="1"
+                                            Click="MoveUpButton_Click"
+                                            ToolTip="Move listing up"/>
+                                    <Button Content="Move Down" 
+                                            Padding="16,4" 
+                                            Margin="0,0,5,0"
+                                            Height="28" 
+                                            Background="#484B51"
+                                            Foreground="#FFFFFF"
+                                            BorderBrush="#7289DA"
+                                            BorderThickness="1"
+                                            Click="MoveDownButton_Click"
+                                            ToolTip="Move listing down"/>
+                                    <Button Content="Delete" 
+                                            Background="#E74C3C" 
+                                            Foreground="#FFFFFF" 
+                                            BorderThickness="1"
+                                            Padding="16,4" 
+                                            Height="28" 
+                                            Click="DeleteButton_Click"
+                                            ToolTip="Delete this listing"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -427,6 +576,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
                 Margin="0,0,20,20"
+                FontSize="16"
                 Padding="16,6"
                 Background="#3887E7"
                 Foreground="White"
