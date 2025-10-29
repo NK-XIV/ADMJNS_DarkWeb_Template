@@ -2,6 +2,7 @@ using Ionic.Zip;
 using Microsoft.VisualBasic;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
@@ -43,7 +44,7 @@ namespace DarkWebWebpageGenerator
     /// <summary>
     /// Interaction logic for ForumPage.xaml
     /// </summary>
-    public partial class ForumPage : Page
+    public partial class ForumPage : Page, INotifyPropertyChanged
     {
         private List<string> _lastValidationErrors = new List<string>();
 
@@ -59,6 +60,8 @@ namespace DarkWebWebpageGenerator
         public ICommand UploadCommentImageCommand { get; }
         public ICommand UploadPostProfilePictureCommand { get; }
         public ICommand UploadCommentProfilePictureCommand { get; }
+
+        public ObservableCollection<ForumComment> Comments { get; } = new ObservableCollection<ForumComment>();
 
         public ForumPage()
         {
@@ -77,6 +80,9 @@ namespace DarkWebWebpageGenerator
 
             // Set data context for command binding
             this.DataContext = this;
+
+            // Notify when Comments collection changes
+            ForumDataManager.Comments.CollectionChanged += (s, e) => OnPropertyChanged(nameof(CommentsVisibility));
         }
 
         private void UploadPostProfilePicture(ForumPost post)
@@ -943,6 +949,8 @@ namespace DarkWebWebpageGenerator
             }
         }
 
+        public Visibility CommentsVisibility => ForumDataManager.Comments.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
         /// <summary>
         /// Relay command implementation for image upload commands
         /// </summary>
@@ -960,6 +968,13 @@ namespace DarkWebWebpageGenerator
             public bool CanExecute(object parameter) => _canExecute?.Invoke((T)parameter) ?? true;
             public void Execute(object parameter) => _execute((T)parameter);
             public event EventHandler CanExecuteChanged { add { } remove { } }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

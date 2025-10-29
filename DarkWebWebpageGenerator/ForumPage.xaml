@@ -507,54 +507,35 @@
                                 </Grid>
 
                                 <!-- Date and Time Section for Posts -->
-                                <StackPanel Margin="0,0,0,20">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="130"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
+                                <Grid Margin="0,0,0,20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
    
-                                        <TextBlock Grid.Column="0"
-                                            Text="Date:"
+                                    <TextBlock Grid.Column="0"
+                                               Text="Date &amp; Time:"
                                                Foreground="#F0F0F0"
-                                                     FontSize="14"
-                                                    FontWeight="Bold"
-                                                 VerticalAlignment="Top"
-                                             Margin="0,8,10,0"/>
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Top"
+                                               Margin="0,8,10,0"/>
         
-                                        <DatePicker Grid.Column="1"
-                                                       SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
-                                         Margin="0,2,0,8" 
-                                              Width="150" 
-                                               HorizontalAlignment="Left"/>
-                                    </Grid>
-            
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="130"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-       
-                                        <TextBlock Grid.Column="0"
-                                                  Text="Time:"
-                                       Foreground="#F0F0F0"
-                                      FontSize="14"
-                                      FontWeight="Bold"
-                                            VerticalAlignment="Top"
-                                    Margin="0,8,10,0"/>
-      
-                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,8">
-                                       <ComboBox SelectedItem="{Binding SelectedHourString}"
-                                                ItemsSource="{StaticResource HoursArray}"
-                                       Width="70" Margin="0,0,5,0"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,8">
+                                        <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
+                                                    Margin="0,0,10,0" 
+                                                    Width="150" 
+                                                    HorizontalAlignment="Left"/>
+                                        <ComboBox SelectedItem="{Binding SelectedHourString}"
+                                                  ItemsSource="{StaticResource HoursArray}"
+                                                  Width="70" Margin="0,0,5,0"/>
                                         <TextBlock Text=":" Foreground="White" VerticalAlignment="Center" Margin="0,0,5,0"/>
                                         <ComboBox SelectedItem="{Binding SelectedMinuteString}"
                                                   ItemsSource="{StaticResource MinutesArray}"
-                                       Width="70"/>
-                                       <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                                      </StackPanel>
-                                    </Grid>
-                                </StackPanel>
+                                                  Width="70"/>
+                                        <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </Grid>
 
                                 <StackPanel Margin="0,0,0,20">
                                     <TextBlock Text="Content:"
@@ -701,26 +682,29 @@
                     </Button>
                 </StackPanel>
                 
-                <ItemsControl x:Name="CommentsPanel">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel IsItemsHost="True" Margin="0"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="#484B51"
-                                    CornerRadius="6"
-                                    Padding="10"
-                                    Margin="12,6"
-                                    BorderBrush="#7289DA"
-                                    BorderThickness="1"
-                                    MinWidth="500">
-                                <StackPanel>
+                <Border Background="#484B51"
+                        CornerRadius="6"
+                        Padding="10"
+                        Margin="12,6"
+                        BorderBrush="#7289DA"
+                        BorderThickness="1"
+                        MinWidth="500"
+                        Visibility="{Binding CommentsVisibility}">
+                    <ItemsControl x:Name="CommentsPanel">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel IsItemsHost="True" Margin="0"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,20">
                                     <TextBlock Text="Comment" FontWeight="Bold" Foreground="#B8C5D6" FontSize="12" Margin="0,0,0,6"/>
+
                                     <TextBlock Text="Username:" Foreground="White"/>
                                     <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                              Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"/>
+
                                     <!-- Profile Picture Upload Section for Comments -->
                                     <TextBlock Text="Profile Picture:" Foreground="White"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
@@ -745,10 +729,12 @@
                                                    Stretch="UniformToFill"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="Date:" Foreground="White"/>
+
+                                    <TextBlock Text="Date &amp; Time:" Foreground="White"/>
                                     <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
                                             Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"/>
-                                    <TextBlock Text="Time:" Foreground="White"/>
+
+                                    
                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
                                         <ComboBox SelectedItem="{Binding SelectedHourString}"
                                                   ItemsSource="{StaticResource HoursArray}"
@@ -797,10 +783,10 @@
                                                 ToolTip="Delete this comment"/>
                                     </StackPanel>
                                 </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
 
                 <!-- Navigation Bar Section -->
                 <StackPanel Orientation="Horizontal" Margin="20,20,0,8">
