@@ -18,15 +18,14 @@ namespace DarkWebWebpageGenerator
         {
             try
             {
-                // Load the forum CSS template
-                string cssTemplatePath = Path.Combine("Templates", "css", "forumtemplate.css");
+                // Load the forum CSS template with proper path resolution
+                string appBaseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+                string cssTemplatePath = Path.Combine(appBaseDirectory, "Templates", "css", "forumtemplate.css");
                 
-                // If not found in output directory, try the project source directory
+                // If not found in base directory, try relative path as fallback
                 if (!File.Exists(cssTemplatePath))
                 {
-                    // Get the project root directory (go up from bin\Debug)
-                    string projectRoot = Path.GetDirectoryName(Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory));
-                    cssTemplatePath = Path.Combine(projectRoot, "Templates", "css", "forumtemplate.css");
+                    cssTemplatePath = Path.Combine("Templates", "css", "forumtemplate.css");
                 }
                 
                 string cssTemplate = File.ReadAllText(cssTemplatePath, Encoding.UTF8);
@@ -464,7 +463,7 @@ html {
             string baseCss = $@"{errorComment}
 
 body {{
-    margin: 0;
+  margin: 0;
     font-family: 'Inter', sans-serif;
     background-color: #111;
     color: #ddd;
@@ -479,71 +478,71 @@ pre {{
             // Add banner CSS if requested
             string bannerCss = "";
             if (includeBanner)
-            {
-                bannerCss = GetExerciseBannerCss();
+       {
+        bannerCss = GetExerciseBannerCss();
             }
 
             // Add image styles
             string imageStyles = GetImageStyles();
 
-            // Add profile picture styles
-            string profilePictureStyles = GetProfilePictureStyles();
+    // Add profile picture styles
+       string profilePictureStyles = GetProfilePictureStyles();
 
             string forumStyles = @"/** Basic forum styles */
-header {{
+header {
     background-color: #f46f6f;
     border-bottom: 1px solid #e0e0e0;
     padding: 1.5rem 1rem;
     text-align: center;
-}}
+}
 
-header h1 {{
+header h1 {
     margin: 0;
     font-size: 1.8rem;
     color: #222;
-}}
+}
 
-nav {{
+nav {
     margin-top: 1rem;
     display: flex;
     justify-content: center;
     gap: 1.5rem;
     flex-wrap: wrap;
-}}
+}
 
-nav a {{
+nav a {
     text-decoration: none;
     color: #555;
     font-weight: 500;
     padding: 0.4rem 0.8rem;
     border-radius: 6px;
     transition: background-color 0.2s ease;
-}}
+}
 
 nav a.active,
-nav a:hover {{
+nav a:hover {
     background-color: #ffb7b7;
     color: #000;
-}}
+}
 
-.post-box {{
+.post-box {
     background-color: #fadddd;
     border: 1px solid #ddd;
     border-radius: 12px;
     padding: 1.5rem;
     box-shadow: 0 2px 4px rgba(0,0,0,0.03);
     margin-bottom: 2rem;
-}}
+}
 
-.reply-box {{
+.reply-box {
     background-color: #f8f8f8;
-    border-left: 4px solid #ccc;
+ border-left: 4px solid #ccc;
     border-radius: 10px;
     padding: 1rem;
     margin-top: 2rem;
-}}";
+}";
 
             return baseCss + bannerCss + imageStyles + profilePictureStyles + forumStyles;
-        }
+    }
     }
 }

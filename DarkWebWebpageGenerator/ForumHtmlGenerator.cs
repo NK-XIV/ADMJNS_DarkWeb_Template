@@ -17,13 +17,22 @@ namespace DarkWebWebpageGenerator
         /// <summary>
         /// Generates HTML content for the Forum page using the template file and UI inputs
         /// </summary>
+        /// <param name="includeBanner">Whether to include the exercise banner in the HTML</param>
         /// <returns>Complete HTML content as string</returns>
-        public static string GenerateHtml()
+        public static string GenerateHtml(bool includeBanner = true)
         {
             try
             {
-                // Load the forum template
-                string templatePath = Path.Combine("Templates", "forumtemplate.html");
+                // Load the forum template - fix path resolution for built application
+                string appBaseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+                string templatePath = Path.Combine(appBaseDirectory, "Templates", "forumtemplate.html");
+        
+                // If not found in base directory, try relative path as fallback
+                if (!File.Exists(templatePath))
+                {
+                    templatePath = Path.Combine("Templates", "forumtemplate.html");
+                }
+   
                 string htmlTemplate = File.ReadAllText(templatePath, Encoding.UTF8);
 
                 // Protect placeholder sections by temporarily replacing them with markers
@@ -38,8 +47,11 @@ namespace DarkWebWebpageGenerator
                 // Replace comments/replies
                 htmlWithProtectedPlaceholders = ReplaceComments(htmlWithProtectedPlaceholders);
 
-                // Add Advisory-style exercise banners (top and bottom)
-                htmlWithProtectedPlaceholders = AddAdvisoryStyleExerciseBanners(htmlWithProtectedPlaceholders);
+                // Add Advisory-style exercise banners (top and bottom) only if includeBanner is true
+                if (includeBanner)
+                {
+                    htmlWithProtectedPlaceholders = AddAdvisoryStyleExerciseBanners(htmlWithProtectedPlaceholders);
+                }
 
                 // Restore placeholder sections
                 string finalHtml = RestorePlaceholderSections(htmlWithProtectedPlaceholders, placeholderMap);
@@ -49,7 +61,7 @@ namespace DarkWebWebpageGenerator
             catch (Exception ex)
             {
                 // Fallback to ASCII art if template loading fails
-                return GenerateFallbackHtml($"Error loading template: {ex.Message}");
+                return GenerateFallbackHtml($"Error loading template: {ex.Message}", includeBanner);
             }
         }
 
@@ -530,41 +542,50 @@ namespace DarkWebWebpageGenerator
         /// <summary>
         /// Generates fallback HTML with ASCII art if template loading fails
         /// </summary>
-        private static string GenerateFallbackHtml(string errorMessage)
+        /// <param name="errorMessage">Error message to display</param>
+        /// <param name="includeBanner">Whether to include the exercise banner</param>
+        private static string GenerateFallbackHtml(string errorMessage, bool includeBanner = true)
         {
             // Simple ASCII art to avoid string escaping issues
             string asciiArt = @"
 +---------------------------+
-|        FORUM PAGE         |
-|      TEMPLATE ERROR       |
-|                           |
+|        FORUM PAGE    |
+|   TEMPLATE ERROR     |
+| |
 |       [ ASCII ART ]       |
 +---------------------------+
 ";
 
-            // Define Advisory-style exercise banner HTML with additional warning line
-            string exerciseBanner = @"
+  string bodyClass = includeBanner ? "with-banner" : "";
+   string exerciseBanner = "";
+string bottomBanner = "";
+
+            if (includeBanner)
+     {
+// Define Advisory-style exercise banner HTML with additional warning line
+                exerciseBanner = @"
 <div id='exercise-banner-top'>
     <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
     <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
 </div>";
 
-            string bottomBanner = @"
+         bottomBanner = @"
 <div id='exercise-banner-bottom'>
     <div class='banner-main'>EXERCISE EXERCISE EXERCISE</div>
-    <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
+  <div class='banner-subtitle'>THIS IS NOT A REAL WEBSITE</div>
 </div>";
+   }
 
-            // Create HTML document with Advisory-style exercise banners, ASCII art, CSS link, and JS include
+ // Create HTML document with conditional exercise banners, ASCII art, CSS link, and JS include
             string htmlContent = @"<!DOCTYPE html>
 <html>
 <head>
-    <meta charset='utf-8'>
+ <meta charset='utf-8'>
     <title>Forum ASCII Art</title>
     <link rel='stylesheet' type='text/css' href='css/forumtemplate.css'>
     <script src='js/forumtemplate.js'></script>
 </head>
-<body class='with-banner' style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
+<body class='" + bodyClass + @"' style='background:#111;color:#ddd;font-family:monospace;padding:20px;'>" + 
     exerciseBanner + @"
 <div style='color:#ff0000;'>" + errorMessage + @"</div>
 <pre>" + asciiArt + @"</pre>" +

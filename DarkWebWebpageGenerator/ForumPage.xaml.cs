@@ -418,7 +418,7 @@ namespace DarkWebWebpageGenerator
                 ProcessAndSaveImages(imagesDir);
 
                 // Generate HTML content using the template and UI inputs (AFTER images are processed)
-                string htmlContent = ForumHtmlGenerator.GenerateHtml();
+                string htmlContent = ForumHtmlGenerator.GenerateHtml(includeBanner);
                 
                 // Generate CSS content using the CSS generator with banner toggle
                 string cssContent = ForumCssGenerator.GenerateCss(includeBanner);
