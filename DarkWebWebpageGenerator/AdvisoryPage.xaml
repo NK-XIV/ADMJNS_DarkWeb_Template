@@ -481,7 +481,7 @@
                                                     Click="AddSubHeadingButton_Click"
                                                     Padding="16,4"
                                                     Margin="0,0,10,0"
-                                                    Background="#FF9800"
+                                                    Background="#FF6600"
                                                     Foreground="#FFFFFF"
                                                     BorderThickness="0"
                                                     FontWeight="Bold"
@@ -529,7 +529,7 @@
                                                                 <TextBox Text="{Binding SubHeading, UpdateSourceTrigger=PropertyChanged}"
                                                                          Background="#2C2F33"
                                                                          Foreground="#FFFFFF"
-                                                                         BorderBrush="#FF9800"
+                                                                         BorderBrush="#FF6600"
                                                                          BorderThickness="2"
                                                                          Padding="8"
                                                                          FontSize="14"
@@ -639,9 +639,9 @@
                                                                 </StackPanel.Style>
                                                                 <!-- Formatting Toolbar -->
                                                                 <ToolBar Background="#2C2F33" 
-                                                                         BorderBrush="#7289DA" 
-                                                                         BorderThickness="1"
-                                                                         Margin="0,0,0,5">
+                                                                             BorderBrush="#4CAF50" 
+                                                                             BorderThickness="1"
+                                                                             Margin="0,0,0,5">
                                                                     <ToolBar.Resources>
                                                                         <Style TargetType="Button" x:Key="ToolbarButtonStyle">
                                                                             <Setter Property="Background" Value="#484B51"/>
@@ -657,63 +657,63 @@
                                                                         </Style>
                                                                     </ToolBar.Resources>
                                                                     <Button Content="B" 
-                                                                            FontWeight="Bold" 
-                                                                            Width="30" Height="30"
-                                                                            ToolTip="Bold"
-                                                                            Click="BoldButton_Click"
-                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                                FontWeight="Bold" 
+                                                                                Width="30" Height="30"
+                                                                                ToolTip="Bold"
+                                                                                Click="BoldButton_Click"
+                                                                                Style="{StaticResource ToolbarButtonStyle}"/>
                                                                     <Button Content="I" 
-                                                                            FontStyle="Italic" 
-                                                                            Width="30" Height="30"
-                                                                            ToolTip="Italic"
-                                                                            Click="ItalicButton_Click"
-                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                                FontStyle="Italic" 
+                                                                                Width="30" Height="30"
+                                                                                ToolTip="Italic"
+                                                                                Click="ItalicButton_Click"
+                                                                                Style="{StaticResource ToolbarButtonStyle}"/>
                                                                     <Button Content="U" 
-                                                                            Width="30" Height="30"
-                                                                            ToolTip="Underline"
-                                                                            Click="UnderlineButton_Click"
-                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                                Width="30" Height="30"
+                                                                                ToolTip="Underline"
+                                                                                Click="UnderlineButton_Click"
+                                                                                Style="{StaticResource ToolbarButtonStyle}"/>
                                                                     <Separator Background="#7289DA" Width="2"/>
                                                                     <Button Content="•" 
-                                                                            Width="30" Height="30"
-                                                                            ToolTip="Bullet List"
-                                                                            Click="BulletListButton_Click"
-                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                                Width="30" Height="30"
+                                                                                ToolTip="Bullet List"
+                                                                                Click="BulletListButton_Click"
+                                                                                Style="{StaticResource ToolbarButtonStyle}"/>
                                                                     <Button Content="1." 
-                                                                            Width="30" Height="30"
-                                                                            ToolTip="Numbered List"
-                                                                            Click="NumberListButton_Click"
-                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                                Width="30" Height="30"
+                                                                                ToolTip="Numbered List"
+                                                                                Click="NumberListButton_Click"
+                                                                                Style="{StaticResource ToolbarButtonStyle}"/>
                                                                     <Separator Background="#7289DA" Width="2"/>
                                                                     <Button Content="🔗" 
-                                                                            Width="30" Height="30"
-                                                                            ToolTip="Hyperlink"
-                                                                            Click="HyperlinkButton_Click"
-                                                                            Style="{StaticResource ToolbarButtonStyle}"/>
+                                                                                Width="30" Height="30"
+                                                                                ToolTip="Hyperlink"
+                                                                                Click="HyperlinkButton_Click"
+                                                                                Style="{StaticResource ToolbarButtonStyle}"/>
                                                                 </ToolBar>
 
                                                                 <!-- Rich Text Box -->
                                                                 <RichTextBox x:Name="ContentRichTextBox"
-                                                                             Background="#2C2F33"
-                                                                             Foreground="#FFFFFF"
-                                                                             BorderBrush="#7289DA"
-                                                                             BorderThickness="1"
-                                                                             MinHeight="100"
-                                                                             MaxHeight="200"
-                                                                             VerticalScrollBarVisibility="Auto"
-                                                                             HorizontalScrollBarVisibility="Auto"
-                                                                             AcceptsReturn="True"
-                                                                             AcceptsTab="True"
-                                                                             TextChanged="ContentRichTextBox_TextChanged"
-                                                                             Loaded="ContentRichTextBox_Loaded"
-                                                                             Padding="8"
-                                                                             Block.LineHeight="Auto"
-                                                                             FontFamily="Segoe UI"
-                                                                             FontSize="14">
+                                                                                 Background="#2C2F33"
+                                                                                 Foreground="#FFFFFF"
+                                                                                 BorderBrush="#4CAF50"
+                                                                                 BorderThickness="1"
+                                                                                 MinHeight="100"
+                                                                                 MaxHeight="200"
+                                                                                 VerticalScrollBarVisibility="Auto"
+                                                                                 HorizontalScrollBarVisibility="Auto"
+                                                                                 AcceptsReturn="True"
+                                                                                 AcceptsTab="True"
+                                                                                 TextChanged="ContentRichTextBox_TextChanged"
+                                                                                 Loaded="ContentRichTextBox_Loaded"
+                                                                                 Padding="8"
+                                                                                 Block.LineHeight="Auto"
+                                                                                 FontFamily="Segoe UI"
+                                                                                 FontSize="14">
                                                                     <RichTextBox.Resources>
                                                                         <Style TargetType="ScrollBar">
                                                                             <Setter Property="Background" Value="#484B51"/>
-                                                                            <Setter Property="Foreground" Value="#7289DA"/>
+                                                                            <Setter Property="Foreground" Value="#4CAF50"/>
                                                                         </Style>
                                                                     </RichTextBox.Resources>
                                                                 </RichTextBox>
