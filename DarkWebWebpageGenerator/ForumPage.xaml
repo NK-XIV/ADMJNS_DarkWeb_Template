@@ -402,7 +402,6 @@
                       Style="{StaticResource DarkScrollViewerStyle}">
             <StackPanel>
                 <!-- Posts Section -->
-                <TextBlock Text="Post" FontSize="16" FontWeight="Bold" Foreground="White" Margin="12,0,0,8"/>
                 <ItemsControl x:Name="PostsPanel">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -507,42 +506,55 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <Grid Margin="0,0,0,20">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="130"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="75"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0"
-                                                   Text="Date:"
-                                                   Foreground="#F0F0F0"
-                                                   FontSize="14"
-                                                   FontWeight="Bold"
-                                                   VerticalAlignment="Top"
-                                                   Margin="0,8,10,0"/>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
-                                                        Margin="0,2,0,8" Width="150" HorizontalAlignment="Left"/>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2"
-                                                   Text="Time:"
-                                                   Foreground="#F0F0F0"
-                                                   FontSize="14"
-                                                   FontWeight="Bold"
-                                                   VerticalAlignment="Top"
-                                                   Margin="0,8,10,0"/>
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal">
-                                        <ComboBox SelectedItem="{Binding SelectedHourString}"
-                                                      ItemsSource="{StaticResource HoursArray}"
-                                                      Width="70" Margin="0,0,5,0"/>
+                                <!-- Date and Time Section for Posts -->
+                                <StackPanel Margin="0,0,0,20">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+   
+                                        <TextBlock Grid.Column="0"
+                                            Text="Date:"
+                                               Foreground="#F0F0F0"
+                                                     FontSize="14"
+                                                    FontWeight="Bold"
+                                                 VerticalAlignment="Top"
+                                             Margin="0,8,10,0"/>
+        
+                                        <DatePicker Grid.Column="1"
+                                                       SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
+                                         Margin="0,2,0,8" 
+                                              Width="150" 
+                                               HorizontalAlignment="Left"/>
+                                    </Grid>
+            
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+       
+                                        <TextBlock Grid.Column="0"
+                                                  Text="Time:"
+                                       Foreground="#F0F0F0"
+                                      FontSize="14"
+                                      FontWeight="Bold"
+                                            VerticalAlignment="Top"
+                                    Margin="0,8,10,0"/>
+      
+                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,8">
+                                       <ComboBox SelectedItem="{Binding SelectedHourString}"
+                                                ItemsSource="{StaticResource HoursArray}"
+                                       Width="70" Margin="0,0,5,0"/>
                                         <TextBlock Text=":" Foreground="White" VerticalAlignment="Center" Margin="0,0,5,0"/>
                                         <ComboBox SelectedItem="{Binding SelectedMinuteString}"
-                                                      ItemsSource="{StaticResource MinutesArray}"
-                                                      Width="70"/>
-                                        <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                                    </StackPanel>
-                                </Grid>
+                                                  ItemsSource="{StaticResource MinutesArray}"
+                                       Width="70"/>
+                                       <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                      </StackPanel>
+                                    </Grid>
+                                </StackPanel>
 
                                 <StackPanel Margin="0,0,0,20">
                                     <TextBlock Text="Content:"
