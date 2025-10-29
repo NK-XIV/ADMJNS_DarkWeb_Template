@@ -604,7 +604,7 @@
                                                                                                                             </Condition.Binding>
                                                                                                                         </Condition>
                                                                                                                     </MultiDataTrigger.Conditions>
-                                                                                                                    <Setter Property="BorderBrush" Value="#FF9800"/>
+                                                                                                                    <Setter Property="BorderBrush" Value="#9C27B0"/>
                                                                                                                     <Setter Property="BorderThickness" Value="3"/>
                                                                                                                     <Setter Property="FontWeight" Value="Bold"/>
                                                                                                                     <Setter Property="Background" Value="#5A4F47"/>
@@ -769,6 +769,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
                 Margin="0,0,20,20"
+                FontSize="16"
                 Padding="16,6"
                 Background="#3887E7"
                 Foreground="White"
