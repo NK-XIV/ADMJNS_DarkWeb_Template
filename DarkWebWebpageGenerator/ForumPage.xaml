@@ -411,7 +411,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <Grid Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="130"/>
                                         <ColumnDefinition Width="*"/>
@@ -439,7 +439,7 @@
                                                  VerticalScrollBarVisibility="Auto"/>
                                 </Grid>
 
-                                <Grid Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="130"/>
                                         <ColumnDefinition Width="*"/>
@@ -460,7 +460,7 @@
                                 </Grid>
 
                                 <!-- Profile Picture Upload Section for Posts -->
-                                <Grid Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="130"/>
                                         <ColumnDefinition Width="*"/>
@@ -499,7 +499,7 @@
                                 </Grid>
 
                                 <!-- Date and Time Section for Posts -->
-                                <Grid Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="130"/>
                                         <ColumnDefinition Width="*"/>
@@ -529,7 +529,7 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <StackPanel Margin="0,0,0,20">
+                                <StackPanel Margin="0,0,0,10">
                                     <TextBlock Text="Content:"
                                                    Foreground="#F0F0F0"
                                                    FontSize="14"
@@ -551,7 +551,7 @@
                                 </StackPanel>
 
                                 <!-- Image Upload Section for Posts -->
-                                <StackPanel Margin="0,0,0,20">
+                                <StackPanel Margin="0,0,0,10">
                                     <TextBlock Text="Image(s):"
                                                    Foreground="#F0F0F0"
                                                    FontSize="14"
@@ -576,7 +576,7 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <TextBlock Text="Post Tags:"
                                                    Foreground="#F0F0F0"
                                                    FontSize="14"
@@ -594,7 +594,7 @@
                                                 ToolTip="Add a tag to this post"/>
                                 </StackPanel>
 
-                                <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,0,8">
+                                <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,0,10">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <WrapPanel Orientation="Horizontal"/>
@@ -671,14 +671,7 @@
                     </Button>
                 </StackPanel>
                 
-                <Border Background="#484B51"
-                        CornerRadius="6"
-                        Padding="10"
-                        Margin="12,6"
-                        BorderBrush="#7289DA"
-                        BorderThickness="1"
-                        MinWidth="500"
-                        Visibility="{Binding CommentsVisibility}">
+                
                     <ItemsControl x:Name="CommentsPanel">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -687,92 +680,217 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="0,0,0,20">
-                                    <TextBlock Text="Comment" FontWeight="Bold" Foreground="#B8C5D6" FontSize="12" Margin="0,0,0,6"/>
+                            <Border Background="#484B51"
+                                    CornerRadius="6"
+                                    Padding="15"
+                                    Margin="0,0,0,15"
+                                    BorderBrush="#7289DA"
+                                    BorderThickness="1"
+                                    Width="Auto"
+                                    Visibility="{Binding CommentsVisibility}">
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="Comment" 
+                                               FontWeight="Bold" 
+                                               Foreground="#B8C5D6" 
+                                               FontSize="12" 
+                                               Margin="0,0,0,6"/>
 
-                                    <TextBlock Text="Username:" Foreground="White"/>
-                                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"
-                                             Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                                   Text="Username:"
+                                                   Foreground="#F0F0F0"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Top"
+                                                   Margin="0,8,10,0"/>
+
+                                        <TextBox Grid.Column="1"
+                                                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                                 Background="#2C2F33"
+                                                 Foreground="#FFFFFF"
+                                                 BorderBrush="#7289DA"
+                                                 BorderThickness="1"
+                                                 CaretBrush="#FFFFFF"
+                                                 Padding="8"
+                                                 FontSize="14"
+                                                 TextWrapping="Wrap"
+                                                 AcceptsReturn="True"
+                                                 VerticalScrollBarVisibility="Auto"/>
+                                    </Grid>
+
+                                    
                                     <!-- Profile Picture Upload Section for Comments -->
-                                    <TextBlock Text="Profile Picture:" Foreground="White"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
-                                        <Button Content="Upload Profile Picture"
-                                                Command="{Binding DataContext.UploadCommentProfilePictureCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                CommandParameter="{Binding}"
-                                                Padding="8,4"
-                                                Background="#28A745"
-                                                Foreground="White"
-                                                BorderThickness="0"
-                                                ToolTip="Upload a profile picture for this user (max 200x200px)"/>
-                                        <!-- Profile picture preview - exactly like marketplace (no converter) -->
-                                        <Border CornerRadius="25"
-                                                Width="50"
-                                                Height="50"
-                                                Background="#f0f0f0"
-                                                Margin="10,0,0,0">
-                                            <Border.Clip>
-                                                <EllipseGeometry Center="25,25" RadiusX="25" RadiusY="25"/>
-                                            </Border.Clip>
-                                            <Image Source="{Binding ProfilePicture}" 
-                                                   Stretch="UniformToFill"/>
-                                        </Border>
+                                    <Grid Margin="0,0,0,20">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                                   Text="Profile Picture:"
+                                                   Foreground="#F0F0F0"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Top"
+                                                   Margin="0,8,10,0"/>
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <Button Content="Upload Profile Picture"
+                                                    Command="{Binding DataContext.UploadCommentProfilePictureCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="8,4"
+                                                    Background="#28A745"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    ToolTip="Upload a profile picture for this user (max 200x200px)"/>
+                                            <!-- Profile picture preview - exactly like marketplace (no converter) -->
+                                            <Border CornerRadius="25"
+                                                    Width="50"
+                                                    Height="50"
+                                                    Background="#f0f0f0"
+                                                    Margin="10,0,0,0">
+                                                <Border.Clip>
+                                                    <EllipseGeometry Center="25,25" RadiusX="25" RadiusY="25"/>
+                                                </Border.Clip>
+                                                <Image Source="{Binding ProfilePicture}" 
+                                                       Stretch="UniformToFill"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,20">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                               Text="Date &amp; Time:"
+                                               Foreground="#F0F0F0"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Top"
+                                               Margin="0,8,10,0"/>
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,0">
+                                            <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
+                                                    Margin="0,0,10,0" 
+                                                    Width="150" 
+                                                    HorizontalAlignment="Left"
+                                                    Background="#2C2F33"/>
+                                            <ComboBox SelectedItem="{Binding SelectedHourString}"
+                                                      ItemsSource="{StaticResource HoursArray}"
+                                                      Background="#2C2F33"
+                                                      Width="70" 
+                                                      Margin="0,0,5,0"/>
+                                            <TextBlock Text=":" 
+                                                       Foreground="White" 
+                                                       VerticalAlignment="Center" 
+                                                       Margin="0,0,5,0"/>
+                                            <ComboBox SelectedItem="{Binding SelectedMinuteString}"
+                                                      ItemsSource="{StaticResource MinutesArray}"
+                                                      Background="#2C2F33"
+                                                      Width="70"/>
+                                            <TextBlock Text="(24-hour format)" 
+                                                       Foreground="#AAA" 
+                                                       VerticalAlignment="Center" 
+                                                       Margin="5,2,0,8"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="Content:"
+                                                   Foreground="#F0F0F0"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Margin="0,2,0,8"/>
+                                        <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                                 Background="#2C2F33"
+                                                 Foreground="#FFFFFF"
+                                                 BorderBrush="#7289DA"
+                                                 BorderThickness="1"
+                                                 Padding="8"
+                                                 FontSize="14"
+                                                 Height="100"
+                                                 TextWrapping="Wrap"
+                                                 AcceptsReturn="True"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 VerticalContentAlignment="Top"/>
                                     </StackPanel>
 
-                                    <TextBlock Text="Date &amp; Time:" Foreground="White"/>
-                                    <DatePicker SelectedDate="{Binding Timestamp, UpdateSourceTrigger=PropertyChanged}"
-                                                Margin="0,2,0,6" Width="150" HorizontalAlignment="Left"
-                                                Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14"/>
-                                    
-                                    
-                                    <TextBlock Text="Time:" Foreground="White"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
-                                        <ComboBox SelectedItem="{Binding SelectedHourString}"
-                                                  ItemsSource="{StaticResource HoursArray}"
-                                                  Width="70" Margin="0,0,5,0"
-                                                  Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8,6" FontSize="14"/>
-                                        <TextBlock Text=":" Foreground="White" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                        <ComboBox SelectedItem="{Binding SelectedMinuteString}"
-                                                  ItemsSource="{StaticResource MinutesArray}"
-                                                  Width="70"
-                                                  Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8,6" FontSize="14"/>
-                                        <TextBlock Text="(24-hour format)" Foreground="#AAA" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    <!-- Image Upload Section for Posts -->
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="Image(s):"
+                                                   Foreground="#F0F0F0"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Margin="0,0,0,8"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
+                                            <Button Content="Upload Image"
+                                                    Command="{Binding DataContext.UploadPostImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="8,4"
+                                                    Background="#6C757D"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    ToolTip="Upload an image to include with this post"/>
+                                            <!-- Image preview - exactly like marketplace - no converter needed -->
+                                            <Image Source="{Binding Image}" 
+                                                   Width="120" 
+                                                   Height="90" 
+                                                   Margin="10,0,0,0"
+                                                   Stretch="Uniform"
+                                                   VerticalAlignment="Center"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Content:" Foreground="White"/>
-                                    <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                             Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
-                                             Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,2,0,6"
-                                             Background="#2C2F33" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
-                                    <!-- Image Upload Section for Comments -->
-                                    <TextBlock Text="Image:" Foreground="White"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
-                                        <Button Content="Upload Image"
-                                                Command="{Binding DataContext.UploadCommentImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                CommandParameter="{Binding}"
-                                                Padding="8,4"
-                                                Background="#6C757D"
-                                                Foreground="White"
-                                                BorderThickness="0"
-                                                ToolTip="Upload an image to include with this comment"/>
-                                        <!-- Image preview - exactly like marketplace - no converter needed -->
-                                        <Image Source="{Binding Image}" 
-                                               Width="120" 
-                                               Height="90" 
-                                               Margin="10,0,0,0"
-                                               Stretch="Uniform"
-                                               VerticalAlignment="Center"/>
-                                    </StackPanel>
+
                                     <!-- Comment Control Buttons -->
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                                        <Button Content="Move Up" Padding="16,4" Margin="0,0,5,0" Height="28" Background="#484B51" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Click="CommentMoveUpButton_Click" ToolTip="Move this comment up in the order"/>
-                                        <Button Content="Move Down" Padding="16,4" Margin="0,0,5,0" Height="28" Background="#484B51" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Click="CommentMoveDownButton_Click" ToolTip="Move this comment down in the order"/>
-                                        <Button Content="Delete Comment" Background="#E74C3C" Foreground="#FFFFFF" BorderThickness="1" BorderBrush="#C0392B" Padding="16,4" Height="28" Click="CommentDeleteButton_Click" ToolTip="Delete this comment"/>
+                                    <StackPanel Orientation="Horizontal" 
+                                                HorizontalAlignment="Right" 
+                                                Margin="0,10,0,0">
+                                        <Button Content="Move Up" 
+                                                Padding="16,4" 
+                                                Margin="0,0,5,0" 
+                                                Height="28" 
+                                                Background="#484B51" 
+                                                Foreground="#FFFFFF" 
+                                                BorderBrush="#7289DA" 
+                                                BorderThickness="1" 
+                                                Click="CommentMoveUpButton_Click" 
+                                                ToolTip="Move this comment up in the order"/>
+                                        <Button Content="Move Down" 
+                                                Padding="16,4" 
+                                                Margin="0,0,5,0" 
+                                                Height="28" 
+                                                Background="#484B51" 
+                                                Foreground="#FFFFFF" 
+                                                BorderBrush="#7289DA" 
+                                                BorderThickness="1" 
+                                                Click="CommentMoveDownButton_Click" 
+                                                ToolTip="Move this comment down in the order"/>
+                                        <Button Content="Delete Comment" 
+                                                Background="#E74C3C" 
+                                                Foreground="#FFFFFF" 
+                                                BorderThickness="1" 
+                                                BorderBrush="#C0392B" 
+                                                Padding="16,4" 
+                                                Height="28" 
+                                                Click="CommentDeleteButton_Click" 
+                                                ToolTip="Delete this comment"/>
                                     </StackPanel>
                                 </StackPanel>
-                            </DataTemplate>
+                            </Border>
+                        </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </Border>
+                
 
                 <!-- Navigation Bar Section -->
                 <StackPanel Orientation="Vertical" Margin="0,20,0,8">
@@ -786,44 +904,87 @@
                             BorderThickness="0"
                             Cursor="Hand"
                             HorizontalAlignment="Left"/>
-                    
-                    <Border Background="#484B51"
-                            CornerRadius="6"
-                            Padding="10"
-                            Margin="0,0,0,0"
-                            BorderBrush="#7289DA"
-                            BorderThickness="1"
-                            MinWidth="500"
-                            Visibility="{Binding NavigationVisibility}">
-                        <ItemsControl x:Name="NavigationPanel">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel IsItemsHost="True" Margin="0"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Margin="0,0,0,20">
-                                        <TextBlock Text="Navigation Item" FontWeight="Bold" Foreground="White" FontSize="14" Margin="0,0,0,8"/>
 
-                                        <TextBlock Text="Title:" Foreground="White"/>
-                                        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
-                                                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}" 
-                                                 Margin="0,2,0,8" Width="200" HorizontalAlignment="Left"
-                                                 ToolTip="Navigation item title (e.g., Home, Forum, Marketplace)"
-                                                 Background="#2C2F33"
-                                                 Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Padding="8" FontSize="14" CaretBrush="White"/>
-                                        <!-- Navigation Item Footer buttons -->
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                                            <Button Content="Move Up" Padding="16,4" Margin="0,0,5,0" Height="28" Background="#484B51" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Click="NavMoveUpButton_Click" ToolTip="Move navigation item up"/>
-                                            <Button Content="Move Down" Padding="16,4" Margin="0,0,5,0" Height="28" Background="#484B51" Foreground="#FFFFFF" BorderBrush="#7289DA" BorderThickness="1" Click="NavMoveDownButton_Click" ToolTip="Move navigation item down"/>
-                                            <Button Content="Delete Navigation Item" Background="#E74C3C" Foreground="#FFFFFF" BorderThickness="1" BorderBrush="#C0392B" Padding="16,4" Height="28" Click="NavDeleteButton_Click" ToolTip="Delete navigation item"/>
+                    <ItemsControl x:Name="NavigationPanel">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel IsItemsHost="True" Margin="0"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#484B51"
+                                        CornerRadius="6"
+                                        Padding="15"
+                                        Margin="0,0,0,15"
+                                        BorderBrush="#7289DA"
+                                        BorderThickness="1"
+                                        Width="Auto"
+                                        Visibility="{Binding NavigationVisibility}">
+
+                                    <Grid Margin="0,0,0,15">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Left side: Section title input -->
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                            <TextBlock Text="Navigation Item Title:"
+                                                       Foreground="#F0F0F0"
+                                                       FontSize="14"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,10,0"/>
+                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                                     Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                                                     Background="#2C2F33"
+                                                     Foreground="#FFFFFF"
+                                                     BorderBrush="#7289DA"
+                                                     BorderThickness="1"
+                                                     Padding="8"
+                                                     FontSize="14"
+                                                     Width="300"
+                                                     ToolTip="Navigation item title (e.g., Home, Forum, Marketplace)"/>
                                         </StackPanel>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
+
+                                        <!-- Right side: Section control buttons with same styling as content buttons -->
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0,0,0">
+                                            <Button Content="Move Up" 
+                                                    Padding="16,4" 
+                                                    Margin="0,0,5,0"
+                                                    Height="28"
+                                                    Background="#484B51"
+                                                    Foreground="#FFFFFF"
+                                                    BorderBrush="#7289DA"
+                                                    BorderThickness="1"
+                                                    Click="NavMoveUpButton_Click"
+                                                    ToolTip="Move navigation item up"/>
+                                            <Button Content="Move Down" 
+                                                    Padding="16,4" 
+                                                    Margin="0,0,5,0"
+                                                    Height="28"
+                                                    Background="#484B51"
+                                                    Foreground="#FFFFFF"
+                                                    BorderBrush="#7289DA"
+                                                    BorderThickness="1"
+                                                    Click="NavMoveDownButton_Click"
+                                                    ToolTip="Move navigation item down"/>
+                                            <Button Content="Delete Navigation Item" 
+                                                    Background="#E74C3C" 
+                                                    Foreground="#FFFFFF" 
+                                                    BorderThickness="1"
+                                                    BorderBrush="#C0392B"
+                                                    Padding="16,4" 
+                                                    Height="28" 
+                                                    Click="NavDeleteButton_Click"
+                                                    ToolTip="Delete navigation item"/>
+                                        </StackPanel>
+                                    </Grid>   
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
