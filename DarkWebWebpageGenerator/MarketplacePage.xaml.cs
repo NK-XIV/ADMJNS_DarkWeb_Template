@@ -170,7 +170,8 @@ namespace DarkWebWebpageGenerator
 
                 foreach (var listing in _listings)
                 {
-                    string imagePath;
+                    string imagePath = "images/NoImage.png";
+                    string safeAlt = "No Image Available";
 
                     // --- Save user-uploaded image ---
                     if (listing.Image != null)
@@ -186,12 +187,8 @@ namespace DarkWebWebpageGenerator
                             encoder.Save(fileStream);
                         }
 
-                        imagePath = $"images/{safeName}.png";
-                    }
-                    else
-                    {
-                        // --- Copy fallback image ---
-                        imagePath = "images/NoImage.png";
+                        imagePath = System.Net.WebUtility.HtmlEncode($"images/{safeName}.png");
+                        safeAlt = System.Net.WebUtility.HtmlEncode(listing.ItemTitle);
                     }
 
                     // --- Append product row markup ---
@@ -200,7 +197,7 @@ namespace DarkWebWebpageGenerator
      data-category='{listing.Category}' 
      data-subcategory='{listing.SubCategory}' 
      data-description='{System.Net.WebUtility.HtmlEncode(listing.Description)}'>
-  <img src='{imagePath}' alt='{listing.ItemTitle}' class='product-img'>
+  <img src='{imagePath}' alt='{safeAlt}' class='product-img'>
   <div class='product-info'>
     <h3 class='item-name'>{listing.ItemTitle}</h3>
     <p><strong>Seller:</strong> {listing.SellerName}</p>
