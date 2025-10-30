@@ -170,6 +170,12 @@ namespace DarkWebWebpageGenerator
 
                 foreach (var listing in _listings)
                 {
+                    string safeTitle = System.Net.WebUtility.HtmlEncode(listing.ItemTitle);
+                    string safeDesc = System.Net.WebUtility.HtmlEncode(listing.Description);
+                    string safeSeller = System.Net.WebUtility.HtmlEncode(listing.SellerName);
+                    string safeSrc = System.Net.WebUtility.HtmlEncode(listing.SourceCountry);
+                    string safeDst = System.Net.WebUtility.HtmlEncode(listing.DestinationCountry);
+
                     string imagePath = "images/NoImage.png";
                     string safeAlt = "No Image Available";
 
@@ -177,7 +183,14 @@ namespace DarkWebWebpageGenerator
                     if (listing.Image != null)
                     {
                         var bitmap = listing.Image as BitmapSource;
-                        string safeName = string.Join("_", listing.ItemTitle.Split(Path.GetInvalidFileNameChars()));
+
+                        // Step 1: Sanitize filename (remove anything unsafe)
+                        string safeName = Regex.Replace(listing.ItemTitle, @"[^a-zA-Z0-9_\- ]", "_");
+
+                        // Step 2: Replace spaces with underscores for neatness
+                        safeName = safeName.Replace(" ", "_");
+
+                        // Step 3: Build safe file path
                         string filePath = Path.Combine(imagesFolder, $"{safeName}.png");
 
                         using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -187,8 +200,9 @@ namespace DarkWebWebpageGenerator
                             encoder.Save(fileStream);
                         }
 
+                        // Step 4: HTML-encode for safe embedding
                         imagePath = System.Net.WebUtility.HtmlEncode($"images/{safeName}.png");
-                        safeAlt = System.Net.WebUtility.HtmlEncode(listing.ItemTitle);
+                        safeAlt = System.Net.WebUtility.HtmlEncode(safeTitle);
                     }
 
                     // --- Append product row markup ---
@@ -196,12 +210,12 @@ namespace DarkWebWebpageGenerator
 <div class='product-row' 
      data-category='{listing.Category}' 
      data-subcategory='{listing.SubCategory}' 
-     data-description='{System.Net.WebUtility.HtmlEncode(listing.Description)}'>
+     data-description='{safeDesc}'>
   <img src='{imagePath}' alt='{safeAlt}' class='product-img'>
   <div class='product-info'>
-    <h3 class='item-name'>{listing.ItemTitle}</h3>
-    <p><strong>Seller:</strong> {listing.SellerName}</p>
-    <p><strong>From:</strong> {listing.SourceCountry} | <strong>To:</strong> {listing.DestinationCountry}</p>
+    <h3 class='item-name'>{safeTitle}</h3>
+    <p><strong>Seller:</strong> {safeSeller}</p>
+    <p><strong>From:</strong> {safeSrc} | <strong>To:</strong> {safeDst}</p>
     <p><strong>Category:</strong> {listing.Category}</p>
   </div>
   <button class='buy-btn' data-price='{listing.Price} BTC'>Buy Now</button>
