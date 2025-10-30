@@ -92,25 +92,22 @@ namespace DarkWebWebpageGenerator
         // ==========================================================
         private bool ValidateAll()
         {
-            bool ok = true;
+            bool allValid = true;
 
-            foreach (var l in _listings)
+            foreach (var listing in _listings)
             {
-                string[] props = {
-                    "ItemTitle", "Category", "SubCategory", "Description",
-                    "SellerName", "SourceCountry", "DestinationCountry", "Price"
-                };
+                bool listingValid = true;
 
-                foreach (var p in props)
+                if (!decimal.TryParse(listing.Price, NumberStyles.Number, CultureInfo.InvariantCulture, out var price) || price <= 0)
                 {
-                    var err = (l as IDataErrorInfo)[p];
-                    if (!string.IsNullOrEmpty(err))
-                        ok = false;
+                    listingValid = false;
+                    allValid = false;
                 }
 
-                l.IsValid = ok;
+                listing.IsValid = listingValid;
             }
-            return ok;
+
+            return allValid;
         }
 
         // ==========================================================

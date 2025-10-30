@@ -431,27 +431,34 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
+
                                     <TextBlock Grid.Column="0"
-                                               Text="Price (BTC):"
-                                               Foreground="#F0F0F0"
-                                               FontSize="14"
-                                               FontWeight="Bold"
-                                               VerticalAlignment="Center"
-                                               Margin="0,8,10,0"/>
-                                    <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationTemplate}" Margin="0,8,10,0">
-                                        <TextBox.Text>
-                                            <Binding Path="Price"
-                                                     UpdateSourceTrigger="PropertyChanged"
-                                                     ValidatesOnDataErrors="True"
-                                                     ValidatesOnExceptions="True">
-                                                <Binding.ValidationRules>
-                                                    <local:DecimalValidationRule AllowNegative="False"/>
-                                                </Binding.ValidationRules>
-                                            </Binding>
-                                        </TextBox.Text>
+               Text="Price (BTC):"
+               Foreground="#F0F0F0"
+               FontSize="14"
+               FontWeight="Bold"
+               VerticalAlignment="Center"
+               Margin="0,8,10,0"/>
+
+                                    <TextBox Grid.Column="1"
+             Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"
+             Margin="0,8,10,0">
+                                        <TextBox.Style>
+                                            <Style TargetType="TextBox">
+                                                <Setter Property="BorderBrush" Value="Gray"/>
+                                                <Setter Property="BorderThickness" Value="1"/>
+                                                <Style.Triggers>
+                                                    <!-- Red border when blank, 0, or invalid symbols -->
+                                                    <DataTrigger Binding="{Binding IsPriceInvalid}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="Red"/>
+                                                        <Setter Property="BorderThickness" Value="2"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBox.Style>
                                     </TextBox>
                                 </Grid>
-                                
+
                                 <!-- Description -->
                                 <StackPanel Margin="0,0,0,20">
                                     <TextBlock Text="Description:"

@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Windows.Media;
 using System.Windows;  // for Application.Current
+using System.Windows.Media;
 
 namespace DarkWebWebpageGenerator
 {
@@ -66,8 +67,17 @@ namespace DarkWebWebpageGenerator
             }
         }
 
-        private decimal? _price;
-        public decimal? Price { get => _price; set { _price = value; OnPropertyChanged(nameof(Price)); } }
+        private string _price;
+        public string Price
+        {
+            get => _price;
+            set
+            {
+                _price = value;
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(IsPriceInvalid)); // notify UI for live red border
+            }
+        }
 
         private string _description;
         public string Description { get => _description; set { _description = value; OnPropertyChanged(nameof(Description)); } }
@@ -95,6 +105,25 @@ namespace DarkWebWebpageGenerator
             DestinationCountry = generatedCountry;
             SourceCountry = generatedCountry;
             Position = -1;
+        }
+
+        // Used by XAML to trigger red outline
+        public bool IsPriceInvalid
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Price))
+                    return true; // blank = invalid
+
+                // Allow digits and at most one decimal point
+                if (!Regex.IsMatch(Price, @"^\d*\.?\d*$"))
+                    return true; // invalid character or symbol
+
+                if (decimal.TryParse(Price, NumberStyles.Number, CultureInfo.InvariantCulture, out var d))
+                    return d <= 0m; // zero or negative = invalid
+
+                return true; // fallback
+            }
         }
 
         private string GenerateSellerName()
@@ -143,8 +172,6 @@ namespace DarkWebWebpageGenerator
                         return Required(Category) ? null : "Category is required";
                     case nameof(SubCategory):
                         return Required(SubCategory) ? null : "Sub-category is required";
-                    case nameof(Price):
-                        return Price > 0m ? null : "Price must be greater than zero";
                     case nameof(Description):
                         return Required(Description) ? null : "Description is required";
                     case nameof(SellerName):
